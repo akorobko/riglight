@@ -49,8 +49,9 @@ XL, and on a smaller deck if one is at hand, through the Test Images action.
 ## M4 Plugin
 
 Copy gestures, FrameScheduler, settings, runtime, Slot layout with pages for every model (XL,
-15-key, 6-key, Neo, +); standalone actions; the bundled Console profiles; block detail
-overlay; virtual deck; boot test. 👤 hardware checkpoint 1: a
+15-key, 6-key, Neo, +), including the Preset Blocks page filled from the loaded preset in chain
+order; standalone actions; the Updates setting (Auto, Polling, Real time); the bundled profiles;
+block detail overlay; boot test. The virtual deck moved to M5. 👤 hardware checkpoint 1: a
 10-minute script on the Mac.
 
 **Gate:** presets, scenes, bypass, tuner and tap tempo work on the real unit, and front-panel
@@ -58,7 +59,7 @@ changes show on the deck within 200 ms.
 
 ## M5 Settings
 
-Property Inspector; Control Center with port choice, Setup Assistant (Realtime SysEx and PC
+Property Inspector; virtual deck; Control Center with port choice, Setup Assistant (Realtime SysEx and PC
 checks), packet log, appearance, layout builder, backup. 👤 hardware checkpoint 2, with Axe-Edit
 running alongside and an unplug/replug.
 

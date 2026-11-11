@@ -14,6 +14,11 @@ sim` serves it to the tools and to a development build of the plugin.
 - Key renderer: preset, preset up/down, scene, block (with block-type icons), block channel,
   tuner, tap tempo, looper, status and navigation keys, drawn for every Stream Deck size (72 px
   keys get larger small text). A development build's Test Images action shows them on any deck.
+- The plugin: Preset, Preset Up/Down, Scene, Block, Block Channel, Tuner, Tap Tempo, Looper and
+  Status actions, and a profile for each Stream Deck model whose Riglight Slots follow a layout
+  made for it: Perform, Blocks (the loaded preset's blocks, in chain order, in banks), Scenes and
+  Presets pages, and a block detail overlay for picking channels. Hold Status to switch Updates
+  between Auto, Polling and Real time. The MIDI Spike action is gone.
 
 ## 0.0.1
 

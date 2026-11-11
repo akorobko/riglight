@@ -13,11 +13,11 @@ interface, so only one small package ever touches native code.
 | `packages/model` | Store with confirmed/pending entries; device profiles for Axe-Fx III, FM3, FM9 | adapt | M1 |
 | `packages/simulator` | Fake unit answering like the captures; tuner and tempo push scenarios; Axe-Edit traffic; faults; replay; conformance test; the dev-bridge server and `npm run sim` | pattern | M2 |
 | `packages/render` | Key renderer; kinds preset, scene, block, tuner, tempo, looper, status; every model's key size | copy the engine | M3 |
-| `packages/deck` | Gestures, FrameScheduler, settings, runtime, Slot layout, block detail overlay | copy, adapt | M4 |
+| `packages/deck` | Gestures, FrameScheduler, settings, runtime, a layout per model, the Preset Blocks chain order, block detail overlay, `RigConnection` | copy, adapt | M4 |
 | `packages/control-center` | Settings web app: connection and ports, Setup Assistant, packet log, layout builder, backup | copy the server, adapt | M5 |
-| `packages/plugin` | The only SDK importer; the build copies the addon and its macOS/Windows prebuilds into the plugin folder | copy, extend the build | M0 (spike), M4 |
+| `packages/plugin` | The only SDK importer; the build copies the addon and its macOS/Windows prebuilds into the plugin folder and writes a profile per model | copy, extend the build | M0 (spike), M4 |
 | `tools/capture` | Guided capture against the real unit, with masking | pattern | M0 |
-| `tools/virtual-deck` | The XL in a browser against the simulator, Playwright | copy | M4 |
+| `tools/virtual-deck` | The XL in a browser against the simulator, Playwright | copy | M5 (moved from M4: the boot test and `renders/layouts.png` cover M4) |
 
 ESLint enforces the two seams: `@elgato/*` only in `packages/plugin`, `@julusian/midi` only in
 `packages/midi-native`.
@@ -94,6 +94,20 @@ ESLint enforces the two seams: `@elgato/*` only in `packages/plugin`, `@julusian
   preset names), each confirmed or pending, one change event per batch. Tuner and beat live
   beside it in `live`, without events.
 
+## The plugin as built (M4)
+
+- `packages/plugin/src/plugin.ts` passes the app's key events to `DeckRuntime` and its images
+  back; everything else is in `packages/deck`. `RigConnection` follows the connection settings
+  (ports, 5-pin input, MIDI channel, Updates) and keeps one `AxeFxConnection`.
+- Every key is a 144 px SVG laid out for its device's key size (`keySizeOf`); the frame
+  scheduler sends at most 10 images a second per key and 120 in all. Tuner and Tap Tempo keys
+  are drawn at that rate only while a 5-pin input is open.
+- The native addon is imported on first use (`loadNativeTransport`), so a `--bridge` build
+  starts on a computer the plugin carries no binary for: the boot test runs the built plugin
+  against the simulator on Linux, behind a fake Stream Deck app.
+- Front-panel changes reach the keys on the next poll: 250 ms in Polling, one second in Real
+  time for scene and bypass (docs: "Updates" above), plus the reply time and at most one frame.
+
 ## Testing without hardware
 
 | Layer | Tool |
@@ -103,7 +117,9 @@ ESLint enforces the two seams: `@elgato/*` only in `packages/plugin`, `@julusian
 | Store, controllers | Vitest with a fake clock and the fake transport |
 | Renderers | resvg PNG goldens, contact sheet |
 | Adaptor end to end | `AxeFxConnection` against the simulator on a fake clock (`packages/simulator/test/adaptor.test.ts`) |
-| End to end | simulator + plugin core in process + virtual deck in Playwright |
+| Deck runtime | `DeckRuntime` + `RigConnection` against the simulator on a fake clock (`packages/deck/test`) |
+| Plugin end to end | the built plugin against the simulator's bridge and a fake Stream Deck app (`packages/plugin/test/boot.test.ts`) |
+| Layouts | `npm run deck:layouts`: every page of every model into `renders/layouts.png` |
 | By hand | `npm run sim`, then `RIGLIGHT_MIDI_BRIDGE=1 npm run capture -- watch` or a plugin built with `--bridge` |
 | Plugin package | `streamdeck validate` and `pack` on Linux, a test that the file carries the macOS and Windows binaries |
 | Real hardware | the maintainer's 10-minute checkpoints on the Mac |
