@@ -1,0 +1,61 @@
+# 02 — Architecture
+
+Faderlight's layout, with the device side rebuilt for MIDI and one new seam: a MIDI transport
+interface, so only one small package ever touches native code.
+
+## Packages
+
+| Package | Role | From Faderlight | Milestone |
+|---|---|---|---|
+| `packages/midi` | SysEx codec (framing, checksum, 14-bit values, messages), port matching, the `MidiTransport` interface, an in-process fake | replaces `osc` | M0 (codec started), M1 |
+| `packages/midi-native` | `MidiTransport` over `@julusian/midi`; ports by name; reconnect on hot-plug | new, the only native import | M0, M1 |
+| `packages/axefx` | Adaptor: function table, connection state machine (`idle → probing → syncing → live → stale`), paced request queue, preset-change resync, stale-reply filter | replaces `totalmix` | M1 |
+| `packages/model` | Store with confirmed/pending entries; device profiles for Axe-Fx III, FM3, FM9 | adapt | M1 |
+| `packages/simulator` | Fake unit answering like the captures; tuner and tempo push scenarios; faults; replay; conformance test; dev-bridge transport | pattern | M2 |
+| `packages/render` | Key renderer; kinds preset, scene, block, tuner, tempo, looper, status | copy the engine | M3 |
+| `packages/deck` | Gestures, FrameScheduler, settings, runtime, Slot layout, block detail overlay | copy, adapt | M4 |
+| `packages/control-center` | Settings web app: connection and ports, Setup Assistant, packet log, layout builder, backup | copy the server, adapt | M5 |
+| `packages/plugin` | The only SDK importer; the build copies the addon and its macOS/Windows prebuilds into the plugin folder | copy, extend the build | M0 (spike), M4 |
+| `tools/capture` | Guided capture against the real unit, with masking | pattern | M0 |
+| `tools/virtual-deck` | The XL in a browser against the simulator, Playwright | copy | M4 |
+
+ESLint enforces the two seams: `@elgato/*` only in `packages/plugin`, `@julusian/midi` only in
+`packages/midi-native`.
+
+## MIDI access
+
+- `packages/plugin/scripts/build.ts` bundles the plugin with Rollup but leaves
+  `@julusian/midi` as an import. `scripts/native.ts` copies the addon's JavaScript, its loader
+  (`pkg-prebuilds`), `tslib` and the prebuilds for darwin-arm64, darwin-x64, win32-x64 and
+  win32-arm64 into `bin/node_modules/`. Node finds them next to `bin/plugin.js`.
+- RtMidi drops SysEx by default; the transport turns it on and keeps timing clock and active
+  sensing off.
+- The transport opens ports by name (indexes change when devices come and go), with one output
+  and one or more inputs (USB, plus a 5-pin interface for push data).
+
+## Runtime decisions
+
+- **The tuner is this project's meter.** Its data lives beside the store (no change events) and
+  goes through the FrameScheduler at the 10 images/s per key cap. The tempo beat flash too: at
+  200 BPM a beat is 3.3/s.
+- **A preset change is a sync boundary.** Pending writes roll back, the store clears block
+  states, and the adaptor reads name, scene, scene names, blocks, tempo and looper again as one
+  paced batch.
+- **Quiet start.** Nothing is sent for 3 s after a port appears (the boot-flood quirk).
+- **One request at a time**, paced, duplicates not queued twice; replies that don't match the
+  latest request are dropped (stale preset replies).
+- **Injected clock** everywhere a timer exists, so tests run on a fake clock.
+
+## Testing without hardware
+
+| Layer | Tool |
+|---|---|
+| SysEx codec | Vitest, property tests (round trip), byte vectors |
+| Adaptor | table tests from captured JSONL |
+| Store, controllers | Vitest with a fake clock and the fake transport |
+| Renderers | resvg PNG goldens, contact sheet |
+| End to end | simulator + plugin core in process + virtual deck in Playwright |
+| Plugin package | `streamdeck validate` and `pack` on Linux, a test that the file carries the macOS and Windows binaries |
+| Real hardware | the maintainer's 10-minute checkpoints on the Mac |
+
+CI is two workflows on `ubuntu-latest` only.
