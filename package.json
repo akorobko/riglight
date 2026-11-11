@@ -1,0 +1,41 @@
+{
+  "name": "riglight",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Stream Deck plugin that controls and mirrors Fractal Audio Axe-Fx III units over MIDI. Not affiliated with Fractal Audio or Elgato.",
+  "author": "ratio32.com (https://ratio32.com)",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/*",
+    "tools/*"
+  ],
+  "scripts": {
+    "check": "npm run check:vendor && npm run format:check && npm run lint && npm run typecheck && npm test",
+    "check:vendor": "node scripts/check-vendor.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "capture": "node tools/capture/src/cli.ts",
+    "plugin:build": "node packages/plugin/scripts/build.ts",
+    "plugin:pack": "node packages/plugin/scripts/pack.ts",
+    "plugin:icons": "node packages/plugin/scripts/icons.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.2",
+    "eslint": "^10.14.0",
+    "fast-check": "^4.10.2",
+    "globals": "^17.14.0",
+    "prettier": "^3.9.10",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.72.2",
+    "vitest": "^5.1.0"
+  }
+}

@@ -1,0 +1,20 @@
+node_modules/
+dist/
+coverage/
+*.log
+*.tsbuildinfo
+*.streamDeckPlugin
+.DS_Store
+
+# Vendor material (Fractal Audio/Elgato documents, tables, binaries): never commit.
+docs/vendor/*
+!docs/vendor/README.md
+
+# Capture tool work files (renamed to fixtures/captures/<name>.jsonl when a capture ends).
+*.partial.jsonl
+
+# Plugin build output (packages/plugin/scripts/build.ts); manifest.json and imgs/ are committed.
+packages/plugin/*.sdPlugin/bin/
+packages/plugin/*.sdPlugin/logs/
+packages/plugin/*.sdPlugin/LICENSE
+packages/plugin/*.sdPlugin/THIRD-PARTY-NOTICES.txt

@@ -1,0 +1,14 @@
+{
+  "name": "@riglight/midi-native",
+  "version": "0.0.0",
+  "private": true,
+  "description": "MidiTransport over the native @julusian/midi addon (RtMidi, Node-API). The only package that loads native code.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@julusian/midi": "3.8.1",
+    "@riglight/midi": "0.0.0"
+  }
+}

@@ -1,0 +1,60 @@
+name: Bug report
+description: Something on the deck or on the unit does not behave as expected.
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Load preset 12 on the unit
+        2. Press the Scene 3 key
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: riglight-version
+    attributes:
+      label: Riglight version
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and firmware version
+      placeholder: Axe-Fx III Mark II, firmware 32.0
+    validations:
+      required: true
+  - type: input
+    id: connection
+    attributes:
+      label: MIDI connection
+      placeholder: USB only, or USB plus a 5-pin cable through a MIDI interface
+    validations:
+      required: true
+  - type: input
+    id: deck
+    attributes:
+      label: Deck model and Stream Deck app version
+      placeholder: Stream Deck XL, 7.1
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: macOS 26.1
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Logs, captures or photos
+      description: Plugin logs, a capture from tools/capture, or a photo of the deck. Check that nothing shows your computer's name or your user name, and do not attach Fractal Audio or Elgato documents.

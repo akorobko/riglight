@@ -1,0 +1,11 @@
+{
+  "name": "@riglight/capture",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Records Axe-Fx III MIDI traffic to JSON Lines fixtures. Run on the computer the unit is plugged into: npm run capture -- <command>",
+  "type": "module",
+  "dependencies": {
+    "@riglight/midi": "0.0.0",
+    "@riglight/midi-native": "0.0.0"
+  }
+}
