@@ -93,7 +93,11 @@ export function renderStatus(theme: Theme, k: StatusKey): string {
   if (!extras) {
     const message =
       k.message ??
-      (k.link === 'idle' ? 'Not connected' : k.link === 'stale' ? 'Unit not answering' : 'Waiting for reply');
+      (k.link === 'idle'
+        ? 'Not connected'
+        : k.link === 'stale'
+          ? 'Unit not answering'
+          : 'Waiting for reply');
     const lines = balancedLines(message, { face: 'semibold', sizes: [t.small], maxWidth: WIDTH });
     let my = 136 - (lines.length - 1) * 18;
     for (const line of lines) {

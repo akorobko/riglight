@@ -184,7 +184,14 @@ export const CASES: readonly Case[] = [
     name: 'block-delay',
     title: 'Two channels',
     group: BLOCKS,
-    view: { kind: 'block', type: 'delay', label: 'Delay 1', bypassed: false, channel: 1, channels: 2 },
+    view: {
+      kind: 'block',
+      type: 'delay',
+      label: 'Delay 1',
+      bypassed: false,
+      channel: 1,
+      channels: 2,
+    },
   },
   {
     name: 'block-one-channel',
@@ -202,7 +209,15 @@ export const CASES: readonly Case[] = [
     name: 'block-pending',
     title: 'Toggled, pending',
     group: BLOCKS,
-    view: { kind: 'block', type: 'reverb', label: 'Reverb 1', bypassed: false, channel: 2, channels: 4, pending: true },
+    view: {
+      kind: 'block',
+      type: 'reverb',
+      label: 'Reverb 1',
+      bypassed: false,
+      channel: 2,
+      channels: 4,
+      pending: true,
+    },
   },
   {
     name: 'block-unknown',
@@ -232,16 +247,21 @@ export const CASES: readonly Case[] = [
     name: 'block-channel-pending',
     title: 'Channel, pending',
     group: BLOCKS,
-    view: { kind: 'blockChannel', type: 'cab', label: 'Cab 1', channel: 1, channels: 2, pending: true },
+    view: {
+      kind: 'blockChannel',
+      type: 'cab',
+      label: 'Cab 1',
+      channel: 1,
+      channels: 2,
+      pending: true,
+    },
   },
-  ...ICON_BLOCKS.map(
-    ([type, label]): Case => ({
-      name: `icon-${type}`,
-      title: type,
-      group: ICONS,
-      view: { kind: 'block', type, label, bypassed: false, channel: 0, channels: 1 },
-    }),
-  ),
+  ...ICON_BLOCKS.map(([type, label]): Case => ({
+    name: `icon-${type}`,
+    title: type,
+    group: ICONS,
+    view: { kind: 'block', type, label, bypassed: false, channel: 0, channels: 1 },
+  })),
   // --- tuner ---
   {
     name: 'tuner-in-tune',
@@ -388,19 +408,39 @@ export const CASES: readonly Case[] = [
     name: 'status-live',
     title: 'Live, polling',
     group: STATUS,
-    view: { kind: 'status', link: 'live', device: 'Axe-Fx III', firmware: '33.01', updates: 'polling', beat: true },
+    view: {
+      kind: 'status',
+      link: 'live',
+      device: 'Axe-Fx III',
+      firmware: '33.01',
+      updates: 'polling',
+      beat: true,
+    },
   },
   {
     name: 'status-realtime',
     title: 'Live, real time',
     group: STATUS,
-    view: { kind: 'status', link: 'live', device: 'Axe-Fx III', firmware: '33.01', updates: 'realtime', beat: false },
+    view: {
+      kind: 'status',
+      link: 'live',
+      device: 'Axe-Fx III',
+      firmware: '33.01',
+      updates: 'realtime',
+      beat: false,
+    },
   },
   {
     name: 'status-syncing',
     title: 'Syncing',
     group: STATUS,
-    view: { kind: 'status', link: 'syncing', device: 'Axe-Fx III', firmware: '33.01', updates: 'polling' },
+    view: {
+      kind: 'status',
+      link: 'syncing',
+      device: 'Axe-Fx III',
+      firmware: '33.01',
+      updates: 'polling',
+    },
   },
   {
     name: 'status-probing',
@@ -437,7 +477,15 @@ export const CASES: readonly Case[] = [
     name: 'bank-prev-end',
     title: 'At the first bank',
     group: NAV,
-    view: { kind: 'bank', direction: 'prev', row: 'Presets', first: 0, last: 7, total: 1024, atEnd: true },
+    view: {
+      kind: 'bank',
+      direction: 'prev',
+      row: 'Presets',
+      first: 0,
+      last: 7,
+      total: 1024,
+      atEnd: true,
+    },
   },
   // --- high contrast ---
   {

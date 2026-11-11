@@ -5,10 +5,20 @@
 // the Neo, 96 on an XL, 144 for high-resolution images. The margin keeps text and colour off
 // the edge of the display, which the keycap bends. Pure: same input, same string.
 
-import { renderBlock, renderBlockChannel, type BlockChannelKey, type BlockKey } from './keys/block.ts';
+import {
+  renderBlock,
+  renderBlockChannel,
+  type BlockChannelKey,
+  type BlockKey,
+} from './keys/block.ts';
 import { renderLooper, type LooperKey } from './keys/looper.ts';
 import { renderBank, renderPage, type BankKey, type PageKey } from './keys/nav.ts';
-import { renderPreset, renderPresetStep, type PresetKey, type PresetStepKey } from './keys/preset.ts';
+import {
+  renderPreset,
+  renderPresetStep,
+  type PresetKey,
+  type PresetStepKey,
+} from './keys/preset.ts';
 import { renderScene, type SceneKey } from './keys/scene.ts';
 import { renderStatus, type StatusKey } from './keys/status.ts';
 import { renderTempo, type TempoKey } from './keys/tempo.ts';
@@ -44,11 +54,23 @@ export const COMPACT_BELOW = 90;
 
 /** The theme as drawn at `size`: compact keys get the theme's larger small text. */
 export function themeFor(theme: Theme, size: number): Theme {
-  return size < COMPACT_BELOW ? { ...theme, type: { ...theme.type, small: theme.type.compactSmall } } : theme;
+  return size < COMPACT_BELOW
+    ? { ...theme, type: { ...theme.type, small: theme.type.compactSmall } }
+    : theme;
 }
 
-export function renderKey(view: KeyView, theme: Theme = DARK, size = CANVAS): string {
-  return document(draw(view, themeFor(theme, size)), size, CANVAS, BLEED);
+/**
+ * A key as SVG, `size` px wide. `keySize` is the key's size on the device, which picks the
+ * compact type below 90 px; it defaults to `size`, and differs only for an image drawn at
+ * more pixels than the key has (a 144 px PNG of a 72 px key).
+ */
+export function renderKey(
+  view: KeyView,
+  theme: Theme = DARK,
+  size = CANVAS,
+  keySize = size,
+): string {
+  return document(draw(view, themeFor(theme, keySize)), size, CANVAS, BLEED);
 }
 
 function draw(view: KeyView, theme: Theme): string {

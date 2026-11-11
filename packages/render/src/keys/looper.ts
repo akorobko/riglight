@@ -74,13 +74,17 @@ export function renderLooper(theme: Theme, k: LooperKey): string {
       case 'record':
         return recordDot(CENTER, cy, 38, ink);
       case 'play':
-        return s?.play === true ? stopSquare(CENTER, cy, 32, ink) : playTriangle(CENTER, cy, 38, ink);
+        return s?.play === true
+          ? stopSquare(CENTER, cy, 32, ink)
+          : playTriangle(CENTER, cy, 38, ink);
       case 'undo':
         return undoArrow(CENTER, cy, 40, ink);
       case 'once':
         return word(theme, '1×', { ...l, text: ink }, cy + 15, [theme.type.large + 6]);
       case 'reverse':
-        return triangle(CENTER - 10, cy, 30, 'left', ink) + triangle(CENTER + 12, cy, 30, 'left', ink);
+        return (
+          triangle(CENTER - 10, cy, 30, 'left', ink) + triangle(CENTER + 12, cy, 30, 'left', ink)
+        );
       case 'half':
         return word(theme, '½', { ...l, text: ink }, cy + 15, [theme.type.large + 6]);
     }

@@ -18,3 +18,9 @@ packages/plugin/*.sdPlugin/bin/
 packages/plugin/*.sdPlugin/logs/
 packages/plugin/*.sdPlugin/LICENSE
 packages/plugin/*.sdPlugin/THIRD-PARTY-NOTICES.txt
+packages/plugin/*.sdPlugin/fonts/
+packages/plugin/*.sdPlugin/debug/
+packages/plugin/*.sdPlugin/profiles/
+
+# Renders that did not match their golden (packages/render/test/goldens.test.ts).
+renders/failures/

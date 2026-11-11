@@ -79,7 +79,6 @@ export function sharpSign(cx: number, cy: number, size: number, color: string): 
   const x1 = cx - w * 0.2;
   const x2 = cx + w * 0.2;
   const top = cy - size / 2;
-  const bottom = cy + size / 2;
   const rise = size * 0.1;
   const bar = (y: number) =>
     path(

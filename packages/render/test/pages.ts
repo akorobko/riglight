@@ -13,7 +13,13 @@ const scene = (n: number): SceneKey => ({
   active: n === 2,
 });
 
-const block = (type: string, label: string, bypassed: boolean, channel = 0, channels = 4): BlockKey => ({
+const block = (
+  type: string,
+  label: string,
+  bypassed: boolean,
+  channel = 0,
+  channels = 4,
+): BlockKey => ({
   kind: 'block',
   type,
   label,
@@ -33,7 +39,15 @@ const BLOCKS: readonly BlockKey[] = [
   block('compressor', 'Comp 1', false, 0, 1),
 ];
 
-const PRESET_NAMES = ['Init Clean', 'Plexi Crunch', 'Clean Machine', 'Big Rhythm', 'Lead Boost', 'Ambient Swells', 'Acoustic Sim'];
+const PRESET_NAMES = [
+  'Init Clean',
+  'Plexi Crunch',
+  'Clean Machine',
+  'Big Rhythm',
+  'Lead Boost',
+  'Ambient Swells',
+  'Acoustic Sim',
+];
 
 const current: KeyView = { kind: 'preset', number: 1, name: 'Plexi Crunch', current: true };
 const down: KeyView = { kind: 'presetStep', direction: 'down', next: 0, nextName: 'Init Clean' };
@@ -71,9 +85,12 @@ export const DECK_PAGES: readonly DeckPage[] = [
       tempo,
       { kind: 'looper', button: 'record', state: undefined },
       page(1, 3, 'Looper'),
-      ...PRESET_NAMES.map(
-        (name, i): KeyView => ({ kind: 'preset', number: i, name, active: i === 1 }),
-      ),
+      ...PRESET_NAMES.map((name, i): KeyView => ({
+        kind: 'preset',
+        number: i,
+        name,
+        active: i === 1,
+      })),
       { kind: 'bank', direction: 'next', row: 'Presets', first: 0, last: 6, total: 1024 },
     ],
   },
@@ -81,7 +98,19 @@ export const DECK_PAGES: readonly DeckPage[] = [
     title: 'Stream Deck 15 keys: Perform page (mockup)',
     columns: 5,
     keySize: 72,
-    keys: [down, current, up, tuner, tempo, ...BLOCKS.slice(0, 5), scene(1), scene(2), scene(3), scene(4), page(1, 4, 'Blocks')],
+    keys: [
+      down,
+      current,
+      up,
+      tuner,
+      tempo,
+      ...BLOCKS.slice(0, 5),
+      scene(1),
+      scene(2),
+      scene(3),
+      scene(4),
+      page(1, 4, 'Blocks'),
+    ],
   },
   {
     title: 'Stream Deck 6 keys: Perform page (mockup)',

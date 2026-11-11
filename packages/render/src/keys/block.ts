@@ -71,7 +71,11 @@ function lamp(theme: Theme, on: boolean | undefined, color: string, l: Look): st
   return path(
     roundRect({ x: box.x + 1, y: box.y + 1, w: box.w - 2, h: box.h - 2 }, LAMP.h / 2 - 1),
     {
-      stroke: l.offline ? theme.offline.subtext : on === undefined ? theme.accent.pending : theme.line,
+      stroke: l.offline
+        ? theme.offline.subtext
+        : on === undefined
+          ? theme.accent.pending
+          : theme.line,
       strokeWidth: 2,
       dash: on === undefined ? [4, 3] : undefined,
     },
@@ -110,8 +114,15 @@ export function renderBlock(theme: Theme, k: BlockKey): string {
   const ink = quiet ? l.subtext : l.text;
   let out = c.under;
 
-  out += blockIcon(info.icon, ICON_CX, ICON_CY, ICON, offline || missing ? l.subtext : quiet ? dimmed(color, l.background, 0.35) : theme.lit.text);
-  if (!offline && !missing) out += lamp(theme, k.bypassed === undefined ? undefined : !k.bypassed, color, l);
+  out += blockIcon(
+    info.icon,
+    ICON_CX,
+    ICON_CY,
+    ICON,
+    offline || missing ? l.subtext : quiet ? dimmed(color, l.background, 0.35) : theme.lit.text,
+  );
+  if (!offline && !missing)
+    out += lamp(theme, k.bypassed === undefined ? undefined : !k.bypassed, color, l);
 
   out += fittedText(k.label.toUpperCase(), {
     face: 'bold',
@@ -128,7 +139,13 @@ export function renderBlock(theme: Theme, k: BlockKey): string {
   if (offline) out += caption(theme, 'OFFLINE', l, 128);
   else if (missing) out += caption(theme, 'NOT IN PRESET', l, 128);
   else if (channels > 1) {
-    const chips = channelChips(theme, k.channel, channels, l, engaged ? theme.lit.text : theme.normal.text);
+    const chips = channelChips(
+      theme,
+      k.channel,
+      channels,
+      l,
+      engaged ? theme.lit.text : theme.normal.text,
+    );
     const w = chipsWidth(chips, 5);
     out += chipRow(chips, CENTER - w / 2, 106, WIDTH, 5, chips[0]?.style ?? ({} as ChipStyle));
   } else {

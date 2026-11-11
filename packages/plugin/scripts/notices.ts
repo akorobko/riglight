@@ -77,7 +77,7 @@ export function thirdPartyNotices(
   );
   return [
     'Riglight bundles the following third-party packages. Each one is followed by its',
-    "licence text. Riglight's own licence is in LICENSE.",
+    "licence text. Riglight's own licence is in LICENSE, and the fonts' in fonts/OFL.txt.",
     '',
     ...sections.map((s) => `${s}\n`),
   ].join('\n');

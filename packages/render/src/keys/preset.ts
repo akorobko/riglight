@@ -38,12 +38,20 @@ export interface PresetStepKey extends KeyState {
 const NUMBER_CHIP = { size: 18, height: 25 } as const;
 
 /** The name on one big line, or two smaller ones when a name with spaces does not fit. */
-export function nameLines(theme: Theme, name: string, l: Look, top: number, bottom: number): string {
+export function nameLines(
+  theme: Theme,
+  name: string,
+  l: Look,
+  top: number,
+  bottom: number,
+): string {
   const big = theme.type.medium + 6;
   const lines = balancedLines(name, { face: 'bold', sizes: [big], maxWidth: WIDTH });
   const mid = (top + bottom) / 2;
   if (lines.length < 2) return word(theme, name, l, mid + 12, [theme.type.large, big]);
-  return word(theme, lines[0] ?? '', l, mid - 4, [big]) + word(theme, lines[1] ?? '', l, mid + 28, [big]);
+  return (
+    word(theme, lines[0] ?? '', l, mid - 4, [big]) + word(theme, lines[1] ?? '', l, mid + 28, [big])
+  );
 }
 
 export function renderPreset(theme: Theme, k: PresetKey): string {
@@ -79,11 +87,7 @@ export function renderPreset(theme: Theme, k: PresetKey): string {
     }).svg;
     out += nameLines(theme, name, l, 40, 120);
   }
-  const bottom = offline
-    ? 'OFFLINE'
-    : k.pending === true
-      ? 'LOADING'
-      : '';
+  const bottom = offline ? 'OFFLINE' : k.pending === true ? 'LOADING' : '';
   out += caption(theme, bottom, l, 136);
   return out + c.over;
 }

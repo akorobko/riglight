@@ -30,7 +30,10 @@ export function renderTempo(theme: Theme, k: TempoKey): string {
       ? circle(CANVAS - 18, 22, 8, { fill: theme.lit.text })
       : circle(CANVAS - 18, 22, 7, { stroke: theme.accent.beat, strokeWidth: 2 });
   }
-  out += word(theme, offline ? '––' : formatBpm(k.bpm), l, 96, [theme.type.display, theme.type.large]);
+  out += word(theme, offline ? '––' : formatBpm(k.bpm), l, 96, [
+    theme.type.display,
+    theme.type.large,
+  ]);
   out += caption(theme, offline ? 'OFFLINE' : k.push ? 'BPM' : 'BPM · tap', l, 128);
   return out + c.over;
 }

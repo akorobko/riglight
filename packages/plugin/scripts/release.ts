@@ -1,11 +1,20 @@
-// What a release build changes in the manifest, and the plugin's version.
+// What a release build leaves out of the plugin folder, and its version.
 //
-// The development manifest has a debugger port (`Nodejs.Debug`). A release has none: an open
-// debugger port lets any program on the computer run code inside the plugin.
+// The development build (scripts/build.ts) carries debug aids: the Test Images action, the
+// Render Test profile that puts it on every key, their PNGs in debug/, and a debugger port
+// (`Nodejs.Debug`). A release has none of them: users would see an action they cannot use, and
+// an open debugger port lets any program on the computer run code inside the plugin.
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { actionUuid, RENDER_TEST_PROFILE, type ActionKind } from '../src/ids.ts';
 import { PACKAGE_DIR } from './paths.ts';
+
+/** Actions only the development build declares. */
+export const DEBUG_ACTIONS: readonly ActionKind[] = ['test-image'];
+
+/** Bundled profiles only the development build carries (as the manifest names them). */
+export const DEBUG_PROFILES: readonly string[] = [RENDER_TEST_PROFILE];
 
 /** The plugin's version: the `version` of packages/plugin/package.json, e.g. "0.1.0". */
 export function pluginVersion(): string {
@@ -29,14 +38,24 @@ export function manifestVersion(version: string): string {
 export interface Manifest {
   Version: string;
   Nodejs?: Record<string, unknown>;
+  Actions?: { UUID: string }[];
+  Profiles?: { Name: string }[];
   [key: string]: unknown;
 }
 
 /** The development manifest turned into the release one; the input is not changed. */
 export function releaseManifest(manifest: Manifest, version: string): Manifest {
+  const debugUuids = new Set(DEBUG_ACTIONS.map(actionUuid));
   const nodejs = { ...manifest.Nodejs };
   delete nodejs.Debug;
-  return { ...manifest, Version: manifestVersion(version), Nodejs: nodejs };
+  const out: Manifest = { ...manifest, Version: manifestVersion(version), Nodejs: nodejs };
+  if (manifest.Actions) out.Actions = manifest.Actions.filter((a) => !debugUuids.has(a.UUID));
+  if (manifest.Profiles) {
+    const profiles = manifest.Profiles.filter((p) => !DEBUG_PROFILES.includes(p.Name));
+    if (profiles.length > 0) out.Profiles = profiles;
+    else delete out.Profiles;
+  }
+  return out;
 }
 
 /** The file name users download, e.g. "Riglight-0.1.0.streamDeckPlugin". */
