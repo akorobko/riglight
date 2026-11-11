@@ -57,7 +57,8 @@ Change something on the unit or in Axe-Edit and the keys follow.
 ## Help
 
 The [setup guide](docs/setup.md) ends with what to change when something does not work. For
-anything else, see [Help on the website](https://ratio32.com/riglight/#help). Please report
+anything else, see [Help on the website](https://ratio32.com/riglight/#help) or write to
+[support@ratio32.com](mailto:support@ratio32.com). Please report
 security problems privately, as [SECURITY.md](SECURITY.md) describes.
 
 How to build Riglight, run it without a unit and test a change is in

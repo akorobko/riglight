@@ -2,8 +2,8 @@
 
 ## Reporting a vulnerability
 
-Please report it privately, through [Help on the Riglight website](https://ratio32.com/riglight/#help),
-and don't post it anywhere public.
+Please report it privately, by email to [support@ratio32.com](mailto:support@ratio32.com), and
+don't post it anywhere public.
 
 Only the latest release gets security fixes.
 

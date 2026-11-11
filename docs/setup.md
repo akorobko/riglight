@@ -58,7 +58,7 @@ With the beat arriving, Updates (Auto) switches to Real time. A hold on the Stat
 Updates between Auto, Polling and Real time.
 
 The 5-pin path has been tested against the simulator only so far, not with a real cable;
-please report how it goes.
+please write to [support@ratio32.com](mailto:support@ratio32.com) with how it goes.
 
 ## When something does not work
 
@@ -71,5 +71,5 @@ please report how it goes.
 | The beat check stays red with the cable in place | **Send Realtime SysEx** is off on the unit, or the Control Center has another 5-pin input picked.                                   |
 | Keys show "?"                                    | Quit the Stream Deck app completely and open it again.                                                                              |
 
-Still stuck? Ask through [Help on the website](https://ratio32.com/riglight/#help), with what
+Still stuck? Write to [support@ratio32.com](mailto:support@ratio32.com) with what
 the Setup Assistant shows and a copy of the MIDI log from the Connection page.
