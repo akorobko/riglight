@@ -2,8 +2,8 @@
 
 ## Reporting a vulnerability
 
-Please report it privately: on GitHub, **Security → Report a vulnerability** in this
-repository. Don't open a public issue for it.
+Please report it privately, by email to [support@ratio32.com](mailto:support@ratio32.com), and
+don't post it anywhere public.
 
 Only the latest release gets security fixes.
 

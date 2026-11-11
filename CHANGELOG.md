@@ -4,6 +4,27 @@ Each `## x.y.z` section is the release notes of that version, word for word.
 
 ## Unreleased
 
+## 0.1.0
+
+The first release.
+
+- Presets and scenes by name, with the active one lit. Preset Up/Down scroll while held and load
+  the preset you let go on.
+- Blocks in their type's colour with the channel letter: a tap bypasses, a hold opens channels A
+  to D. The Blocks page fills itself with the loaded preset's blocks in chain order.
+- Tuner, Tap Tempo and Looper keys. The live tuner note and the beat flash need a 5-pin MIDI
+  cable from the unit's MIDI Out.
+- A Riglight profile for the Stream Deck XL, MK.2 (15 keys), Mini, Neo and +, with Perform,
+  Blocks, Scenes and Presets pages, and Open Riglight to reach it from any profile. Every key is
+  also a standalone action with its own settings.
+- The Control Center in the browser, from the Status key: Connection with the Setup Assistant and
+  a MIDI log, Behaviour, Appearance, a layout builder for every model, and Backup.
+- Follows changes made on the unit and in Axe-Edit (Updates: Auto, Polling, Real time).
+- Tested on macOS with an Axe-Fx III on firmware 33.01 and a Stream Deck XL. Windows, the other
+  models and the 5-pin cable are tested against the simulator only so far.
+
+## Development builds (not released)
+
 - Protocol core: the adaptor keeps a live picture of the unit (preset, scenes, blocks, tempo,
   looper, firmware) over USB by polling, ignores traffic meant for Axe-Edit, and writes scenes,
   bypass, channels, tempo and presets with pending/confirmed feedback.
