@@ -28,6 +28,8 @@ export interface PageKey extends KeyState {
   /** Current page (1-based) and page count. */
   readonly index: number;
   readonly count: number;
+  /** Replaces the "PAGE 1 / 3" title, e.g. on the overlay's Back key. */
+  readonly title?: string | undefined;
 }
 
 const EN_DASH = '–';
@@ -53,7 +55,7 @@ export function renderPage(theme: Theme, k: PageKey): string {
   const direction = k.direction ?? 'next';
   return (
     c.under +
-    text(`PAGE ${String(k.index)} / ${String(k.count)}`, {
+    text(k.title?.toUpperCase() ?? `PAGE ${String(k.index)} / ${String(k.count)}`, {
       face: 'semibold',
       size: theme.type.small,
       tracking: 0.6,

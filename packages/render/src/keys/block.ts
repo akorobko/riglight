@@ -50,6 +50,11 @@ export interface BlockChannelKey extends KeyState {
   readonly channel: number | undefined;
   readonly channels?: number | undefined;
   readonly missing?: boolean | undefined;
+  /**
+   * A key that picks one channel (0 = A), as in the block detail overlay: it shows that
+   * channel's letter, lit in the block's colour while it is the current one.
+   */
+  readonly select?: number | undefined;
 }
 
 export const CHANNEL_LETTERS = ['A', 'B', 'C', 'D'] as const;
@@ -159,11 +164,18 @@ export function renderBlockChannel(theme: Theme, k: BlockChannelKey): string {
   const info = blockTypeInfo(k.type);
   const offline = k.offline === true;
   const missing = k.missing === true && !offline;
-  const l = functionLook(theme, k);
-  const c = chrome(theme, l, '', { ...k, pending: k.pending === true && !missing });
   const color = theme.blocks[info.category];
+  const selected = k.select !== undefined && k.select === k.channel && !missing;
+  const l = functionLook(theme, { ...k, lit: selected, color });
+  const c = chrome(theme, l, '', { ...k, pending: k.pending === true && !missing });
   let out = c.under;
-  out += blockIcon(info.icon, 7 + 13, 8 + 13, 26, offline || missing ? l.subtext : color);
+  out += blockIcon(
+    info.icon,
+    7 + 13,
+    8 + 13,
+    26,
+    offline || missing ? l.subtext : selected ? theme.lit.text : color,
+  );
   out += fittedText(k.label.toUpperCase(), {
     face: 'semibold',
     sizes: [theme.type.small + 3, theme.type.small],
@@ -174,7 +186,12 @@ export function renderBlockChannel(theme: Theme, k: BlockChannelKey): string {
     y: 28,
     fill: l.subtext,
   }).svg;
-  const letter = offline || missing ? UNKNOWN : channelLetter(k.channel);
+  const letter =
+    k.select !== undefined
+      ? channelLetter(k.select)
+      : offline || missing
+        ? UNKNOWN
+        : channelLetter(k.channel);
   out += word(theme, letter, l, 102, [theme.type.display]);
 
   const channels = Math.max(0, Math.min(4, Math.round(k.channels ?? 0)));

@@ -58,18 +58,16 @@ export interface DeckPage {
 export function contactSheet(
   cases: readonly Case[] = CASES,
   pages: readonly DeckPage[] = [],
+  heading: { readonly title: string; readonly subtitle: string } = {
+    title: 'Riglight key renders',
+    subtitle:
+      'Keys at 144 px, 1:1. An XL shows them at 96 px; the 15- and 6-key models and the Neo at 72 px.',
+  },
 ): string {
   let body = '';
   let y = MARGIN;
-  body += caption('Riglight key renders', MARGIN, y + 26, 900, 30, TITLE);
-  body += caption(
-    'Keys at 144 px, 1:1. An XL shows them at 96 px; the 15- and 6-key models and the Neo at 72 px.',
-    MARGIN,
-    y + 52,
-    1100,
-    17,
-    CAPTION,
-  );
+  body += caption(heading.title, MARGIN, y + 26, 900, 30, TITLE);
+  body += caption(heading.subtitle, MARGIN, y + 52, 1100, 17, CAPTION);
   y += 76;
 
   for (const [group, list] of groups(cases)) {
