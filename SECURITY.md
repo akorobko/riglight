@@ -2,8 +2,8 @@
 
 ## Reporting a vulnerability
 
-Please report it privately: on GitHub, **Security → Report a vulnerability** in this
-repository. Don't open a public issue for it.
+Please report it privately, through [Help on the Riglight website](https://ratio32.com/riglight/#help),
+and don't post it anywhere public.
 
 Only the latest release gets security fixes.
 

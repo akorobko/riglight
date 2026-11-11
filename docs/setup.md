@@ -13,8 +13,8 @@ can use the port at a time, so close Axe-Edit and Fractal-Bot while Riglight run
 
 ## 2. Install Riglight
 
-Download `Riglight-<version>.streamDeckPlugin` from the
-[latest release](https://github.com/akorobko/riglight/releases/latest) and double-click it.
+Install Riglight from the Stream Deck Marketplace, or double-click a
+`Riglight-<version>.streamDeckPlugin` file.
 The Stream Deck app (7.1 or later) installs the plugin and a **Riglight** profile for each
 Stream Deck model. A newer version installs over an older one and keeps your settings.
 
@@ -71,5 +71,5 @@ please report how it goes.
 | The beat check stays red with the cable in place | **Send Realtime SysEx** is off on the unit, or the Control Center has another 5-pin input picked.                                   |
 | Keys show "?"                                    | Quit the Stream Deck app completely and open it again.                                                                              |
 
-Still stuck? Open an [issue](https://github.com/akorobko/riglight/issues) with what the Setup
-Assistant shows and a copy of the MIDI log from the Connection page.
+Still stuck? Ask through [Help on the website](https://ratio32.com/riglight/#help), with what
+the Setup Assistant shows and a copy of the MIDI log from the Connection page.

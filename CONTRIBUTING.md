@@ -95,5 +95,5 @@ Only the maintainer creates tags.
 
 ## Licence
 
-By contributing, you agree that your contribution is licensed under the project's
-[licence](LICENSE).
+Riglight is closed source ([LICENSE](LICENSE)). By contributing, you agree that ratio32.com may
+use your contribution in Riglight under any licence.

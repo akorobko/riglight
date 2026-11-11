@@ -2,7 +2,7 @@
   "name": "riglight",
   "version": "0.0.0",
   "private": true,
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "description": "Stream Deck plugin that controls and mirrors Fractal Audio Axe-Fx III units over MIDI. Not affiliated with Fractal Audio or Elgato.",
   "author": "ratio32.com (https://ratio32.com)",
   "type": "module",

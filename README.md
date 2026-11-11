@@ -6,9 +6,8 @@ Change something on the unit or in Axe-Edit and the keys follow.
 
 ![The Perform page on a Stream Deck XL](docs/images/perform.png)
 
-**[Website](https://ratio32.com/riglight/)** ·
-**[Download](https://github.com/akorobko/riglight/releases/latest)** ·
-**[Setup guide](docs/setup.md)** · [Changelog](CHANGELOG.md)
+**[Website](https://ratio32.com/riglight/)** · **[Setup guide](docs/setup.md)** ·
+[Changelog](CHANGELOG.md)
 
 ## What it does
 
@@ -50,23 +49,25 @@ Change something on the unit or in Axe-Edit and the keys follow.
 ## Install
 
 1. Connect the unit by USB.
-2. Download `Riglight-<version>.streamDeckPlugin` from the
-   [latest release](https://github.com/akorobko/riglight/releases/latest) and double-click it.
+2. Install Riglight from the Stream Deck Marketplace, or double-click a
+   `Riglight-<version>.streamDeckPlugin` file.
 3. Switch the deck to the **Riglight** profile. The Status key shows the Axe-Fx III with a green
    LIVE. [The setup guide](docs/setup.md) has the unit's settings and the 5-pin cable.
 
-## Help and contributing
+## Help
 
 The [setup guide](docs/setup.md) ends with what to change when something does not work. For
-anything else, open an [issue](https://github.com/akorobko/riglight/issues).
+anything else, see [Help on the website](https://ratio32.com/riglight/#help). Please report
+security problems privately, as [SECURITY.md](SECURITY.md) describes.
 
-Bug reports, captures from other units and firmware, and pull requests are welcome. How to build
-Riglight, run it without a unit and send a change is in [CONTRIBUTING.md](CONTRIBUTING.md).
-Please report security problems privately, as [SECURITY.md](SECURITY.md) describes.
+How to build Riglight, run it without a unit and test a change is in
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
 
-The code is under the [MIT License](LICENSE). The bundled Fira Sans Condensed font is under the
+Riglight is closed source: © 2026 ratio32.com, all rights reserved, under the terms in
+[LICENSE](LICENSE). The third-party packages bundled into the plugin keep their own licences,
+listed in `THIRD-PARTY-NOTICES.txt` inside it, and the Fira Sans Condensed font is under the
 [SIL Open Font License](packages/render/fonts/OFL.txt).
 
 ## Trademarks
