@@ -5,6 +5,8 @@
 //   npm run capture -- check                 opens the unit's port and asks for the preset name
 //   npm run capture -- run                   the guided script, about 5 minutes
 //   npm run capture -- listen [--seconds 30] [--send "F0 ... F7"]...
+//   npm run capture -- watch [--push-input <port>] [--updates auto|polling|realtime]
+//                                            runs the adaptor and prints the unit's state live
 //   npm run capture -- summary <file> [--json]
 //   npm run capture -- redact <file> [--mask <text>]...
 //   npm run capture -- scripts               the scripts and their steps
@@ -41,6 +43,8 @@ const { values, positionals } = parseArgs({
     note: { type: 'string', default: '' },
     mask: { type: 'string', multiple: true },
     json: { type: 'boolean', default: false },
+    'push-input': { type: 'string' },
+    updates: { type: 'string', default: 'auto' },
   },
 });
 
@@ -200,7 +204,81 @@ async function check(): Promise<void> {
   process.exit(0);
 }
 
+async function watch(): Promise<void> {
+  const transport = await nativeTransport();
+  const { AxeFxConnection } = await import('@riglight/axefx');
+  const { formatEntry, runCommand, TrafficStats } = await import('./watch.ts');
+  const updates = values.updates;
+  if (updates !== 'auto' && updates !== 'polling' && updates !== 'realtime') {
+    fail('--updates is auto, polling or realtime');
+  }
+  const connection = new AxeFxConnection(transport, {
+    ...(values.output !== undefined && { output: values.output }),
+    ...(values.input?.[0] !== undefined && { input: values.input[0] }),
+    ...(values['push-input'] !== undefined && { pushInput: values['push-input'] }),
+    updates,
+    quietStartMs: Number(values.quiet),
+  });
+  const start = now();
+  const stamp = () => `[${((now() - start) / 1000).toFixed(3).padStart(8)} s]`;
+  const log = (line: string) => {
+    console.log(`${stamp()} ${line}`);
+  };
+  const stats = new TrafficStats();
+  connection.on('open', (output, inputs) => {
+    log(`opened ${output} (inputs: ${inputs.join(', ')}); quiet for ${values.quiet} ms`);
+  });
+  connection.on('close', () => {
+    log('ports closed');
+  });
+  connection.on('error', (error) => {
+    log(`error: ${String(error)}`);
+  });
+  connection.on('state', (state) => {
+    log(`connection ${state}`);
+  });
+  connection.on('mode', (mode) => {
+    log(`updates: ${mode}`);
+  });
+  connection.on('presetChanged', (preset) => {
+    log(`preset changed to ${String(preset)}: reading it`);
+  });
+  connection.on('commandFailed', (target, value, reason) => {
+    log(`write failed: ${target.scope} ${String(value)} (${reason})`);
+  });
+  connection.on('traffic', (t) => {
+    if (t.dir === 'out') stats.out(now());
+    else stats.in(now(), t.used === true);
+  });
+  connection.store.subscribe((change) => {
+    for (const key of change.keys) {
+      const entry = connection.store.getKey(key);
+      const profile = connection.client?.profile;
+      log(entry ? formatEntry(entry, profile) : `${key} gone`);
+    }
+  });
+  console.log('Watching. Change things on the unit; type help for commands, q or Ctrl+C to stop.');
+  connection.start();
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  const stop = () => {
+    rl.close();
+    connection.stop();
+    console.log(`\n${stats.summary()}`);
+    process.exit(0);
+  };
+  process.on('SIGINT', stop);
+  rl.on('line', (line) => {
+    if (line.trim() === 'q') stop();
+    else log(runCommand(connection, line));
+  });
+  rl.on('close', stop);
+  await new Promise(() => undefined);
+}
+
 switch (command) {
+  case 'watch':
+    await watch();
+    break;
   case 'ports': {
     const transport = await nativeTransport();
     const ports = transport.listPorts();
