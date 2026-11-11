@@ -44,6 +44,22 @@ ESLint enforces the two seams: `@elgato/*` only in `packages/plugin`, `@julusian
 - **Quiet start.** Nothing is sent for 3 s after a port appears (the boot-flood quirk).
 - **One request at a time**, paced, duplicates not queued twice; replies that don't match the
   latest request are dropped (stale preset replies).
+- **Updates: Auto, Polling or Real time** (a Control Center setting, default Auto). The
+  capture showed that USB carries no pushed state, even with Send MIDI PC and Send Realtime
+  SysEx on (`docs/protocol/axe-fx-sysex.md`). Real-time data exists only on the 5-pin MIDI Out:
+  the tempo beat, the tuner, and a Program Change on every preset load when Send MIDI PC is on.
+  Nothing is pushed anywhere for scene, channel or bypass changes.
+  - **Polling**: `0D 7F 7F`, `0C 7F` and `13` every 250 ms while live, `14` and `0F` every
+    second. Works with USB alone.
+  - **Real time**: needs a 5-pin input. Tuner and beat come from it. A Program Change on it
+    starts the preset sync at once instead of waiting for the next poll. `0C` and `13` are still
+    polled, every second instead of every 250 ms, because nothing else reports scene or bypass
+    changes from the front panel.
+  - **Auto**: starts in Polling. It switches to Real time when a 5-pin input is set and the beat
+    arrives on it; the beat comes on every downbeat while Send Realtime SysEx is on, so it doubles
+    as a heartbeat. With no beat for 3 s (slower than 20 BPM) it drops back to Polling. The Status
+    key and the Control Center show the current mode, and the Setup Assistant tells the user
+    which two unit settings to turn on.
 - **Injected clock** everywhere a timer exists, so tests run on a fake clock.
 
 ## Testing without hardware
