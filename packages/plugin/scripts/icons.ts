@@ -27,6 +27,7 @@ const pick = (s: number, attrs: string): string => {
 /** Action list icons, 20 x 20. */
 export const ACTION_ICONS: Readonly<Record<ActionKind, string>> = {
   spike: `${pick(20, `fill="none" stroke="${W}" stroke-width="1.6"`)}<circle cx="10" cy="8.5" r="2" fill="${W}"/>`,
+  'test-image': `<rect x="2.5" y="2.5" width="15" height="15" rx="1.5" fill="none" stroke="${W}" stroke-width="1.5"/><rect x="5" y="5" width="5" height="5" fill="${W}"/><rect x="10" y="10" width="5" height="5" fill="${W}"/>`,
 };
 
 /** Key image shown until the plugin sets a title. */

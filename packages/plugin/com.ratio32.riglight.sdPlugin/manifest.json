@@ -4,7 +4,7 @@
   "Name": "Riglight",
   "Version": "0.0.1.0",
   "Author": "ratio32.com",
-  "Description": "Controls and mirrors Fractal Audio Axe-Fx III units over MIDI. Development build: the MIDI spike. Not affiliated with Fractal Audio or Elgato.",
+  "Description": "Controls and mirrors Fractal Audio Axe-Fx III units over MIDI. Development build: the MIDI spike and the renderer's Test Images. Not affiliated with Fractal Audio or Elgato.",
   "Category": "Riglight",
   "CategoryIcon": "imgs/plugin/category",
   "Icon": "imgs/plugin/icon",
@@ -42,6 +42,30 @@
       ],
       "SupportedInMultiActions": false,
       "UserTitleEnabled": false
+    },
+    {
+      "UUID": "com.ratio32.riglight.test-image",
+      "Name": "Test Images",
+      "Tooltip": "Development aid: shows the renderer's test images on this deck. Tap for the next page, hold to switch between the SVG and the reference PNG.",
+      "Icon": "imgs/actions/test-image",
+      "Controllers": ["Keypad"],
+      "States": [
+        {
+          "Image": "imgs/keys/key",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": false,
+      "UserTitleEnabled": false
+    }
+  ],
+  "Profiles": [
+    {
+      "Name": "profiles/RenderTest",
+      "DeviceType": 2,
+      "Readonly": false,
+      "DontAutoSwitchWhenInstalled": true,
+      "AutoInstall": true
     }
   ]
 }

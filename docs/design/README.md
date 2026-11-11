@@ -33,4 +33,7 @@ the M0 plan.
   works over USB; the tuner waits for the cable.)
 - FM3/FM9 as profiles from the start, or Axe-Fx III only? (Assumed: III first, stubs for the others.)
 - A Windows machine for the M0 checks, or macOS only at first? (Assumed: macOS first.)
+- The preset's grid layout (block positions and routing) is not in the public protocol, so the
+  Preset Blocks page orders blocks by a typical chain. Later, maybe: work out how Axe-Edit reads
+  the layout from its traffic (the capture tool already sees the editor's replies).
 - A trademark search (EUIPO, USPTO) for "Riglight" before the Marketplace listing.

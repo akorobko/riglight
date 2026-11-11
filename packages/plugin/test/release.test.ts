@@ -15,11 +15,13 @@ import {
   releaseNotes,
 } from '../scripts/release.ts';
 import { unzip } from '../scripts/zip.ts';
-import { PLUGIN_UUID } from '../src/ids.ts';
+import { actionUuid, PLUGIN_UUID, RENDER_TEST_PROFILE } from '../src/ids.ts';
 
 const committed = JSON.parse(readFileSync(join(PLUGIN_DIR, 'manifest.json'), 'utf8')) as {
   Version: string;
   Nodejs: Record<string, unknown>;
+  Actions: { UUID: string }[];
+  Profiles: { Name: string }[];
 };
 
 describe('the release manifest', () => {
@@ -30,6 +32,13 @@ describe('the release manifest', () => {
     expect(out.Nodejs).toHaveProperty('Version', '24');
     expect(out.Version).toBe('1.2.3.0');
     expect(committed.Nodejs).toHaveProperty('Debug');
+  });
+
+  it('drops the Test Images action and the Render Test profile', () => {
+    expect(committed.Actions.map((a) => a.UUID)).toContain(actionUuid('test-image'));
+    expect(committed.Profiles.map((p) => p.Name)).toContain(RENDER_TEST_PROFILE);
+    expect(out.Actions?.map((a) => a.UUID)).toEqual([actionUuid('spike')]);
+    expect(out).not.toHaveProperty('Profiles');
   });
 
   it('refuses versions the Stream Deck app cannot compare', () => {
@@ -93,9 +102,15 @@ describe('pack', () => {
       'LICENSE',
       'THIRD-PARTY-NOTICES.txt',
       'imgs/plugin/icon.png',
+      'fonts/FiraSansCondensed-Bold.ttf',
+      'fonts/FiraSansCondensed-SemiBold.ttf',
+      'fonts/OFL.txt',
     ]) {
       expect(names, file).toContain(root + file);
     }
+    // No debug aids: no Test Images PNGs, no Render Test profile.
+    expect(names.filter((n) => n.startsWith(`${root}debug/`))).toEqual([]);
+    expect(names).not.toContain(`${root}${RENDER_TEST_PROFILE}.streamDeckProfile`);
     const prebuilds = names
       .filter((n) => n.endsWith('.node'))
       .map((n) => /prebuilds\/midi-([^/]+)\//.exec(n)?.[1])

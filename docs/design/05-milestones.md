@@ -40,15 +40,17 @@ run against `npm run sim`.
 ## M3 Rendering
 
 Copy the render engine; preset, scene, block (block-type icons drawn in code), tuner, tempo,
-looper and status keys; goldens and contact sheet. 👤 visual review on the XL through the Test
-Images action.
+looper and status keys at every model's key size (72, 96, 120 px); goldens and contact sheet;
+the Test Images action (any deck) and the Render Test profile (XL). 👤 visual review on the
+XL, and on a smaller deck if one is at hand, through the Test Images action.
 
 **Gate:** contact sheet approved from the real deck.
 
 ## M4 Plugin
 
-Copy gestures, FrameScheduler, settings, runtime, Slot layout; standalone actions; the bundled
-XL Console profile; block detail overlay; virtual deck; boot test. 👤 hardware checkpoint 1: a
+Copy gestures, FrameScheduler, settings, runtime, Slot layout with pages for every model (XL,
+15-key, 6-key, Neo, +); standalone actions; the bundled Console profiles; block detail
+overlay; virtual deck; boot test. 👤 hardware checkpoint 1: a
 10-minute script on the Mac.
 
 **Gate:** presets, scenes, bypass, tuner and tap tempo work on the real unit, and front-panel

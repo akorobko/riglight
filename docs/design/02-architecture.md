@@ -12,7 +12,7 @@ interface, so only one small package ever touches native code.
 | `packages/axefx` | Adaptor: function table, connection state machine (`idle → probing → syncing → live → stale`), paced request queue, preset-change resync, stale-reply filter | replaces `totalmix` | M1 |
 | `packages/model` | Store with confirmed/pending entries; device profiles for Axe-Fx III, FM3, FM9 | adapt | M1 |
 | `packages/simulator` | Fake unit answering like the captures; tuner and tempo push scenarios; Axe-Edit traffic; faults; replay; conformance test; the dev-bridge server and `npm run sim` | pattern | M2 |
-| `packages/render` | Key renderer; kinds preset, scene, block, tuner, tempo, looper, status | copy the engine | M3 |
+| `packages/render` | Key renderer; kinds preset, scene, block, tuner, tempo, looper, status; every model's key size | copy the engine | M3 |
 | `packages/deck` | Gestures, FrameScheduler, settings, runtime, Slot layout, block detail overlay | copy, adapt | M4 |
 | `packages/control-center` | Settings web app: connection and ports, Setup Assistant, packet log, layout builder, backup | copy the server, adapt | M5 |
 | `packages/plugin` | The only SDK importer; the build copies the addon and its macOS/Windows prebuilds into the plugin folder | copy, extend the build | M0 (spike), M4 |
