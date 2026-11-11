@@ -1,5 +1,5 @@
 // An injected clock for everything that waits (pacing, quiet periods, timeouts), so tests run on
-// a fake one. Moves to packages/axefx with the connection in M1.
+// a fake one. Shared by packages/axefx and the tools.
 
 export interface Clock {
   now(): number;

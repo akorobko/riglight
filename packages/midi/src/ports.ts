@@ -2,6 +2,7 @@
 // captures (docs/protocol/axe-fx-sysex.md, section 1); until then the match is by the model
 // name anywhere in the port name.
 
+import { MODEL, type ModelId } from './sysex.ts';
 import type { MidiPorts } from './transport.ts';
 
 /** Model names as they may appear in port names. */
@@ -18,4 +19,11 @@ export function findUnitPorts(ports: MidiPorts): { input?: string; output?: stri
     ...(input !== undefined && { input }),
     ...(output !== undefined && { output }),
   };
+}
+
+/** The model byte for a unit's port name (Axe-Fx III unless the name says FM3 or FM9). */
+export function modelFromPortName(name: string): ModelId {
+  if (/\bfm\s?9\b/i.test(name)) return MODEL.fm9;
+  if (/\bfm\s?3\b/i.test(name)) return MODEL.fm3;
+  return MODEL.axeFx3;
 }
