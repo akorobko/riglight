@@ -1,0 +1,13 @@
+{
+  "name": "@riglight/render",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Pure key renderers: (view model, theme, size) to SVG string. Text as outlines, block-type icons drawn in code.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "devDependencies": {
+    "@resvg/resvg-wasm": "2.6.2"
+  }
+}
