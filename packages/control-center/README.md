@@ -28,12 +28,26 @@ builds them in memory when it starts. The page loads nothing from elsewhere (the
 | Connection | USB port, 5-pin MIDI input, MIDI channel, Updates; the Setup Assistant; the MIDI log; the unit's state    |
 | Behaviour  | long press, how held keys repeat, when the block detail overlay closes by itself                          |
 | Appearance | the theme, how often key images are drawn                                                                 |
+| Layout     | the layout builder: the pages and keys of each model, drawn as the deck draws them                        |
 | Backup     | all settings to a file (`riglight-settings.json`) and back (checked by the plugin), reset to the defaults |
 
-The section is the address's fragment (`#connection`, `#behaviour`, `#appearance`, `#backup`),
+The section is the address's fragment (`#connection`, `#behaviour`, `#appearance`, `#layout`, `#backup`),
 so the plugin can open one directly: the Status key opens Connection. Edits go into a draft: a
 bar at the bottom saves or discards them. When the plugin stops the page says so; a new link
 from the Stream Deck opens it again.
+
+## Layout builder
+
+One tab per model (XL 8 x 4, 15 keys 5 x 3, Neo and + 4 x 2, Mini 3 x 2) and one per page. The
+grid shows the page as the deck would draw it now, banks at their start (`layout.preview`, once
+a second). Click a key to set what it is in the side column, drag a key onto another to swap
+them, or drag a chip from the palette onto a key. Pages can be added (up to 12), renamed (20
+characters), moved and deleted; page keys that go to a page by number follow it. The bottom-right
+key stays the page key. Reset puts the model's built-in layout back.
+
+The edits go into the draft like any other setting; saving stores the layout in the global
+settings under its grid (`layouts["3x2"]`), and the deck follows at once, back on its first
+page. A layout the same as the built-in one is not stored.
 
 ## Setup Assistant
 
@@ -70,7 +84,7 @@ JSON-RPC 2.0 over the WebSocket at `/rpc` (`src/protocol.ts` has the types):
 
 | Method            | Does                                                                  |
 | ----------------- | --------------------------------------------------------------------- |
-| `hello`           | the plugin version, the settings and the defaults                     |
+| `hello`           | the plugin version, the settings, the defaults and built-in layouts   |
 | `settings.save`   | checks, applies and stores global settings; returns them and problems |
 | `settings.check`  | checks settings like a save (an imported file) without saving them    |
 | `subscribe`       | follows topics (below); the first notification of each has it all     |
@@ -78,6 +92,8 @@ JSON-RPC 2.0 over the WebSocket at `/rpc` (`src/protocol.ts` has the types):
 | `unit.resync`     | reads everything from the unit again                                  |
 | `setup.trySelect` | the Setup Assistant's Try it                                          |
 | `packets.clear`   | empties the MIDI log                                                  |
+| `layout.preview`  | key images of one page of a draft layout (tidied first)               |
+| `layout.blocks`   | the loaded preset's blocks, for the builder's block choices           |
 
 | Topic        | Notifications                                                                |
 | ------------ | ---------------------------------------------------------------------------- |

@@ -2,7 +2,7 @@
 // the plugin until Save, so picking a port does not reconnect until the edits are saved. The plugin
 // checks and clamps what it gets and sends back what it kept (and what it changed).
 
-import type { GlobalSettings, JsonObject } from '@riglight/deck';
+import type { GlobalSettings, JsonObject, Layout } from '@riglight/deck';
 import type { HelloResult, SaveResult } from '../src/protocol.ts';
 import { Live } from './live.ts';
 import type { Rpc } from './rpc.ts';
@@ -13,6 +13,8 @@ export interface SettingsState {
   /** What the pages show. */
   readonly draft: GlobalSettings;
   readonly defaults: GlobalSettings;
+  /** The built-in layout of each deck size the layout builder offers ("8x4"). */
+  readonly builtInLayouts: Readonly<Record<string, Layout>>;
   readonly saving: boolean;
   /** What the plugin changed or refused at the last save. */
   readonly problems: readonly string[];
@@ -55,6 +57,7 @@ export class SettingsModel {
       saved: hello.settings,
       draft: dirty ? s.draft : hello.settings,
       defaults: hello.defaults,
+      builtInLayouts: hello.builtInLayouts,
       saving: false,
       problems: [],
     });

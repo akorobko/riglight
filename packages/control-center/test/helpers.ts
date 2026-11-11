@@ -40,6 +40,7 @@ export class TestHost implements ControlCenterHost {
   readonly clock = this.sim.clock;
   current: GlobalSettings = DEFAULT_SETTINGS;
   saved: JsonObject[] = [];
+  preview?: NonNullable<ControlCenterHost['preview']>;
 
   settings(): GlobalSettings {
     return this.current;

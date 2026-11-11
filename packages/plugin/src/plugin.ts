@@ -110,6 +110,7 @@ const controlCenterHost: ControlCenterHost = {
   diagnostics,
   clock: systemClock,
   settings: () => current,
+  preview: (layout, page, keySize) => deck.preview(layout, page, keySize),
   saveSettings: (stored): ReadSettings => {
     const read = readGlobalSettings(stored);
     for (const problem of read.problems) log.warn(`settings from the Control Center: ${problem}`);

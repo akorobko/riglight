@@ -90,6 +90,17 @@ instantly, without switching profiles; each device keeps its own page and banks.
   Control, Tuner, Preset FC, the MIDI block, IR Capture, RTA and unknown IDs are left out. The
   public protocol has no grid layout, so this is not the preset's own order.
 
+### Stored layouts
+
+The Control Center's layout builder stores a layout per grid in the global settings
+(`layouts`, keyed `"8x4"`, `"3x2"` and so on); a deck of that size shows it instead of the
+built-in one, and every other size keeps its built-in layout. `readLayout` checks a stored
+layout and `tidyLayout` keeps it sound: the bottom-right key is the page key, bank slots are
+numbered in reading order, a page key that goes to a page that does not exist goes to the next
+page, page names are cut to 20 characters, and there are at most 12 pages. A key that is not a
+key (an open or detail key, or anything unknown) is empty, with a problem reported.
+`runtime.preview(layout, page, size)` draws a page of a layout that is not saved.
+
 ## The block detail overlay
 
 A long press on a block key of a Riglight layout turns the whole deck into that block's keys:

@@ -20,7 +20,15 @@ import {
   type InspectorValue,
   type InspectorView,
 } from './inspector.ts';
-import { bankSize, hasBankKey, keyAt, layoutFor, type Coordinates, type Layout } from './layout.ts';
+import {
+  bankSize,
+  gridKey,
+  hasBankKey,
+  keyAt,
+  layoutFor,
+  type Coordinates,
+  type Layout,
+} from './layout.ts';
 import { SILENT, type Logger } from './log.ts';
 import type { RigControl } from './rig.ts';
 import { FrameScheduler, type FrameStats } from './scheduler.ts';
@@ -374,7 +382,10 @@ export class DeckRuntime {
   /** New global settings: timings apply from the next press, everything else now. */
   configure(settings: GlobalSettings): void {
     const frames = JSON.stringify(settings.frames) !== JSON.stringify(this.settings.frames);
+    const layouts = JSON.stringify(settings.layouts) !== JSON.stringify(this.settings.layouts);
     this.settings = settings;
+    // Another layout: each deck goes back to its first page that still exists, banks at the start.
+    if (layouts) for (const d of this.devices.values()) d.relayout();
     if (frames) {
       this.scheduler.dispose();
       this.scheduler = this.makeScheduler();
@@ -382,6 +393,39 @@ export class DeckRuntime {
     } else {
       this.scheduler.invalidateAll();
     }
+  }
+
+  /**
+   * A page of a layout as a deck of this size would show it now, with its banks at the start
+   * (the layout builder's live preview): one image per key, row by row.
+   */
+  preview(layout: Layout, page: number, keySize: number): string[] {
+    const d = new DeckDevice('preview', {
+      clock: this.clock,
+      layout: () => layout,
+      bank: (p, row, offsets) => this.bankIn(layout, p, row, offsets),
+      redraw: () => undefined,
+      showsSlots: () => true,
+      switchBack: () => undefined,
+      openRiglight: () => false,
+      detailTimeoutMs: () => 0,
+    });
+    d.page = Math.max(0, Math.min(page, layout.pages.length - 1));
+    const keys = layout.pages[d.page]?.keys ?? [];
+    const theme = THEMES[this.settings.theme] ?? DARK;
+    return keys.map((k, i) => {
+      const id = `preview:${String(i)}`;
+      try {
+        const spec = this.resolve(k, d);
+        const view = controllerFor(spec).view(spec, this.contextFor(id, d, false, {}));
+        return view === undefined
+          ? this.blank
+          : this.render(view, theme, this.imageSize, keySize, id);
+      } catch (error) {
+        this.log.error(`preview of key ${String(i)} failed:`, error);
+        return this.blank;
+      }
+    });
   }
 
   dispose(): void {
@@ -416,7 +460,12 @@ export class DeckRuntime {
 
   private layoutOf(device: string): Layout {
     const g = this.geometry.get(device);
-    return layoutFor(g?.columns ?? 8, g?.rows ?? 4);
+    return this.layoutForSize(g?.columns ?? 8, g?.rows ?? 4);
+  }
+
+  /** The layout a deck of this size uses: the one made in the layout builder, or the built-in. */
+  layoutForSize(columns: number, rows: number): Layout {
+    return this.settings.layouts[gridKey(columns, rows)] ?? layoutFor(columns, rows);
   }
 
   private device(id: string): DeckDevice {
@@ -473,7 +522,16 @@ export class DeckRuntime {
     row: BankRow,
     offsets: ReadonlyMap<string, number>,
   ): BankState | undefined {
-    const p = this.layoutOf(device).pages[page];
+    return this.bankIn(this.layoutOf(device), page, row, offsets);
+  }
+
+  private bankIn(
+    layout: Layout,
+    page: number,
+    row: BankRow,
+    offsets: ReadonlyMap<string, number>,
+  ): BankState | undefined {
+    const p = layout.pages[page];
     const size = bankSize(p, row);
     if (size === 0) return undefined;
     const total = this.rowTotal(row);
@@ -526,7 +584,11 @@ export class DeckRuntime {
       if (spec.control === 'block') return { type: 'block', block: { id: block } };
       return { type: 'blockChannel', block: { id: block }, channel: spec.channel };
     }
-    const spec = keyAt(this.layoutOf(device), d.page, at);
+    return this.resolve(keyAt(this.layoutOf(device), d.page, at), d);
+  }
+
+  /** What a layout key is now: a bank's slot becomes the preset, block or scene it shows. */
+  private resolve(spec: KeySpec, d: Navigator): KeySpec {
     if (spec.type === 'slot') {
       const b = d.bank(spec.row);
       return b ? this.item(spec.row, b.offset + spec.n) : EMPTY;
@@ -590,14 +652,27 @@ export class DeckRuntime {
   }
 
   private context(key: DeckKey): KeyContext {
-    const id = key.placement.id;
+    return this.contextFor(
+      key.placement.id,
+      this.device(key.placement.device),
+      key.gestures.held,
+      key.memo,
+    );
+  }
+
+  private contextFor(
+    id: string,
+    nav: Navigator,
+    held: boolean,
+    memo: Record<string, unknown>,
+  ): KeyContext {
     return {
       rig: this.rig,
       now: this.clock.now(),
       settings: this.settings,
-      held: key.gestures.held,
-      memo: key.memo,
-      nav: this.device(key.placement.device),
+      held,
+      memo,
+      nav,
       alert: () => {
         this.host.showAlert(id);
       },

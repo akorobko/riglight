@@ -144,3 +144,75 @@ export function specFromAction(kind: ActionKind, settings: JsonObject): KeySpec 
       return EMPTY;
   }
 }
+
+// --- specs stored in a layout -------------------------------------------------------------
+
+const isObj = (v: JsonValue | undefined): v is JsonObject =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+
+function blockRef(v: JsonValue | undefined): BlockRef | undefined {
+  if (!isObj(v)) return undefined;
+  const id = int(v.id, 0, 255);
+  if (id !== undefined) return { id };
+  const chain = int(v.chain, 0, 63);
+  return chain === undefined ? undefined : { chain };
+}
+
+/**
+ * A key spec as a layout in the global settings stores it (the layout builder writes them);
+ * undefined when it is not one a layout may have. Optional fields that are out of range are
+ * left out, so the key falls back to its default.
+ */
+export function readSpec(v: JsonValue | undefined): KeySpec | undefined {
+  if (!isObj(v)) return undefined;
+  switch (v.type) {
+    case 'empty':
+    case 'tuner':
+    case 'tempo':
+    case 'status':
+      return { type: v.type };
+    case 'preset': {
+      const preset = int(v.preset, 0, 1023);
+      return preset === undefined ? { type: 'preset' } : { type: 'preset', preset };
+    }
+    case 'presetStep': {
+      const direction = oneOf(v.direction, ['up', 'down'] as const);
+      return direction && { type: 'presetStep', direction };
+    }
+    case 'scene': {
+      const n = int(v.n, 1, 8);
+      return n === undefined ? undefined : { type: 'scene', n };
+    }
+    case 'block': {
+      const block = blockRef(v.block);
+      return block && { type: 'block', block };
+    }
+    case 'blockChannel': {
+      const block = blockRef(v.block);
+      if (!block) return undefined;
+      const channel = int(v.channel, 0, 3);
+      return channel === undefined
+        ? { type: 'blockChannel', block }
+        : { type: 'blockChannel', block, channel };
+    }
+    case 'looper': {
+      const button = oneOf(v.button, LOOPER_BUTTONS);
+      return button && { type: 'looper', button };
+    }
+    case 'slot': {
+      const row = oneOf(v.row, BANK_ROWS);
+      const n = int(v.n, 0, 1023);
+      return row && n !== undefined ? { type: 'slot', row, n } : undefined;
+    }
+    case 'bank': {
+      const row = oneOf(v.row, BANK_ROWS);
+      return row && { type: 'bank', row };
+    }
+    case 'page': {
+      const to = int(v.to, 0, 63);
+      return to === undefined ? { type: 'page' } : { type: 'page', to };
+    }
+    default:
+      return undefined;
+  }
+}

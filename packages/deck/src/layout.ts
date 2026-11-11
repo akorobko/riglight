@@ -12,7 +12,8 @@
 // - a Preset Blocks page fills its keys with the loaded preset's blocks in chain order
 //   (chain.ts). When all of them fit, the bank key shows one more block instead.
 
-import { EMPTY, type BankRow, type KeySpec } from './specs.ts';
+import type { JsonValue } from './settings.ts';
+import { EMPTY, readSpec, type BankRow, type KeySpec } from './specs.ts';
 
 export interface Page {
   readonly name: string;
@@ -178,4 +179,98 @@ export function layoutFor(columns: number, rows: number): Layout {
     LAYOUTS.find((l) => l.columns === columns && l.rows === rows) ??
     generatedLayout(Math.max(1, columns), Math.max(1, rows))
   );
+}
+
+// --- layouts from the layout builder -------------------------------------------------------
+
+/** The key a deck size's layout is stored under in the global settings: "8x4". */
+export const gridKey = (columns: number, rows: number): string =>
+  `${String(columns)}x${String(rows)}`;
+
+/** The deck sizes the layout builder offers, with what they are called there. */
+export const LAYOUT_MODELS: readonly {
+  readonly name: string;
+  readonly columns: number;
+  readonly rows: number;
+}[] = [
+  { name: 'XL', columns: 8, rows: 4 },
+  { name: '15 keys', columns: 5, rows: 3 },
+  { name: 'Neo and +', columns: 4, rows: 2 },
+  { name: 'Mini', columns: 3, rows: 2 },
+];
+
+export const MAX_PAGES = 12;
+export const PAGE_NAME_MAX = 20;
+
+const isRecord = (v: JsonValue | undefined): v is Record<string, JsonValue> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/**
+ * Makes a layout one the deck can use, whatever the builder (or a hand-edited file) made of
+ * it: every page has exactly `columns * rows` keys, the page key in the bottom-right corner
+ * (so every page has a way on and back), page keys go to pages that exist, and the slots of
+ * each bank row are numbered in reading order, so a bank is as long as its keys.
+ */
+export function tidyLayout(layout: Layout): Layout {
+  const size = layout.columns * layout.rows;
+  const count = Math.max(1, Math.min(MAX_PAGES, layout.pages.length));
+  const pages = layout.pages.slice(0, count).map((p, i): Page => {
+    const keys = Array.from({ length: size }, (_, k) => p.keys[k] ?? EMPTY);
+    const next = new Map<BankRow, number>();
+    const tidy = keys.map((k, at): KeySpec => {
+      if (at === size - 1) return k.type === 'page' && size > 1 ? fixPage(k, count) : PAGE;
+      if (k.type === 'slot') {
+        const n = next.get(k.row) ?? 0;
+        next.set(k.row, n + 1);
+        return { type: 'slot', row: k.row, n };
+      }
+      if (k.type === 'page') return fixPage(k, count);
+      return k;
+    });
+    const name = p.name.trim().slice(0, PAGE_NAME_MAX);
+    return { name: name === '' ? `Page ${String(i + 1)}` : name, keys: tidy };
+  });
+  return { columns: layout.columns, rows: layout.rows, pages };
+}
+
+const fixPage = (k: Extract<KeySpec, { type: 'page' }>, count: number): KeySpec =>
+  k.to !== undefined && k.to < count ? k : PAGE;
+
+/**
+ * A layout as the global settings store it, for a deck of this size; undefined when there is
+ * none to use. Keys that are not keys become empty, and each is listed in `problems`.
+ */
+export function readLayout(
+  v: JsonValue | undefined,
+  columns: number,
+  rows: number,
+  problems: string[],
+  path: string,
+): Layout | undefined {
+  if (!isRecord(v) || !Array.isArray(v.pages) || v.pages.length === 0) {
+    problems.push(`${path}: expected pages`);
+    return undefined;
+  }
+  if (v.pages.length > MAX_PAGES) problems.push(`${path}: more than ${String(MAX_PAGES)} pages`);
+  const pages = v.pages.slice(0, MAX_PAGES).map((p, i): Page => {
+    const page = isRecord(p) ? p : {};
+    const keys = Array.isArray(page.keys) ? page.keys : [];
+    return {
+      name: typeof page.name === 'string' ? page.name : '',
+      keys: Array.from({ length: columns * rows }, (_, k) => {
+        const raw = keys[k];
+        if (raw === undefined) return EMPTY;
+        const spec = readSpec(raw);
+        if (!spec) problems.push(`${path}.pages.${String(i)}.keys.${String(k)}: not a key`);
+        return spec ?? EMPTY;
+      }),
+    };
+  });
+  return tidyLayout({ columns, rows, pages });
+}
+
+/** The deck sizes a stored key names: "8x4" -> 8 columns, 4 rows (up to 8 x 8). */
+export function gridOf(key: string): { columns: number; rows: number } | undefined {
+  const m = /^([1-8])x([1-8])$/.exec(key);
+  return m ? { columns: Number(m[1]), rows: Number(m[2]) } : undefined;
 }

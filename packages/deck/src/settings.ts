@@ -7,6 +7,8 @@
 // defaults, and `changed` says whether the result should be written back. Settings from a newer
 // build are read as far as they go but never written back, so a downgrade cannot destroy them.
 
+import { gridOf, readLayout, type Layout } from './layout.ts';
+
 export type JsonValue =
   string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 export type JsonObject = Record<string, JsonValue>;
@@ -75,6 +77,11 @@ export interface GlobalSettings {
   readonly frames: FrameSettings;
   readonly detail: DetailSettings;
   readonly theme: ThemeName;
+  /**
+   * Layouts made in the layout builder, by deck size ("8x4"); a size without one uses the
+   * built-in layout (layout.ts).
+   */
+  readonly layouts: Readonly<Record<string, Layout>>;
 }
 
 export const DEFAULT_SETTINGS: GlobalSettings = {
@@ -84,6 +91,7 @@ export const DEFAULT_SETTINGS: GlobalSettings = {
   frames: { budgetPerSecond: 120, maxKeyFps: MAX_KEY_FPS, liveFps: MAX_KEY_FPS },
   detail: { timeoutSec: 20 },
   theme: 'dark',
+  layouts: {},
 };
 
 export interface ReadSettings {
@@ -154,11 +162,31 @@ export function readGlobalSettings(stored: unknown): ReadSettings {
       timeoutSec: read.int('detail.timeoutSec', d.detail.timeoutSec, 0, 600),
     },
     theme: read.choice('theme', d.theme, ['dark', 'high-contrast'] as const),
+    layouts: readLayouts(data.layouts, problems),
   };
 
   const changed =
     !newer && JSON.stringify(sorted(data)) !== JSON.stringify(sorted(toJson(settings)));
   return { settings, changed, newer, problems };
+}
+
+function readLayouts(v: JsonValue | undefined, problems: string[]): Record<string, Layout> {
+  if (v === undefined) return {};
+  if (!isObject(v)) {
+    problems.push('layouts: expected an object');
+    return {};
+  }
+  const out: Record<string, Layout> = {};
+  for (const [key, stored] of Object.entries(v)) {
+    const grid = gridOf(key);
+    if (!grid) {
+      problems.push(`layouts.${key}: not a deck size`);
+      continue;
+    }
+    const layout = readLayout(stored, grid.columns, grid.rows, problems, `layouts.${key}`);
+    if (layout) out[key] = layout;
+  }
+  return out;
 }
 
 /** The settings as a JSON object for the Stream Deck app. */

@@ -18,10 +18,18 @@ import { extname, join, relative, sep } from 'node:path';
 import type { Duplex } from 'node:stream';
 import { WebSocketServer, type RawData, type WebSocket } from 'ws';
 import {
+  blockLabel,
   DEFAULT_SETTINGS,
+  gridKey,
+  gridOf,
+  LAYOUT_MODELS,
+  layoutFor,
+  presetChain,
   readGlobalSettings,
+  readLayout,
   SILENT,
   type GlobalSettings,
+  type Layout,
   type JsonObject,
   type Logger,
   type ReadSettings,
@@ -38,6 +46,7 @@ import {
   type Method,
   type Methods,
   type Notifications,
+  type PreviewResult,
   type RpcRequest,
   type SaveResult,
   type StoreEntryJson,
@@ -58,6 +67,8 @@ export interface ControlCenterHost {
   saveSettings(stored: JsonObject): ReadSettings;
   /** Timers for the Setup Assistant's preset select check (default: the system clock). */
   readonly clock?: Clock;
+  /** Draws a page of a layout as the deck would show it now (the layout builder's preview). */
+  preview?(layout: Layout, page: number, keySize: number): readonly string[];
 }
 
 export interface UiFile {
@@ -419,7 +430,34 @@ export class ControlCenterServer {
       version: this.host.version,
       settings: this.host.settings(),
       defaults: DEFAULT_SETTINGS,
+      builtInLayouts: Object.fromEntries(
+        LAYOUT_MODELS.map((m) => [gridKey(m.columns, m.rows), layoutFor(m.columns, m.rows)]),
+      ),
     }),
+    'layout.blocks': () => ({
+      blocks: presetChain(this.host.rig.store, this.host.rig.profile).map((b) => ({
+        id: b.id,
+        label: blockLabel(b),
+      })),
+    }),
+    'layout.preview': (_c, params): PreviewResult => {
+      const stored = objectParam(params, 'layout');
+      const page = (params as { page?: unknown }).page;
+      const { columns, rows } = stored;
+      if (
+        typeof columns !== 'number' ||
+        typeof rows !== 'number' ||
+        !gridOf(gridKey(columns, rows)) ||
+        typeof page !== 'number'
+      ) {
+        throw new RpcError(RPC_ERRORS.invalidParams, 'expected a layout and a page');
+      }
+      const layout = readLayout(stored, columns, rows, [], 'layout');
+      if (!layout || !this.host.preview) return { images: [] };
+      // The XL's keys are 96 px; the other models offered have 72 px keys (the + has 120 px,
+      // drawn like the Neo here).
+      return { images: this.host.preview(layout, page, columns === 8 ? 96 : 72) };
+    },
     'settings.save': (_c, params): SaveResult => {
       const settings = objectParam(params, 'settings');
       const read = this.host.saveSettings(settings);
