@@ -27,6 +27,7 @@
     "render:goldens": "node packages/render/test/render-goldens.ts",
     "deck:layouts": "node packages/deck/test/layout-sheet.ts",
     "plugin:build": "node packages/plugin/scripts/build.ts",
+    "deck:reload": "node packages/plugin/scripts/reload.ts",
     "plugin:pack": "node packages/plugin/scripts/pack.ts",
     "plugin:icons": "node packages/plugin/scripts/icons.ts"
   },

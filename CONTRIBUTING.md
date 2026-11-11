@@ -35,7 +35,12 @@ npm run capture -- help  # the capture tool (needs the unit)
 npm run sim              # a fake unit behind the dev bridge (packages/simulator/README.md)
 ```
 
-To try a build on a real deck: `npm run plugin:build`, then once
+To try a build on a real deck on macOS, run `npm run deck:reload`. It builds the plugin, links
+it if `streamdeck list` doesn't show it, quits the Stream Deck app and waits until it has gone,
+starts it and waits until it runs, then imports the XL profile (`-- --profile Riglight15` or
+`Riglight6` for the other decks, `-- --no-profile` to skip it, `-- --bridge` for the simulator).
+Each run imports the profile again, so delete the older copy in the app. By hand:
+`npm run plugin:build`, then once
 `npx streamdeck link packages/plugin/com.ratio32.riglight.sdPlugin`, and
 `npx streamdeck restart com.ratio32.riglight` after each build. When a build adds, removes or
 renames an action (the manifest's `Actions`), quit the Stream Deck app completely and open it
