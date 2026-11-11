@@ -1,0 +1,14 @@
+{
+  "name": "@riglight/axefx",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The adaptor between a MidiTransport and the store: function table, connection state machine, paced request queue, preset-change resync, stale-reply filter.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@riglight/midi": "0.0.0",
+    "@riglight/model": "0.0.0"
+  }
+}
