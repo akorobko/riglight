@@ -93,6 +93,33 @@ export function presetSelect(preset: number, midiChannel = 0): Uint8Array {
   return Uint8Array.of(0xb0 | midiChannel, 0x00, bank, 0xc0 | midiChannel, program);
 }
 
+/**
+ * Splits a byte stream into single MIDI messages: a SysEx message from F0 through F7, a channel
+ * message with its one or two data bytes. The native MIDI library sends one message per call
+ * and drops a longer non-SysEx buffer on macOS and Windows (RtMidi: "not sysex but > 3 bytes"),
+ * so preset select, a bank select CC and a program change, has to go out as two sends.
+ */
+export function splitMessages(bytes: Uint8Array): Uint8Array[] {
+  const out: Uint8Array[] = [];
+  let i = 0;
+  while (i < bytes.length) {
+    const status = bytes[i] ?? 0;
+    let end: number;
+    if (status === 0xf0) {
+      const f7 = bytes.indexOf(0xf7, i);
+      end = f7 < 0 ? bytes.length : f7 + 1;
+    } else if (status >= 0x80 && status < 0xf0) {
+      const kind = status & 0xf0;
+      end = Math.min(bytes.length, i + (kind === 0xc0 || kind === 0xd0 ? 2 : 3));
+    } else {
+      end = i + 1;
+    }
+    out.push(bytes.slice(i, end));
+    i = end;
+  }
+  return out;
+}
+
 /** One block's entry in a status dump. */
 export interface BlockStatus {
   readonly block: number;

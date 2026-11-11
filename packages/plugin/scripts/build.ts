@@ -16,7 +16,8 @@
 //
 // With --bridge, bin/dev-bridge.json points the plugin at the simulator's dev bridge
 // (`npm run sim`; the address from RIGLIGHT_MIDI_BRIDGE, default 127.0.0.1:7357) instead of
-// the native MIDI addon. Never in a release build.
+// the native MIDI addon, with the simulator's 5-pin interface as the default 5-pin input
+// (`npm run sim -- --din --realtime` for the tuner and the beat). Never in a release build.
 //
 //   node packages/plugin/scripts/build.ts [--out <dir>] [--bridge]
 
@@ -37,6 +38,7 @@ import { initRaster, rasterize } from '../../render/test/raster.ts';
 import { pluginVersion, releaseManifest, type Manifest } from './release.ts';
 import { DEV_BRIDGE_FILE, type DevBridgeFile } from '../src/transport.ts';
 import { BRIDGE_ENV, parseBridgeAddress } from '@riglight/midi';
+import { DIN_PORT } from '@riglight/simulator';
 
 // The CommonJS plugin's types describe a CommonJS module, so TypeScript sees the module object
 // where an ES import gets the function itself.
@@ -173,7 +175,7 @@ export async function buildPlugin(options: BuildOptions = {}): Promise<string> {
   writeFileSync(join(outDir, NOTICES_FILE), thirdPartyNotices(modules, native));
   if (options.bridge !== undefined) {
     const { host, port } = parseBridgeAddress(options.bridge);
-    const file: DevBridgeFile = { address: `${host}:${String(port)}` };
+    const file: DevBridgeFile = { address: `${host}:${String(port)}`, din: DIN_PORT };
     writeFileSync(join(outDir, 'bin', DEV_BRIDGE_FILE), `${JSON.stringify(file)}\n`);
   }
   return outDir;

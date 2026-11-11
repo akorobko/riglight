@@ -24,9 +24,32 @@ const pick = (s: number, attrs: string): string => {
   return `<path d="M${p(50, 8)}C${p(80, 8)} ${p(94, 20)} ${p(94, 38)}C${p(94, 62)} ${p(68, 84)} ${p(50, 94)}C${p(32, 84)} ${p(6, 62)} ${p(6, 38)}C${p(6, 20)} ${p(20, 8)} ${p(50, 8)}Z" ${attrs}/>`;
 };
 
+const LINE = `fill="none" stroke="${W}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"`;
+
 /** Action list icons, 20 x 20. */
 export const ACTION_ICONS: Readonly<Record<ActionKind, string>> = {
-  spike: `${pick(20, `fill="none" stroke="${W}" stroke-width="1.6"`)}<circle cx="10" cy="8.5" r="2" fill="${W}"/>`,
+  slot: [2.5, 10.5]
+    .flatMap((x) => [2.5, 10.5].map((y) => [x, y] as const))
+    .map(
+      ([x, y], i) =>
+        `<rect x="${String(x)}" y="${String(y)}" width="7" height="7" rx="1.5" ${i === 0 ? `fill="${W}"` : LINE}/>`,
+    )
+    .join(''),
+  preset: `${pick(20, LINE)}<circle cx="10" cy="8.5" r="2" fill="${W}"/>`,
+  'preset-step': `<path d="M10 2.5L15.5 8H4.5Z" fill="${W}"/><path d="M10 17.5L15.5 12H4.5Z" ${LINE}/>`,
+  scene: `<rect x="2.5" y="5" width="15" height="12" rx="1.5" ${LINE}/><path d="M2.5 9H17.5M6 5L4 2.5M11 5L9 2.5M16 5L14 2.5" ${LINE}/>`,
+  block: `<rect x="2.5" y="3.5" width="15" height="13" rx="2" ${LINE}/><circle cx="14" cy="7" r="1.8" fill="${W}"/><path d="M5.5 13H14.5" ${LINE}/>`,
+  'block-channel': [3, 7.5, 12, 16.5]
+    .map(
+      (x, i) =>
+        `<rect x="${String(x - 1.8)}" y="7" width="3.6" height="6" rx="1" ${i === 1 ? `fill="${W}"` : LINE}/>`,
+    )
+    .join(''),
+  tuner: `<path d="M2.5 15A7.5 7.5 0 0 1 17.5 15" ${LINE}/><path d="M10 15L13.5 7" ${LINE}/><circle cx="10" cy="15" r="1.5" fill="${W}"/>`,
+  tempo: `<path d="M7 2.5H13L16.5 17.5H3.5Z" ${LINE}/><path d="M10 13L14 5" ${LINE}/><path d="M5 14H15" ${LINE}/>`,
+  looper: `<path d="M15.5 7A6.5 6.5 0 1 0 16.5 11" ${LINE}/><path d="M16.5 3V7.5H12" ${LINE}/>`,
+  status: `<circle cx="10" cy="10" r="7.5" ${LINE}/><circle cx="10" cy="10" r="3" fill="${W}"/>`,
+  open: `${pick(20, LINE)}<circle cx="6.8" cy="8" r="1.3" fill="${W}"/><circle cx="10" cy="8" r="1.3" fill="${W}"/><circle cx="13.2" cy="8" r="1.3" fill="${W}"/>`,
   'test-image': `<rect x="2.5" y="2.5" width="15" height="15" rx="1.5" fill="none" stroke="${W}" stroke-width="1.5"/><rect x="5" y="5" width="5" height="5" fill="${W}"/><rect x="10" y="10" width="5" height="5" fill="${W}"/>`,
 };
 

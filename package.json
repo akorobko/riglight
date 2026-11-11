@@ -25,6 +25,7 @@
     "capture": "node tools/capture/src/cli.ts",
     "sim": "node packages/simulator/src/cli.ts",
     "render:goldens": "node packages/render/test/render-goldens.ts",
+    "deck:layouts": "node packages/deck/test/layout-sheet.ts",
     "plugin:build": "node packages/plugin/scripts/build.ts",
     "plugin:pack": "node packages/plugin/scripts/pack.ts",
     "plugin:icons": "node packages/plugin/scripts/icons.ts"

@@ -1,9 +1,23 @@
-// The bundled Render Test profile: Test Images on every key of an XL, the same bytes every build.
+// The bundled profiles: a Riglight Slot on every key of each model, Render Test (Test Images on
+// every key of an XL), the same bytes every build.
 
 import { describe, expect, it } from 'vitest';
-import { pageFolder, PROFILES, profileEntries, stableUuid, XL_MODEL } from '../scripts/profile.ts';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { layoutFor } from '@riglight/deck';
+import { PLUGIN_DIR } from '../scripts/paths.ts';
+import {
+  manifestProfiles,
+  pageFolder,
+  PROFILES,
+  profileEntries,
+  RIGLIGHT_PROFILES,
+  stableUuid,
+  XL,
+  XL_MODEL,
+} from '../scripts/profile.ts';
 import { unzip, zip } from '../scripts/zip.ts';
-import { actionUuid, PLUGIN_UUID } from '../src/ids.ts';
+import { actionUuid, PLUGIN_UUID, RIGLIGHT_PROFILE_BY_TYPE } from '../src/ids.ts';
 
 interface PageManifest {
   Controllers: {
@@ -17,7 +31,54 @@ const renderTest = PROFILES.find((p) => p.kind === 'test-image') ?? {
   name: 'missing',
   kind: 'test-image',
   actionName: 'missing',
+  device: XL,
 };
+
+const filesOf = (p: (typeof PROFILES)[number]) =>
+  new Map(
+    profileEntries(p, '0.1.0.0').map((e) => [
+      e.name,
+      JSON.parse(Buffer.from(e.data).toString('utf8')) as unknown,
+    ]),
+  );
+
+describe('the Riglight profiles', () => {
+  it.each(RIGLIGHT_PROFILES.map((p) => [p.file, p] as const))(
+    '%s puts a Riglight Slot on every key of its model',
+    (_, p) => {
+      const files = filesOf(p);
+      const [root, page] = [...files.keys()];
+      expect(files.get(root ?? '')).toMatchObject({ Device: { Model: p.device.model } });
+      const actions = (files.get(page ?? '') as PageManifest).Controllers[0]?.Actions ?? {};
+      expect(Object.keys(actions)).toHaveLength(p.device.columns * p.device.rows);
+      for (const action of Object.values(actions)) expect(action.UUID).toBe(actionUuid('slot'));
+      // The plugin has a layout made for that grid.
+      expect(layoutFor(p.device.columns, p.device.rows).pages.length).toBeGreaterThan(1);
+    },
+  );
+
+  it('are all in the manifest, installed automatically where the model code was seen', () => {
+    const manifest = JSON.parse(readFileSync(join(PLUGIN_DIR, 'manifest.json'), 'utf8')) as {
+      Profiles: unknown[];
+    };
+    expect(manifest.Profiles).toEqual(manifestProfiles());
+    const auto = manifestProfiles()
+      .filter((p) => p.AutoInstall === true)
+      .map((p) => p.Name);
+    expect(auto).toEqual([
+      'profiles/Riglight-XL',
+      'profiles/Riglight-15',
+      'profiles/Riglight-Mini',
+      'profiles/RenderTest',
+    ]);
+  });
+
+  it('are the ones Open Riglight switches each device type to', () => {
+    expect(RIGLIGHT_PROFILE_BY_TYPE).toEqual(
+      Object.fromEntries(RIGLIGHT_PROFILES.map((p) => [p.device.deviceType, p.file])),
+    );
+  });
+});
 
 describe('the bundled profiles', () => {
   const entries = profileEntries(renderTest, '0.1.0.0');

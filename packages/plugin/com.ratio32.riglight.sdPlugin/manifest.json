@@ -4,7 +4,7 @@
   "Name": "Riglight",
   "Version": "0.0.1.0",
   "Author": "ratio32.com",
-  "Description": "Controls and mirrors Fractal Audio Axe-Fx III units over MIDI. Development build: the MIDI spike and the renderer's Test Images. Not affiliated with Fractal Audio or Elgato.",
+  "Description": "Controls and mirrors Fractal Audio Axe-Fx III units over MIDI: presets, scenes, blocks, tuner, tempo and looper, with a layout for every Stream Deck model. Not affiliated with Fractal Audio or Elgato.",
   "Category": "Riglight",
   "CategoryIcon": "imgs/plugin/category",
   "Icon": "imgs/plugin/icon",
@@ -29,15 +29,165 @@
   },
   "Actions": [
     {
-      "UUID": "com.ratio32.riglight.spike",
-      "Name": "MIDI Spike",
-      "Tooltip": "Development check: finds the unit's USB MIDI port, shows the current preset and logs all MIDI traffic. Tap to ask again.",
-      "Icon": "imgs/actions/spike",
+      "UUID": "com.ratio32.riglight.slot",
+      "Name": "Riglight Slot",
+      "Tooltip": "One key of the Riglight layout for this deck: what it shows follows the page, the banks and the block detail overlay.",
+      "Icon": "imgs/actions/slot",
       "Controllers": ["Keypad"],
       "States": [
         {
           "Image": "imgs/keys/key",
-          "ShowTitle": true
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": false,
+      "UserTitleEnabled": false
+    },
+    {
+      "UUID": "com.ratio32.riglight.preset",
+      "Name": "Preset",
+      "Tooltip": "Loads a preset and shows its name; without a preset number, shows the loaded one.",
+      "Icon": "imgs/actions/preset",
+      "Controllers": ["Keypad"],
+      "States": [
+        {
+          "Image": "imgs/keys/key",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": false,
+      "UserTitleEnabled": false
+    },
+    {
+      "UUID": "com.ratio32.riglight.preset-step",
+      "Name": "Preset Up / Down",
+      "Tooltip": "Loads the next or the previous preset; hold to step further, release to load.",
+      "Icon": "imgs/actions/preset-step",
+      "Controllers": ["Keypad"],
+      "States": [
+        {
+          "Image": "imgs/keys/key",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": false,
+      "UserTitleEnabled": false
+    },
+    {
+      "UUID": "com.ratio32.riglight.scene",
+      "Name": "Scene",
+      "Tooltip": "Selects a scene and shows its name.",
+      "Icon": "imgs/actions/scene",
+      "Controllers": ["Keypad"],
+      "States": [
+        {
+          "Image": "imgs/keys/key",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": false,
+      "UserTitleEnabled": false
+    },
+    {
+      "UUID": "com.ratio32.riglight.block",
+      "Name": "Block",
+      "Tooltip": "Bypasses or engages a block of the loaded preset and shows its channel. Hold for the next channel.",
+      "Icon": "imgs/actions/block",
+      "Controllers": ["Keypad"],
+      "States": [
+        {
+          "Image": "imgs/keys/key",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": false,
+      "UserTitleEnabled": false
+    },
+    {
+      "UUID": "com.ratio32.riglight.block-channel",
+      "Name": "Block Channel",
+      "Tooltip": "Picks a block's channel (A to D), or steps through them.",
+      "Icon": "imgs/actions/block-channel",
+      "Controllers": ["Keypad"],
+      "States": [
+        {
+          "Image": "imgs/keys/key",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": false,
+      "UserTitleEnabled": false
+    },
+    {
+      "UUID": "com.ratio32.riglight.tuner",
+      "Name": "Tuner",
+      "Tooltip": "Turns the tuner on and off; shows the note with a 5-pin MIDI input.",
+      "Icon": "imgs/actions/tuner",
+      "Controllers": ["Keypad"],
+      "States": [
+        {
+          "Image": "imgs/keys/key",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": false,
+      "UserTitleEnabled": false
+    },
+    {
+      "UUID": "com.ratio32.riglight.tempo",
+      "Name": "Tap Tempo",
+      "Tooltip": "Tap to set the tempo; shows the BPM, and the beat with a 5-pin MIDI input.",
+      "Icon": "imgs/actions/tempo",
+      "Controllers": ["Keypad"],
+      "States": [
+        {
+          "Image": "imgs/keys/key",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": false,
+      "UserTitleEnabled": false
+    },
+    {
+      "UUID": "com.ratio32.riglight.looper",
+      "Name": "Looper",
+      "Tooltip": "One looper button: record, play, undo, once, reverse or half speed.",
+      "Icon": "imgs/actions/looper",
+      "Controllers": ["Keypad"],
+      "States": [
+        {
+          "Image": "imgs/keys/key",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": false,
+      "UserTitleEnabled": false
+    },
+    {
+      "UUID": "com.ratio32.riglight.status",
+      "Name": "Status",
+      "Tooltip": "Connection to the unit. Tap reads everything again; hold switches Updates between Auto, Polling and Real time.",
+      "Icon": "imgs/actions/status",
+      "Controllers": ["Keypad"],
+      "States": [
+        {
+          "Image": "imgs/keys/key",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": false,
+      "UserTitleEnabled": false
+    },
+    {
+      "UUID": "com.ratio32.riglight.open",
+      "Name": "Open Riglight",
+      "Tooltip": "Put it on any profile: tap to open the Riglight profile for this deck. Hold the page key there to come back.",
+      "Icon": "imgs/actions/open",
+      "Controllers": ["Keypad"],
+      "States": [
+        {
+          "Image": "imgs/keys/key",
+          "ShowTitle": false
         }
       ],
       "SupportedInMultiActions": false,
@@ -60,6 +210,41 @@
     }
   ],
   "Profiles": [
+    {
+      "Name": "profiles/Riglight-XL",
+      "DeviceType": 2,
+      "Readonly": false,
+      "DontAutoSwitchWhenInstalled": true,
+      "AutoInstall": true
+    },
+    {
+      "Name": "profiles/Riglight-15",
+      "DeviceType": 0,
+      "Readonly": false,
+      "DontAutoSwitchWhenInstalled": true,
+      "AutoInstall": true
+    },
+    {
+      "Name": "profiles/Riglight-Mini",
+      "DeviceType": 1,
+      "Readonly": false,
+      "DontAutoSwitchWhenInstalled": true,
+      "AutoInstall": true
+    },
+    {
+      "Name": "profiles/Riglight-Neo",
+      "DeviceType": 9,
+      "Readonly": false,
+      "DontAutoSwitchWhenInstalled": true,
+      "AutoInstall": false
+    },
+    {
+      "Name": "profiles/Riglight-Plus",
+      "DeviceType": 7,
+      "Readonly": false,
+      "DontAutoSwitchWhenInstalled": true,
+      "AutoInstall": false
+    },
     {
       "Name": "profiles/RenderTest",
       "DeviceType": 2,

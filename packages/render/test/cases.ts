@@ -256,6 +256,18 @@ export const CASES: readonly Case[] = [
       pending: true,
     },
   },
+  {
+    name: 'block-channel-select',
+    title: 'Pick channel, current',
+    group: BLOCKS,
+    view: { kind: 'blockChannel', type: 'amp', label: 'Amp 1', channel: 1, channels: 4, select: 1 },
+  },
+  {
+    name: 'block-channel-select-other',
+    title: 'Pick channel, other',
+    group: BLOCKS,
+    view: { kind: 'blockChannel', type: 'amp', label: 'Amp 1', channel: 1, channels: 4, select: 3 },
+  },
   ...ICON_BLOCKS.map(([type, label]): Case => ({
     name: `icon-${type}`,
     title: type,
@@ -403,6 +415,71 @@ export const CASES: readonly Case[] = [
     group: LOOPER,
     view: { kind: 'looper', button: 'play', state: undefined, offline: true },
   },
+  // --- hold strip ---
+  {
+    name: 'hold-page',
+    title: 'Page key, hold to exit',
+    group: STATUS,
+    view: { kind: 'page', direction: 'next', name: 'Blocks', index: 1, count: 3, hold: 'EXIT' },
+  },
+  {
+    name: 'hold-bank',
+    title: 'Bank key, hold for the previous bank',
+    group: STATUS,
+    view: {
+      kind: 'bank',
+      direction: 'next',
+      row: 'Presets',
+      first: 6,
+      last: 11,
+      total: 1024,
+      hold: 'PREVIOUS',
+    },
+  },
+  {
+    name: 'hold-preset-step',
+    title: 'Preset up, hold to scroll',
+    group: STATUS,
+    view: {
+      kind: 'presetStep',
+      direction: 'up',
+      next: 4,
+      nextName: 'Plexi Crunch',
+      hold: 'SCROLL',
+    },
+  },
+  {
+    name: 'hold-status',
+    title: 'Status, hold for Updates',
+    group: STATUS,
+    view: {
+      kind: 'status',
+      link: 'live',
+      device: 'Axe-Fx III',
+      firmware: '33.01',
+      updates: 'polling',
+      hold: 'UPDATES',
+    },
+  },
+  {
+    name: 'hold-status-idle',
+    title: 'Status not connected, hold for Updates',
+    group: STATUS,
+    view: { kind: 'status', link: 'idle', message: 'No Axe-Fx port', hold: 'UPDATES' },
+  },
+  // --- launcher ---
+  {
+    name: 'launcher-live',
+    title: 'Open Riglight',
+    group: STATUS,
+    view: { kind: 'launcher', device: 'Axe-Fx III' },
+  },
+  {
+    name: 'launcher',
+    title: 'Open Riglight, unit not answering',
+    group: STATUS,
+    view: { kind: 'launcher' },
+  },
   // --- status ---
   {
     name: 'status-live',
@@ -466,6 +543,12 @@ export const CASES: readonly Case[] = [
     title: 'Page',
     group: NAV,
     view: { kind: 'page', direction: 'next', name: 'Blocks', index: 1, count: 3 },
+  },
+  {
+    name: 'page-back',
+    title: 'Back (block detail)',
+    group: NAV,
+    view: { kind: 'page', direction: 'prev', name: 'Back', title: 'Amp 1', index: 1, count: 1 },
   },
   {
     name: 'bank-next',

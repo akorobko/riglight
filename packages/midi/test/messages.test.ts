@@ -1,6 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
+  splitMessages,
   encodeName,
   decodeMessage,
   describeMessage,
@@ -176,6 +177,31 @@ describe('decodeMessage', () => {
       'scene 1',
       'tuner E string 1 +3 cents',
       'unknown function 64 (2 bytes)',
+    ]);
+  });
+});
+
+describe('splitMessages', () => {
+  it('splits channel messages and keeps SysEx whole', () => {
+    const bytes = Uint8Array.of(
+      0xb3,
+      0x00,
+      0x01,
+      0xc3,
+      0x05,
+      0xf0,
+      0x01,
+      0x02,
+      0xf7,
+      0x90,
+      0x3c,
+      0x40,
+    );
+    expect(splitMessages(bytes).map((m) => [...m])).toEqual([
+      [0xb3, 0x00, 0x01],
+      [0xc3, 0x05],
+      [0xf0, 0x01, 0x02, 0xf7],
+      [0x90, 0x3c, 0x40],
     ]);
   });
 });

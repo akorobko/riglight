@@ -20,6 +20,15 @@ describe('the dev bridge switch', () => {
     expect(devBridge(url(d))).toEqual({ host: '127.0.0.1', port: 7400 });
   });
 
+  it("reads the simulator's 5-pin interface from dev-bridge.json", () => {
+    const d = dir();
+    writeFileSync(
+      join(d, DEV_BRIDGE_FILE),
+      JSON.stringify({ address: '127.0.0.1:7400', din: 'USB MIDI Interface' }),
+    );
+    expect(devBridge(url(d))).toEqual({ host: '127.0.0.1', port: 7400, din: 'USB MIDI Interface' });
+  });
+
   it('never goes into a release build', async () => {
     await expect(buildPlugin({ outDir: dir(), release: true, bridge: '1' })).rejects.toThrow(
       /never to the simulator/,

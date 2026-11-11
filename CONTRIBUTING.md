@@ -37,8 +37,13 @@ npm run sim              # a fake unit behind the dev bridge (packages/simulator
 
 To try a build on a real deck: `npm run plugin:build`, then once
 `npx streamdeck link packages/plugin/com.ratio32.riglight.sdPlugin`, and
-`npx streamdeck restart com.ratio32.riglight` after each build. The plugin logs into the plugin
-folder's `logs/`. Without the unit: `npm run sim` in one terminal and
+`npx streamdeck restart com.ratio32.riglight` after each build. When a build adds, removes or
+renames an action (the manifest's `Actions`), quit the Stream Deck app completely and open it
+again instead: the app reads the action list only when it starts, and until then a key with a
+new action shows "?" and "You're missing a plugin for this action". A profile imported while
+the app did not know its actions keeps the "?" keys: delete it and import it again by opening
+its `.streamDeckProfile` file from the plugin folder's `profiles/`. The plugin logs into the
+plugin folder's `logs/`. Without the unit: `npm run sim` in one terminal and
 `npm run plugin:build -- --bridge`; that build talks to the simulator until you build again
 without the flag.
 

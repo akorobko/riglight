@@ -8,6 +8,7 @@ export * from './keys/tuner.ts';
 export * from './keys/tempo.ts';
 export * from './keys/looper.ts';
 export * from './keys/status.ts';
+export * from './keys/launcher.ts';
 export * from './keys/nav.ts';
 export * from './keys/function.ts';
 export * from './block-icons.ts';

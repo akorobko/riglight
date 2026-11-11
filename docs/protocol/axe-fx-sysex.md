@@ -95,6 +95,11 @@ Standard MIDI: bank select CC 0 with `preset >> 7`, then program change `preset 
 unit's MIDI channel. 1024 presets, numbered from 0. Source: inferred (the document says only
 "PC, CC, etc."), `write-preset`.
 
+The two are sent as two separate messages. The native MIDI library sends one message per call
+and silently drops a non-SysEx buffer longer than 3 bytes on macOS and Windows, so the first
+plugin build, which sent both in one buffer, never changed the preset (seen on the unit,
+2026-11-11).
+
 ## 4. Unsolicited messages
 
 | Message                                                      | Bytes                                                                                                          | When                    | Source                                                             |

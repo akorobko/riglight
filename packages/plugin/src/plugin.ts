@@ -1,8 +1,8 @@
 // Plugin entry point, run by the Stream Deck app (bin/plugin.js after the build). It is the only
-// code that talks to the Stream Deck SDK. In M0 it runs the MIDI spike (src/spike.ts) and shows
-// its snapshot on every Spike key; a tap asks the unit for its state again. Everything the
-// spike sends and receives goes to the plugin log (logs/ in the plugin folder). A dev build
-// (`npm run plugin:build -- --bridge`) talks to the simulator instead (src/transport.ts).
+// code that talks to the Stream Deck SDK: it reads the global settings, keeps the connection to
+// the unit, passes key events to the deck runtime (packages/deck) and key images back to the
+// app. A dev build (`npm run plugin:build -- --bridge`) talks to the simulator instead of the
+// unit (src/transport.ts).
 //
 // Test Images (M3, development builds only) shows the renderer's test pages on any deck
 // (src/debug.ts); the bundled Render Test profile puts it on every key of an XL.
@@ -10,48 +10,115 @@
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import streamDeck from '@elgato/streamdeck';
-import { createBridgeTransport, type MidiTransport } from '@riglight/midi';
-import { createNativeTransport } from '@riglight/midi-native';
-import { keySizeOf, TestImages } from './debug.ts';
-import { actionUuid } from './ids.ts';
-import { MidiSpike, spikeTitle } from './spike.ts';
-import { devBridge } from './transport.ts';
+import {
+  DeckRuntime,
+  keySizeOf,
+  readGlobalSettings,
+  RigConnection,
+  toJson,
+  type DeckHost,
+  type GlobalSettings,
+  type JsonObject,
+  type Logger,
+} from '@riglight/deck';
+import { createBridgeTransport, systemClock, type MidiTransport } from '@riglight/midi';
+import { loadNativeTransport } from '@riglight/midi-native';
+import { TestImages } from './debug.ts';
+import { actionUuid, kindOfAction, RIGLIGHT_PROFILE_BY_TYPE } from './ids.ts';
+import { devBridge, type DevBridge } from './transport.ts';
 
 streamDeck.logger.setLevel('info');
-const log = streamDeck.logger;
+const log: Logger = streamDeck.logger;
 
-const SPIKE = actionUuid('spike');
+const bridge: DevBridge | undefined = devBridge(new URL('.', import.meta.url));
+
+/**
+ * The native addon loads only when the unit is used: the plugin carries no Linux binary, so
+ * the boot test (a build against the simulator) must never load it.
+ */
+async function transport(): Promise<MidiTransport> {
+  if (!bridge) return loadNativeTransport();
+  log.warn(`Dev build: MIDI goes to the simulator at ${bridge.host}:${String(bridge.port)}`);
+  return createBridgeTransport(bridge);
+}
+
+const rig = new RigConnection({ transport: await transport(), log, defaultPushInput: bridge?.din });
+
+/** Reports a request to the app that failed (the key went away meanwhile, usually). */
+const report =
+  (what: string) =>
+  (error: unknown): void => {
+    log.debug(`${what} failed:`, error);
+  };
+
+/** Device types by device id, from the keys that appeared on them. */
+const deviceTypes = new Map<string, number>();
+
+const host: DeckHost = {
+  setImage: (id, image) => {
+    const action = streamDeck.actions.getActionById(id);
+    if (action?.isKey()) action.setImage(image).catch(report('setImage'));
+  },
+  showAlert: (id) => {
+    const action = streamDeck.actions.getActionById(id);
+    if (action?.isKey()) action.showAlert().catch(report('showAlert'));
+  },
+  showOk: (id) => {
+    const action = streamDeck.actions.getActionById(id);
+    if (action?.isKey()) action.showOk().catch(report('showOk'));
+  },
+  switchBack: (device) => {
+    // Without a profile, the app goes back to the profile the device showed before.
+    streamDeck.profiles.switchToProfile(device).catch(report('switchToProfile'));
+  },
+  openRiglight: (device) => {
+    const type = deviceTypes.get(device);
+    const profile = type === undefined ? undefined : RIGLIGHT_PROFILE_BY_TYPE[type];
+    if (profile === undefined) return false;
+    streamDeck.profiles.switchToProfile(device, profile).catch(report('switchToProfile'));
+    return true;
+  },
+  saveSettings: (settings) => {
+    rig.configure(readGlobalSettings(settings).settings.connection);
+    streamDeck.settings.setGlobalSettings(settings).catch(report('setGlobalSettings'));
+  },
+};
+
+// The client stamps the tuner and the beat with the system clock: the runtime reads them on the
+// same one.
+const deck = new DeckRuntime({ rig, host, clock: systemClock, log });
+
+/** Settings in use from now on: the connection and the keys follow. */
+function apply(settings: GlobalSettings): void {
+  rig.configure(settings.connection);
+  deck.configure(settings);
+}
+
+/** Global settings from the Stream Deck app (at start, or changed there). */
+function applySettings(stored: unknown): void {
+  const read = readGlobalSettings(stored);
+  for (const problem of read.problems) log.warn(`settings: ${problem}`);
+  if (read.newer) log.warn('settings were written by a newer version; not saving over them');
+  if (read.changed) {
+    streamDeck.settings.setGlobalSettings(toJson(read.settings)).catch(report('setGlobalSettings'));
+  }
+  apply(read.settings);
+}
+
+// --- Test Images (development builds) ------------------------------------------------------
+
 const TEST_IMAGE = actionUuid('test-image');
-const keys = new Set<string>();
-
 // The build put the Test Images PNGs in debug/, next to bin/.
 const testImages = new TestImages(join(fileURLToPath(new URL('..', import.meta.url)), 'debug'));
 /** Test Images keys by action id, with their device and place. */
 const testKeys = new Map<string, { device: string; column: number; row: number }>();
 
-function transport(): MidiTransport {
-  const bridge = devBridge(new URL('.', import.meta.url));
-  if (!bridge) return createNativeTransport();
-  log.warn(`Dev build: MIDI goes to the simulator at ${bridge.host}:${String(bridge.port)}`);
-  return createBridgeTransport(bridge);
-}
-
-const spike = new MidiSpike({ transport: transport(), log });
-
-const report = (error: unknown): void => {
-  log.warn('setTitle failed:', error);
-};
-
-function show(id: string): void {
-  const action = streamDeck.actions.getActionById(id);
-  if (action?.isKey()) action.setTitle(spikeTitle(spike.snapshot)).catch(report);
-}
-
 function drawTestImage(action: { setImage(image?: string): Promise<void> }, id: string): void {
   const place = testKeys.get(id);
   if (!place) return;
-  const image = testImages.image(place.device, place.column, place.row);
-  action.setImage(image).catch(report);
+  action
+    .setImage(testImages.image(place.device, place.column, place.row))
+    .catch(report('setImage'));
 }
 
 function drawTestDevice(device: string): void {
@@ -62,47 +129,65 @@ function drawTestDevice(device: string): void {
   }
 }
 
-spike.onChange(() => {
-  for (const id of keys) show(id);
-});
+// --- keys --------------------------------------------------------------------------------
 
-streamDeck.actions.onWillAppear((ev) => {
-  if (ev.action.manifestId === TEST_IMAGE && ev.action.isKey()) {
+streamDeck.actions.onWillAppear<JsonObject>((ev) => {
+  if (!ev.action.isKey()) return;
+  const device = ev.action.device;
+  const keySize = keySizeOf(device.type);
+  deviceTypes.set(device.id, device.type);
+  if (ev.action.manifestId === TEST_IMAGE) {
     const at = ev.action.coordinates;
     if (!at) return;
-    const device = ev.action.device;
-    testImages.device(device.id, {
-      columns: device.size.columns,
-      rows: device.size.rows,
-      keySize: keySizeOf(device.type),
-    });
+    testImages.device(device.id, { ...device.size, keySize });
     testKeys.set(ev.action.id, { device: device.id, column: at.column, row: at.row });
     drawTestImage(ev.action, ev.action.id);
     return;
   }
-  if (ev.action.manifestId !== SPIKE) return;
-  keys.add(ev.action.id);
-  show(ev.action.id);
+  const kind = kindOfAction(ev.action.manifestId);
+  if (!kind) return;
+  deck.appear({
+    id: ev.action.id,
+    device: device.id,
+    deck: { columns: device.size.columns, rows: device.size.rows, keySize },
+    kind,
+    coordinates: ev.action.coordinates,
+    settings: ev.payload.settings,
+  });
 });
 
 streamDeck.actions.onWillDisappear((ev) => {
-  keys.delete(ev.action.id);
   testKeys.delete(ev.action.id);
+  deck.disappear(ev.action.id);
 });
 
 streamDeck.actions.onKeyDown((ev) => {
-  if (ev.action.manifestId === SPIKE) spike.refresh();
-  if (ev.action.manifestId === TEST_IMAGE)
+  if (ev.action.manifestId === TEST_IMAGE) {
     testImages.press(ev.action.device.id, ev.action.id, Date.now());
+    return;
+  }
+  deck.down(ev.action.id);
 });
 
 streamDeck.actions.onKeyUp((ev) => {
-  if (ev.action.manifestId !== TEST_IMAGE) return;
-  const change = testImages.release(ev.action.device.id, ev.action.id, Date.now());
-  if (!change) return;
-  log.info(change.message);
-  drawTestDevice(change.device);
+  if (ev.action.manifestId === TEST_IMAGE) {
+    const change = testImages.release(ev.action.device.id, ev.action.id, Date.now());
+    if (!change) return;
+    log.info(change.message);
+    drawTestDevice(change.device);
+    return;
+  }
+  deck.up(ev.action.id);
 });
 
-spike.start();
+streamDeck.settings.onDidReceiveSettings<JsonObject>((ev) => {
+  deck.settingsChanged(ev.action.id, ev.payload.settings);
+});
+
+streamDeck.settings.onDidReceiveGlobalSettings<JsonObject>((ev) => {
+  applySettings(ev.settings);
+});
+
 await streamDeck.connect();
+log.info(`Riglight ${streamDeck.info.plugin.version} started`);
+applySettings(await streamDeck.settings.getGlobalSettings<JsonObject>());

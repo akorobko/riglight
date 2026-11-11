@@ -86,13 +86,8 @@ export function debugPages(deck: DeckGeometry): DebugPage[] {
   return pages;
 }
 
-/** Key size on the device from the SDK's device type: the XL 96, the + 120, others 72. */
-export function keySizeOf(deviceType: number): number {
-  // DeviceType in the SDK: 2 = Stream Deck XL, 7 = Stream Deck +.
-  if (deviceType === 2) return 96;
-  if (deviceType === 7) return 120;
-  return 72;
-}
+/** Key size on the device from the SDK's device type (from the deck runtime). */
+export { keySizeOf } from '@riglight/deck';
 
 interface DeviceState {
   readonly deck: DeckGeometry;

@@ -15,7 +15,8 @@ import {
   releaseNotes,
 } from '../scripts/release.ts';
 import { unzip } from '../scripts/zip.ts';
-import { actionUuid, PLUGIN_UUID, RENDER_TEST_PROFILE } from '../src/ids.ts';
+import { RIGLIGHT_PROFILES } from '../scripts/profile.ts';
+import { ACTION_KINDS, actionUuid, PLUGIN_UUID, RENDER_TEST_PROFILE } from '../src/ids.ts';
 
 const committed = JSON.parse(readFileSync(join(PLUGIN_DIR, 'manifest.json'), 'utf8')) as {
   Version: string;
@@ -37,8 +38,10 @@ describe('the release manifest', () => {
   it('drops the Test Images action and the Render Test profile', () => {
     expect(committed.Actions.map((a) => a.UUID)).toContain(actionUuid('test-image'));
     expect(committed.Profiles.map((p) => p.Name)).toContain(RENDER_TEST_PROFILE);
-    expect(out.Actions?.map((a) => a.UUID)).toEqual([actionUuid('spike')]);
-    expect(out).not.toHaveProperty('Profiles');
+    expect(out.Actions?.map((a) => a.UUID)).toEqual(
+      ACTION_KINDS.filter((k) => k !== 'test-image').map(actionUuid),
+    );
+    expect(out.Profiles?.map((p) => p.Name)).toEqual(RIGLIGHT_PROFILES.map((p) => p.file));
   });
 
   it('refuses versions the Stream Deck app cannot compare', () => {

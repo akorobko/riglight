@@ -1,15 +1,14 @@
 # Riglight
 
 A Stream Deck plugin that controls and mirrors a Fractal Audio Axe-Fx III over MIDI: presets and
-scenes with their names, block bypass and channels, the tuner, tempo and the looper, on the
-keys of a Stream Deck XL.
+scenes with their names, block bypass and channels, the tuner, tempo and the looper, with a
+layout for every Stream Deck model.
 
-**Status: in development.** There is no release yet. The current build is a development check
-for the MIDI connection.
+**Status: in development.** There is no release yet.
 
 ## Requirements (planned)
 
-- Stream Deck app 7.1 or later on macOS 13+ or Windows 10+, a Stream Deck XL for the bundled layout
+- Stream Deck app 7.1 or later on macOS 13+ or Windows 10+, and any Stream Deck with keys
 - An Axe-Fx III with firmware 1.13 or later, connected by USB (Windows needs Fractal Audio's USB
   driver)
 - For the live tuner and the tempo beat: a 5-pin MIDI cable from the unit's MIDI Out to a MIDI

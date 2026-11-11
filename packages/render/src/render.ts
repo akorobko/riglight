@@ -11,6 +11,7 @@ import {
   type BlockChannelKey,
   type BlockKey,
 } from './keys/block.ts';
+import { renderLauncher, type LauncherKey } from './keys/launcher.ts';
 import { renderLooper, type LooperKey } from './keys/looper.ts';
 import { renderBank, renderPage, type BankKey, type PageKey } from './keys/nav.ts';
 import {
@@ -38,6 +39,7 @@ export type KeyView =
   | TempoKey
   | LooperKey
   | StatusKey
+  | LauncherKey
   | BankKey
   | PageKey;
 
@@ -93,6 +95,8 @@ function draw(view: KeyView, theme: Theme): string {
       return renderLooper(theme, view);
     case 'status':
       return renderStatus(theme, view);
+    case 'launcher':
+      return renderLauncher(theme, view);
     case 'bank':
       return renderBank(theme, view);
     case 'page':

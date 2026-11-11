@@ -5,8 +5,13 @@
 //
 // Ports are opened by name, because indexes change when devices come and go. SysEx is ignored
 // by default in RtMidi and is switched on here; timing clock and active sensing stay ignored.
+//
+// The addon is imported on first use (loadNativeTransport), not when this module loads: a
+// plugin built for the simulator carries no binary for the computer running the tests, and
+// must start without one.
 
-import midi from '@julusian/midi';
+import type midiModule from '@julusian/midi';
+import { splitMessages } from '@riglight/midi';
 import type {
   MidiInputMessage,
   MidiOpenOptions,
@@ -25,7 +30,16 @@ function portNames(port: { getPortCount(): number; getPortName(i: number): strin
   return names;
 }
 
-export function createNativeTransport(): MidiTransport {
+type Midi = typeof midiModule;
+
+/** Loads the addon and makes a transport on it. */
+export async function loadNativeTransport(): Promise<MidiTransport> {
+  const midi = (await import('@julusian/midi')).default;
+  return createNativeTransport(midi);
+}
+
+/** A transport on an addon that is already loaded. */
+export function createNativeTransport(midi: Midi): MidiTransport {
   const listeners = new Set<(message: MidiInputMessage) => void>();
   let output: InstanceType<typeof midi.Output> | undefined;
   let inputs: InstanceType<typeof midi.Input>[] = [];
@@ -82,7 +96,8 @@ export function createNativeTransport(): MidiTransport {
     },
     send(bytes: Uint8Array) {
       if (!output) throw new Error('MIDI output is not open');
-      output.sendMessage(Buffer.from(bytes));
+      // One message per call: the library drops a longer non-SysEx buffer (splitMessages).
+      for (const message of splitMessages(bytes)) output.sendMessage(Buffer.from(message));
     },
     onMessage(listener): Unsubscribe {
       listeners.add(listener);
