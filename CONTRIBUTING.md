@@ -32,17 +32,23 @@ npm run plugin:build     # the Stream Deck plugin into packages/plugin/com.ratio
 npm run plugin:pack      # the release file dist/Riglight-<version>.streamDeckPlugin
 npm run plugin:icons     # redraws the committed icons
 npm run capture -- help  # the capture tool (needs the unit)
+npm run sim              # a fake unit behind the dev bridge (packages/simulator/README.md)
 ```
 
 To try a build on a real deck: `npm run plugin:build`, then once
 `npx streamdeck link packages/plugin/com.ratio32.riglight.sdPlugin`, and
 `npx streamdeck restart com.ratio32.riglight` after each build. The plugin logs into the plugin
-folder's `logs/`.
+folder's `logs/`. Without the unit: `npm run sim` in one terminal and
+`npm run plugin:build -- --bridge`; that build talks to the simulator until you build again
+without the flag.
 
 | Path                   | Contents                                                          |
 | ---------------------- | ----------------------------------------------------------------- |
 | `packages/midi`        | SysEx codec, port matching, the `MidiTransport` interface         |
 | `packages/midi-native` | `MidiTransport` over the native MIDI addon (the only native code) |
+| `packages/axefx`       | The adaptor: function table, connection state machine, polling    |
+| `packages/model`       | The store and the device profiles                                 |
+| `packages/simulator`   | A fake unit, the dev bridge server, `npm run sim`                 |
 | `packages/plugin`      | The Stream Deck plugin (SDK wiring, manifest, build, pack)        |
 | `tools/capture`        | Records real traffic into `fixtures/captures/`                    |
 | `docs/design/`         | Design documents, starting with the README                        |

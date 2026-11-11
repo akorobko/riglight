@@ -11,6 +11,9 @@
 //   npm run capture -- redact <file> [--mask <text>]...
 //   npm run capture -- scripts               the scripts and their steps
 //
+// With RIGLIGHT_MIDI_BRIDGE=1 (or host:port), ports, check and watch talk to the simulator
+// (`npm run sim`) instead of the unit; run and listen refuse, so no capture records it.
+//
 // Options for check, run and listen: --output <port> and --input <port> (repeatable, for a
 // 5-pin MIDI interface next to USB) pick ports by name; --quiet <ms> (default 3000) is the
 // silence after opening; --firmware <version> and --note <text> go into the file;
@@ -20,7 +23,14 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { release } from 'node:os';
 import { createInterface } from 'node:readline/promises';
 import { parseArgs } from 'node:util';
-import { findUnitPorts, fromHex, type MidiTransport } from '@riglight/midi';
+import {
+  BRIDGE_ENV,
+  bridgeFromEnv,
+  createBridgeTransport,
+  findUnitPorts,
+  fromHex,
+  type MidiTransport,
+} from '@riglight/midi';
 import { CAPTURES_DIR, CaptureFile, captureName } from './files.ts';
 import { Masker, maskTexts } from './mask.ts';
 import { FORMAT_VERSION, parseCapture, type CaptureRecord } from './records.ts';
@@ -58,6 +68,19 @@ function fail(message: string): never {
 }
 
 async function nativeTransport(): Promise<MidiTransport> {
+  // RIGLIGHT_MIDI_BRIDGE=host:port: the simulator (`npm run sim`) instead of the real unit.
+  const bridge = bridgeFromEnv(process.env);
+  if (bridge) {
+    const transport = createBridgeTransport(bridge);
+    const ready = await Promise.race([
+      transport.ready().then(() => true),
+      sleep(3000).then(() => false),
+    ]);
+    if (!ready)
+      fail(`No simulator at ${bridge.host}:${String(bridge.port)}. Start it: npm run sim`);
+    console.log(`Using the simulator at ${bridge.host}:${String(bridge.port)} (${BRIDGE_ENV}).`);
+    return transport;
+  }
   try {
     const { createNativeTransport } = await import('@riglight/midi-native');
     const transport = createNativeTransport();
@@ -107,6 +130,8 @@ function terminalIo(): Io & { close(): void } {
 async function record(kind: 'run' | 'listen'): Promise<void> {
   const script = SCRIPTS.find((s) => s.id === values.script);
   if (kind === 'run' && !script) fail(`No script "${values.script ?? ''}". See: scripts`);
+  // Captures are the ground truth for the simulator: never record the simulator itself.
+  if (bridgeFromEnv(process.env)) fail(`${kind} records the real unit; unset ${BRIDGE_ENV} first.`);
   const transport = await nativeTransport();
   const ports = transport.listPorts();
   const { output, inputs } = pickPorts(transport);

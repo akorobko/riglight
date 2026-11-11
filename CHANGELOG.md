@@ -8,6 +8,9 @@ Each `## x.y.z` section is the release notes of that version, word for word.
   looper, firmware) over USB by polling, ignores traffic meant for Axe-Edit, and writes scenes,
   bypass, channels, tempo and presets with pending/confirmed feedback.
 - `npm run capture -- watch` shows that picture on the real unit.
+- Simulator: a fake Axe-Fx III that answers like the captures, with the tuner and tempo beat on
+  a 5-pin input, Axe-Edit's traffic, unplugging, power cycles and slow or lost replies. `npm run
+sim` serves it to the tools and to a development build of the plugin.
 
 ## 0.0.1
 

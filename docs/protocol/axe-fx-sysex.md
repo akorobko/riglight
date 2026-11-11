@@ -159,6 +159,11 @@ sent decodes and encodes back to the same bytes (`packages/midi/test/roundtrip.t
 message the tools sent parses and encodes back (`packages/axefx/test/functions.test.ts`), and
 every query finds its answer while the editor's replies are dropped.
 
+`packages/simulator` answers like this spec: its conformance test replays every capture
+(`packages/simulator/test/conformance.test.ts`), and its README lists the behaviours it takes
+from the rows marked inferred (no echo on writes, preset select, scenes storing bypass and
+channel, the boot period).
+
 ## 7. Research questions
 
 | Question                                               | Capture step                                                 | Answer                                                                |
