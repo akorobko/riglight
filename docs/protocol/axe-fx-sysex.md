@@ -93,7 +93,7 @@ not in the document: `write-scene`, `write-bypass`, `write-tempo`.
 
 Standard MIDI: bank select CC 0 with `preset >> 7`, then program change `preset & 0x7F`, on the
 unit's MIDI channel. 1024 presets, numbered from 0. Source: inferred (the document says only
-"PC, CC, etc."), `write-preset`.
+"PC, CC, etc."); seen working on the unit over USB, channel 1, 2026-11-11.
 
 The two are sent as two separate messages. The native MIDI library sends one message per call
 and silently drops a non-SysEx buffer longer than 3 bytes on macOS and Windows, so the first

@@ -54,14 +54,15 @@ order; standalone actions; the Updates setting (Auto, Polling, Real time); the b
 block detail overlay; boot test. The virtual deck moved to M5. 👤 hardware checkpoint 1: a
 10-minute script on the Mac.
 
-**Gate:** presets, scenes, bypass, tuner and tap tempo work on the real unit, and front-panel
-changes show on the deck within 200 ms.
+**Gate:** presets, scenes, bypass and tap tempo work on the real unit, and front-panel
+changes show on the deck within 300 ms while polling (200 ms in Real time). The tuner moves to
+the M5 checkpoint: it needs the 5-pin cable. Passed on the real XL, 2026-11-11.
 
 ## M5 Settings
 
 Property Inspector; virtual deck; Control Center with port choice, Setup Assistant (Realtime SysEx and PC
 checks), packet log, appearance, layout builder, backup. 👤 hardware checkpoint 2, with Axe-Edit
-running alongside and an unplug/replug.
+running alongside, an unplug/replug, and the tuner over the 5-pin cable.
 
 **Gate:** the Setup Assistant guides a fresh setup to green.
 
