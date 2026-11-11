@@ -49,7 +49,8 @@ XL, and on a smaller deck if one is at hand, through the Test Images action.
 ## M4 Plugin
 
 Copy gestures, FrameScheduler, settings, runtime, Slot layout with pages for every model (XL,
-15-key, 6-key, Neo, +); standalone actions; the bundled Console profiles; block detail overlay; virtual deck; boot test. 👤 hardware checkpoint 1: a
+15-key, 6-key, Neo, +); standalone actions; the bundled Console profiles; block detail
+overlay; virtual deck; boot test. 👤 hardware checkpoint 1: a
 10-minute script on the Mac.
 
 **Gate:** presets, scenes, bypass, tuner and tap tempo work on the real unit, and front-panel
