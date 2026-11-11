@@ -42,6 +42,8 @@ export type KeySpec =
   | { readonly type: 'tempo' }
   | { readonly type: 'looper'; readonly button: LooperButton }
   | { readonly type: 'status' }
+  /** Opens the Riglight profile of the key's device. */
+  | { readonly type: 'open' }
   // Layout keys (layout.ts):
   /** The n-th key (from 0) of the page's bank of a row: a preset, a block or a scene. */
   | { readonly type: 'slot'; readonly row: BankRow; readonly n: number }
@@ -134,6 +136,8 @@ export function specFromAction(kind: ActionKind, settings: JsonObject): KeySpec 
       return { type: 'looper', button: oneOf(settings.button, LOOPER_BUTTONS) ?? 'record' };
     case 'status':
       return { type: 'status' };
+    case 'open':
+      return { type: 'open' };
     case 'slot':
     case 'test-image':
       // Not specs of their own: the runtime resolves these.

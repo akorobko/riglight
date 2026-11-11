@@ -179,6 +179,21 @@
       "UserTitleEnabled": false
     },
     {
+      "UUID": "com.ratio32.riglight.open",
+      "Name": "Open Riglight",
+      "Tooltip": "Put it on any profile: tap to open the Riglight profile for this deck. Hold the page key there to come back.",
+      "Icon": "imgs/actions/open",
+      "Controllers": ["Keypad"],
+      "States": [
+        {
+          "Image": "imgs/keys/key",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": false,
+      "UserTitleEnabled": false
+    },
+    {
       "UUID": "com.ratio32.riglight.test-image",
       "Name": "Test Images",
       "Tooltip": "Development aid: shows the renderer's test images on this deck. Tap for the next page, hold to switch between the SVG and the reference PNG.",

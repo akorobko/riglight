@@ -45,6 +45,8 @@ export interface Navigator {
   goToPage(index: number): void;
   /** Leaves the Riglight profile for the profile the device showed before it. */
   leave(): void;
+  /** Opens the Riglight profile on this device; false when its model has none. */
+  openRiglight(): boolean;
   /** The page's bank of a row; undefined when the page has none. */
   bank(row: BankRow): BankState | undefined;
   moveBank(row: BankRow, direction: Direction): void;
@@ -459,6 +461,17 @@ export const CONTROLLERS: ControllerMap = {
         ctx.saveSettings({ ...s, connection: { ...s.connection, updates } });
         ctx.ok();
       }
+    },
+  },
+
+  open: {
+    options: () => TAP,
+    view: (_spec, ctx) => ({
+      kind: 'launcher',
+      device: ctx.rig.store.connection === 'live' ? ctx.rig.profile.model : undefined,
+    }),
+    gesture(_spec, g, ctx) {
+      if (g.type === 'tap' && !ctx.nav.openRiglight()) ctx.alert();
     },
   },
 

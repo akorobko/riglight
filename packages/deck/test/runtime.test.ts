@@ -283,6 +283,22 @@ describe('standalone actions', () => {
     expect((h.shown('t') as TempoKey).bpm).toBe(120);
   });
 
+  it('open the Riglight profile from any profile, and alert where the model has none', () => {
+    const h = harness();
+    h.place('o', 'open');
+    h.place('x', 'open', {}, 'no-profile');
+    h.run(200);
+    expect(h.shown('o')).toEqual({ kind: 'launcher' });
+    h.live();
+    expect(h.shown('o')).toEqual({ kind: 'launcher', device: 'Axe-Fx III' });
+    h.tap('o');
+    expect(h.opened).toEqual(['other']);
+    expect(h.alerts).toEqual([]);
+    h.tap('x');
+    expect(h.opened).toEqual(['other', 'no-profile']);
+    expect(h.alerts).toEqual(['x']);
+  });
+
   it('steps the channel on a long press outside a Riglight layout', () => {
     const h = harness();
     h.place('b', 'block', { block: 58 });

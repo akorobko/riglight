@@ -415,6 +415,19 @@ export const CASES: readonly Case[] = [
     group: LOOPER,
     view: { kind: 'looper', button: 'play', state: undefined, offline: true },
   },
+  // --- launcher ---
+  {
+    name: 'launcher-live',
+    title: 'Open Riglight',
+    group: STATUS,
+    view: { kind: 'launcher', device: 'Axe-Fx III' },
+  },
+  {
+    name: 'launcher',
+    title: 'Open Riglight, unit not answering',
+    group: STATUS,
+    view: { kind: 'launcher' },
+  },
   // --- status ---
   {
     name: 'status-live',

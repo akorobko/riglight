@@ -13,6 +13,7 @@ export type ActionKind =
   | 'tempo'
   | 'looper'
   | 'status'
+  | 'open'
   | 'test-image';
 
 export interface ActionInfo {
@@ -73,6 +74,12 @@ export const ACTIONS: readonly ActionInfo[] = [
     name: 'Status',
     tooltip:
       'Connection to the unit. Tap reads everything again; hold switches Updates between Auto, Polling and Real time.',
+  },
+  {
+    kind: 'open',
+    name: 'Open Riglight',
+    tooltip:
+      'Put it on any profile: tap to open the Riglight profile for this deck. Hold the page key there to come back.',
   },
   {
     kind: 'test-image',

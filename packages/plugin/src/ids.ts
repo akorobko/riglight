@@ -18,5 +18,17 @@ export function kindOfAction(uuid: string): ActionKind | undefined {
   return isActionKind(kind) ? kind : undefined;
 }
 
+/**
+ * The bundled Riglight profile of each device type (the SDK's DeviceType numbers), as the
+ * manifest names it: the Open Riglight action switches a device to its one.
+ */
+export const RIGLIGHT_PROFILE_BY_TYPE: Readonly<Record<number, string>> = {
+  0: 'profiles/Riglight-15',
+  1: 'profiles/Riglight-Mini',
+  2: 'profiles/Riglight-XL',
+  7: 'profiles/Riglight-Plus',
+  9: 'profiles/Riglight-Neo',
+};
+
 /** The bundled Render Test profile (Test Images on every key of an XL), as the manifest names it. */
 export const RENDER_TEST_PROFILE = 'profiles/RenderTest';

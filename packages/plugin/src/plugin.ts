@@ -24,7 +24,7 @@ import {
 import { createBridgeTransport, systemClock, type MidiTransport } from '@riglight/midi';
 import { loadNativeTransport } from '@riglight/midi-native';
 import { TestImages } from './debug.ts';
-import { actionUuid, kindOfAction } from './ids.ts';
+import { actionUuid, kindOfAction, RIGLIGHT_PROFILE_BY_TYPE } from './ids.ts';
 import { devBridge, type DevBridge } from './transport.ts';
 
 streamDeck.logger.setLevel('info');
@@ -51,6 +51,9 @@ const report =
     log.debug(`${what} failed:`, error);
   };
 
+/** Device types by device id, from the keys that appeared on them. */
+const deviceTypes = new Map<string, number>();
+
 const host: DeckHost = {
   setImage: (id, image) => {
     const action = streamDeck.actions.getActionById(id);
@@ -67,6 +70,13 @@ const host: DeckHost = {
   switchBack: (device) => {
     // Without a profile, the app goes back to the profile the device showed before.
     streamDeck.profiles.switchToProfile(device).catch(report('switchToProfile'));
+  },
+  openRiglight: (device) => {
+    const type = deviceTypes.get(device);
+    const profile = type === undefined ? undefined : RIGLIGHT_PROFILE_BY_TYPE[type];
+    if (profile === undefined) return false;
+    streamDeck.profiles.switchToProfile(device, profile).catch(report('switchToProfile'));
+    return true;
   },
   saveSettings: (settings) => {
     rig.configure(readGlobalSettings(settings).settings.connection);
@@ -125,6 +135,7 @@ streamDeck.actions.onWillAppear<JsonObject>((ev) => {
   if (!ev.action.isKey()) return;
   const device = ev.action.device;
   const keySize = keySizeOf(device.type);
+  deviceTypes.set(device.id, device.type);
   if (ev.action.manifestId === TEST_IMAGE) {
     const at = ev.action.coordinates;
     if (!at) return;

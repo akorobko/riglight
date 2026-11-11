@@ -26,18 +26,19 @@ values fall back to the defaults below, so a freshly dropped action does somethi
 Property Inspector that sets them comes with M5; until then they come from a profile or the
 defaults.
 
-| Action         | Settings (default)                                         | Tap                   | Hold                              |
-| -------------- | ---------------------------------------------------------- | --------------------- | --------------------------------- |
-| Riglight Slot  | none: the layout decides                                   | (what the slot is)    | (what the slot is)                |
-| Preset         | `preset` 0-1023 (none: the loaded preset)                  | load                  | loaded one: Presets page          |
-| Preset Up/Down | `direction` up or down (up)                                | load the next         | step on, load on release          |
-| Scene          | `scene` 1-8 (1)                                            | select                |                                   |
-| Block          | `block` a block ID, or `position` 1-based in the chain (1) | bypass / engage       | detail overlay, else next channel |
-| Block Channel  | as Block, and `channel` A-D (none: the next channel)       | pick / step channel   |                                   |
-| Tuner          |                                                            | on / off              |                                   |
-| Tap Tempo      |                                                            | tap                   |                                   |
-| Looper         | `button` record, play, undo, once, reverse, half (record)  | press                 |                                   |
-| Status         |                                                            | read everything again | Updates: Auto, Polling, Real time |
+| Action         | Settings (default)                                         | Tap                                     | Hold                              |
+| -------------- | ---------------------------------------------------------- | --------------------------------------- | --------------------------------- |
+| Riglight Slot  | none: the layout decides                                   | (what the slot is)                      | (what the slot is)                |
+| Preset         | `preset` 0-1023 (none: the loaded preset)                  | load                                    | loaded one: Presets page          |
+| Preset Up/Down | `direction` up or down (up)                                | load the next                           | step on, load on release          |
+| Scene          | `scene` 1-8 (1)                                            | select                                  |                                   |
+| Block          | `block` a block ID, or `position` 1-based in the chain (1) | bypass / engage                         | detail overlay, else next channel |
+| Block Channel  | as Block, and `channel` A-D (none: the next channel)       | pick / step channel                     |                                   |
+| Tuner          |                                                            | on / off                                |                                   |
+| Tap Tempo      |                                                            | tap                                     |                                   |
+| Looper         | `button` record, play, undo, once, reverse, half (record)  | press                                   |                                   |
+| Status         |                                                            | read everything again                   | Updates: Auto, Polling, Real time |
+| Open Riglight  |                                                            | open the Riglight profile for this deck |                                   |
 
 A held Preset Up/Down key moves the preset it shows (once, then every 100 ms after 400 ms) and
 loads only that one on release, so scrolling through a bank does not load every preset on the

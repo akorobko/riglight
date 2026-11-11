@@ -17,7 +17,7 @@ import {
   XL_MODEL,
 } from '../scripts/profile.ts';
 import { unzip, zip } from '../scripts/zip.ts';
-import { actionUuid, PLUGIN_UUID } from '../src/ids.ts';
+import { actionUuid, PLUGIN_UUID, RIGLIGHT_PROFILE_BY_TYPE } from '../src/ids.ts';
 
 interface PageManifest {
   Controllers: {
@@ -71,6 +71,12 @@ describe('the Riglight profiles', () => {
       'profiles/Riglight-Mini',
       'profiles/RenderTest',
     ]);
+  });
+
+  it('are the ones Open Riglight switches each device type to', () => {
+    expect(RIGLIGHT_PROFILE_BY_TYPE).toEqual(
+      Object.fromEntries(RIGLIGHT_PROFILES.map((p) => [p.device.deviceType, p.file])),
+    );
   });
 });
 

@@ -47,6 +47,7 @@ export function harness(options: HarnessOptions = {}) {
   const oks: string[] = [];
   const saved: JsonObject[] = [];
   const switchedBack: string[] = [];
+  const opened: string[] = [];
   const deck = new DeckRuntime({
     rig,
     clock,
@@ -56,6 +57,10 @@ export function harness(options: HarnessOptions = {}) {
       showAlert: (id) => alerts.push(id),
       showOk: (id) => oks.push(id),
       switchBack: (device) => switchedBack.push(device),
+      openRiglight: (device) => {
+        opened.push(device);
+        return device !== 'no-profile';
+      },
       saveSettings: (json) => {
         saved.push(json);
         rig.configure(readGlobalSettings(json).settings.connection);
@@ -145,6 +150,7 @@ export function harness(options: HarnessOptions = {}) {
     oks,
     saved,
     switchedBack,
+    opened,
     run,
     fill,
     place,

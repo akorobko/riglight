@@ -30,6 +30,8 @@ export interface DeckHost {
   showOk(id: string): void;
   /** Switches a device back to the profile it showed before the current one. */
   switchBack(device: string): void;
+  /** Switches a device to its Riglight profile; false when there is none for its model. */
+  openRiglight(device: string): boolean;
   /** Stores new global settings (the Status key switched Updates). */
   saveSettings(settings: JsonObject): void;
 }
@@ -111,6 +113,7 @@ interface DeviceHost {
   /** The device shows Riglight Slots. */
   showsSlots(): boolean;
   switchBack(): void;
+  openRiglight(): boolean;
   /** Closes the overlay after this long without a press; 0: never. */
   detailTimeoutMs(): number;
 }
@@ -143,6 +146,10 @@ class DeckDevice implements Navigator {
   leave(): void {
     this.closeDetail();
     this.host.switchBack();
+  }
+
+  openRiglight(): boolean {
+    return this.host.openRiglight();
   }
 
   bank(row: BankRow): BankState | undefined {
@@ -385,6 +392,7 @@ export class DeckRuntime {
         switchBack: () => {
           this.host.switchBack(id);
         },
+        openRiglight: () => this.host.openRiglight(id),
         detailTimeoutMs: () => this.settings.detail.timeoutSec * 1000,
       });
       this.devices.set(id, d);
