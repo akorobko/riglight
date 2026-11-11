@@ -1,7 +1,9 @@
 // A small fake unit for the adaptor's tests: it plugs into the loopback's device end and answers
 // queries the way the first capture shows (fixtures/captures/axe-fx-iii-fw33.01-2026-11-11.jsonl).
 // Writes change its state silently: no echo, as the safest reading of the open echo question.
-// The simulator (M2) replaces this with a full, capture-conformant one.
+// The full, capture-conformant fake is packages/simulator, which depends on this package; it
+// runs the adaptor end to end in packages/simulator/test/adaptor.test.ts. This small one stays
+// so the adaptor's unit tests don't depend on the simulator.
 
 import {
   createLoopback,

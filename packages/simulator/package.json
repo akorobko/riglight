@@ -1,0 +1,14 @@
+{
+  "name": "@riglight/simulator",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A fake Axe-Fx III that answers like the captures: 5-pin push streams, Axe-Edit traffic, faults, replay, the dev bridge server and `npm run sim`.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@riglight/axefx": "0.0.0",
+    "@riglight/midi": "0.0.0"
+  }
+}
