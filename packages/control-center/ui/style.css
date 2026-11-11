@@ -605,7 +605,7 @@ button.quiet {
 
 .builder {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 250px;
+  grid-template-columns: minmax(0, 1fr) 300px;
   gap: 16px;
   align-items: start;
   margin-bottom: 16px;
@@ -859,4 +859,33 @@ button.quiet {
 
 .log tr.ignored td {
   color: var(--muted);
+}
+
+/* The layout builder's side column: the key's settings above the list of keys. */
+.builder .side {
+  display: grid;
+  gap: 16px;
+}
+
+.builder .side > .card {
+  margin-bottom: 0;
+}
+
+.form.stacked .field {
+  display: block;
+}
+
+.form.stacked .field-label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.form.stacked select {
+  width: 100%;
+}
+
+.palette .chip {
+  display: inline-block;
+  width: auto;
+  margin: 0 6px 6px 0;
 }

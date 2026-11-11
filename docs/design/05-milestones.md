@@ -71,8 +71,11 @@ the Control Center's Connection (USB port, 5-pin input, MIDI channel, Updates, t
 Assistant with a Try it for the preset select, the MIDI log with Axe-Edit's traffic counted as
 ignored, the unit state), Behaviour, Appearance and Backup, the virtual deck (`npm run deck`,
 any model) with browser tests, the hold-strip label on block keys, and a fix found on the way:
-blocks are read right after a scene change, not at the next poll. The second has the layout
-builder.
+blocks are read right after a scene change, not at the next poll. Hardware checkpoint 2 passed,
+2026-11-11. The second has the layout builder: a Layout section with a tab per model and page,
+the keys drawn live as the deck draws them, a key editor, a palette to drag from, pages to add,
+rename, move and delete, and reset to the built-in layout; layouts stored per grid in the global
+settings, which the deck follows at once.
 
 ## M6 Release
 

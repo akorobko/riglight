@@ -314,6 +314,7 @@ export class VirtualDeck {
       diagnostics: this.diagnostics,
       clock: systemClock,
       settings: () => this.settings,
+      preview: (layout, page, keySize) => this.runtime?.preview(layout, page, keySize) ?? [],
       saveSettings: (stored) => {
         const read = readGlobalSettings(stored);
         this.apply(read.settings);

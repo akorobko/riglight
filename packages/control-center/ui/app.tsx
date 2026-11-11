@@ -10,6 +10,7 @@ import { AppearancePage } from './pages/appearance.tsx';
 import { BackupPage } from './pages/backup.tsx';
 import { BehaviourPage } from './pages/behaviour.tsx';
 import { ConnectionPage } from './pages/connection.tsx';
+import { LayoutPage } from './pages/layout.tsx';
 import type { Rpc } from './rpc.ts';
 import { SettingsModel } from './settings.ts';
 
@@ -28,6 +29,7 @@ export const SECTIONS: readonly Section[] = [
   { id: 'connection', title: 'Connection', page: ConnectionPage },
   { id: 'behaviour', title: 'Behaviour', page: BehaviourPage },
   { id: 'appearance', title: 'Appearance', page: AppearancePage },
+  { id: 'layout', title: 'Layout', page: LayoutPage },
   { id: 'backup', title: 'Backup', page: BackupPage },
 ];
 

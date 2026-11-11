@@ -3,7 +3,7 @@
 // server (server.ts) and the page (ui/), so both sides agree on the shapes. Types only, apart
 // from a few constants: the page must not pull Node code into its bundle.
 
-import type { GlobalSettings, JsonObject } from '@riglight/deck';
+import type { GlobalSettings, JsonObject, Layout } from '@riglight/deck';
 import type { EntryState, Target } from '@riglight/model';
 import type { ConnectionReport, PacketEntry } from './diagnostics.ts';
 import type { SetupCheck } from './setup.ts';
@@ -20,6 +20,19 @@ export interface HelloResult {
   readonly version: string;
   readonly settings: GlobalSettings;
   readonly defaults: GlobalSettings;
+  /** The built-in layout of each deck size the layout builder offers, by size ("8x4"). */
+  readonly builtInLayouts: Readonly<Record<string, Layout>>;
+}
+
+export interface PreviewResult {
+  /** One image (a data URL) per key of the page, row by row. */
+  readonly images: readonly string[];
+}
+
+export interface BlockChoice {
+  readonly id: number;
+  /** As the keys call it: "Amp 1". */
+  readonly label: string;
 }
 
 export interface SaveResult {
@@ -53,6 +66,13 @@ export interface Methods {
   /** The Setup Assistant's preset select check: the next preset, then the loaded one again. */
   'setup.trySelect': { params: undefined; result: TrySelectResult };
   'packets.clear': { params: undefined; result: null };
+  /** A page of a layout (the builder's draft) drawn as the deck would show it now. */
+  'layout.preview': {
+    params: { readonly layout: JsonObject; readonly page: number };
+    result: PreviewResult;
+  };
+  /** The loaded preset's blocks in chain order, for the builder's block keys. */
+  'layout.blocks': { params: undefined; result: { readonly blocks: readonly BlockChoice[] } };
 }
 
 export type Method = keyof Methods;

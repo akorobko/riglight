@@ -112,7 +112,7 @@ describe('the Control Center server', () => {
     const ok = await RpcClient.open(url, { cookie, origin: server.origin });
     clients.push(ok);
     const hello = await ok.call('hello');
-    expect(hello.result).toEqual({
+    expect(hello.result).toMatchObject({
       version: '0.1.0',
       settings: DEFAULT_SETTINGS,
       defaults: DEFAULT_SETTINGS,
@@ -234,5 +234,38 @@ describe('the Control Center server', () => {
     expect((await c.call('unit.resync')).result).toBeNull();
     // Not connected: nothing is sent.
     expect((await c.call('setup.trySelect')).result).toEqual({ sent: false });
+  });
+
+  it('hands out the built-in layouts, and draws a page of a draft through the host', async () => {
+    const drawn: { page: number; keySize: number; first: unknown }[] = [];
+    host.preview = (layout, page, keySize) => {
+      drawn.push({ page, keySize, first: layout.pages[page]?.keys[0] });
+      return layout.pages[page]?.keys.map((k) => k.type) ?? [];
+    };
+    const c = await connect();
+    const hello = (await c.call('hello')).result as {
+      builtInLayouts: Record<string, { pages: { name: string }[] }>;
+    };
+    expect(Object.keys(hello.builtInLayouts)).toEqual(['8x4', '5x3', '4x2', '3x2']);
+    expect(hello.builtInLayouts['8x4']?.pages.map((p) => p.name)).toEqual([
+      'Perform',
+      'Blocks',
+      'Presets',
+    ]);
+    const mini = {
+      columns: 3,
+      rows: 2,
+      pages: [{ name: 'One', keys: [{ type: 'tuner' }, { type: 'detail', control: 'back' }] }],
+    };
+    const reply = await c.call('layout.preview', { layout: mini, page: 0 });
+    // Tidied as the settings would be: a key that is not a key is empty, the page key is added.
+    expect(reply.result).toEqual({
+      images: ['tuner', 'empty', 'empty', 'empty', 'empty', 'page'],
+    });
+    expect(drawn).toEqual([{ page: 0, keySize: 72, first: { type: 'tuner' } }]);
+    expect(
+      (await c.call('layout.preview', { layout: { columns: 99 }, page: 0 })).error,
+    ).toMatchObject({ code: -32602 });
+    expect((await c.call('layout.blocks')).result).toEqual({ blocks: [] });
   });
 });
