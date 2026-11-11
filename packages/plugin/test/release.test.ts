@@ -108,6 +108,11 @@ describe('pack', () => {
       'fonts/FiraSansCondensed-Bold.ttf',
       'fonts/FiraSansCondensed-SemiBold.ttf',
       'fonts/OFL.txt',
+      // The Control Center page and the Property Inspector, built from source.
+      'control-center/index.html',
+      'pi/index.html',
+      'pi/pi.js',
+      'pi/pi.css',
     ]) {
       expect(names, file).toContain(root + file);
     }

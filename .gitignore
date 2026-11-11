@@ -15,6 +15,8 @@ docs/vendor/*
 
 # Plugin build output (packages/plugin/scripts/build.ts); manifest.json and imgs/ are committed.
 packages/plugin/*.sdPlugin/bin/
+packages/plugin/*.sdPlugin/control-center/
+packages/plugin/*.sdPlugin/pi/
 packages/plugin/*.sdPlugin/logs/
 packages/plugin/*.sdPlugin/LICENSE
 packages/plugin/*.sdPlugin/THIRD-PARTY-NOTICES.txt
@@ -24,3 +26,6 @@ packages/plugin/*.sdPlugin/profiles/
 
 # Renders that did not match their golden (packages/render/test/goldens.test.ts).
 renders/failures/
+
+# Playwright output of the virtual deck's end-to-end tests (screenshots go to renders/).
+tools/virtual-deck/test-results/

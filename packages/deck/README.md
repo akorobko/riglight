@@ -18,13 +18,13 @@ settings pattern and the runtime's shape come from Faderlight.
 | `src/layout.ts`      | The layout of each model: pages, bank rows, what each Riglight Slot is        |
 | `src/detail.ts`      | The block detail overlay's keys                                               |
 | `src/runtime.ts`     | DeckRuntime: keys appear, get pressed and are drawn through a DeckHost        |
+| `src/inspector.ts`   | What a key's Property Inspector shows, and the changes it may make            |
 
 ## Standalone actions
 
 Each action dropped onto any page of any profile reads its own settings; missing or unusable
 values fall back to the defaults below, so a freshly dropped action does something. The
-Property Inspector that sets them comes with M5; until then they come from a profile or the
-defaults.
+Property Inspector sets them (below).
 
 | Action         | Settings (default)                                         | Tap                                     | Hold                              |
 | -------------- | ---------------------------------------------------------- | --------------------------------------- | --------------------------------- |
@@ -37,7 +37,7 @@ defaults.
 | Tuner          |                                                            | on / off                                |                                   |
 | Tap Tempo      |                                                            | tap                                     |                                   |
 | Looper         | `button` record, play, undo, once, reverse, half (record)  | press                                   |                                   |
-| Status         |                                                            | read everything again                   | Updates: Auto, Polling, Real time |
+| Status         | (global) `updates`: Auto, Polling, Real time               | open the Control Center                 | Updates: Auto, Polling, Real time |
 | Open Riglight  |                                                            | open the Riglight profile for this deck |                                   |
 
 A held Preset Up/Down key moves the preset it shows (once, then every 100 ms after 400 ms) and
@@ -45,10 +45,22 @@ loads only that one on release, so scrolling through a bank does not load every 
 way.
 
 The Status key's long press steps the Updates setting (docs/design/02-architecture.md) and
-stores it in the global settings; the Control Center (M5) will have it too. A tuner reading or
+stores it in the global settings; its Property Inspector and the Control Center set it too. A tuner reading or
 a beat needs a 5-pin input (`connection.pushInput` in the global settings, or the simulator's
 interface in a `--bridge` build); without one the Tuner key says so and Tap Tempo shows the BPM
 without a flash.
+
+## Property Inspector
+
+The plugin builds what a key's Property Inspector shows (`inspectorView`, `src/inspector.ts`)
+and the page (`packages/plugin/pi`) only draws it, so the page has no rules of its own. Every
+choice is a list: presets as "000 · name" in banks of 128 (names show for the loaded preset and
+for presets a key has shown), scenes by name, a block either as a place in the chain ("Follows
+the preset") or as one block ID ("This block always"), a channel or the next one, a looper
+button. The Status key's Updates is a global setting: changing it stores the global settings.
+A Riglight Slot only says what it is now and links to the Control Center. `Inspectors` keeps
+the open inspectors up to date (twice a second, only when the view changed), so the lists follow
+the unit while one is open.
 
 ## Layouts
 

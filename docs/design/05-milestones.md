@@ -66,6 +66,14 @@ running alongside, an unplug/replug, and the tuner over the 5-pin cable.
 
 **Gate:** the Setup Assistant guides a fresh setup to green.
 
+In two pull requests. The first has the Property Inspector (with Updates on the Status key),
+the Control Center's Connection (USB port, 5-pin input, MIDI channel, Updates, the Setup
+Assistant with a Try it for the preset select, the MIDI log with Axe-Edit's traffic counted as
+ignored, the unit state), Behaviour, Appearance and Backup, the virtual deck (`npm run deck`,
+any model) with browser tests, the hold-strip label on block keys, and a fix found on the way:
+blocks are read right after a scene change, not at the next poll. The second has the layout
+builder.
+
 ## M6 Release
 
 Pack and release workflow, README with screenshots, setup guide, SECURITY, notices, the

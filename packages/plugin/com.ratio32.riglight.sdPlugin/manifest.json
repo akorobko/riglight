@@ -9,6 +9,7 @@
   "CategoryIcon": "imgs/plugin/category",
   "Icon": "imgs/plugin/icon",
   "CodePath": "bin/plugin.js",
+  "PropertyInspectorPath": "pi/index.html",
   "SDKVersion": 3,
   "Software": {
     "MinimumVersion": "7.1"
@@ -166,7 +167,7 @@
     {
       "UUID": "com.ratio32.riglight.status",
       "Name": "Status",
-      "Tooltip": "Connection to the unit. Tap reads everything again; hold switches Updates between Auto, Polling and Real time.",
+      "Tooltip": "Connection to the unit. Tap opens the Control Center (connection, Setup Assistant, MIDI log); hold switches Updates between Auto, Polling and Real time.",
       "Icon": "imgs/actions/status",
       "Controllers": ["Keypad"],
       "States": [

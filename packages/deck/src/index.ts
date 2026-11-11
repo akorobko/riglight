@@ -12,4 +12,5 @@ export * from './rig.ts';
 export * from './controllers.ts';
 export * from './layout.ts';
 export * from './detail.ts';
+export * from './inspector.ts';
 export * from './runtime.ts';
