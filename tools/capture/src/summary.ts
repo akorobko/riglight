@@ -21,14 +21,18 @@ export interface Summary {
   readonly steps: readonly StepSummary[];
   readonly rx: number;
   readonly tx: number;
-  /** Fractal messages received during listen and manual steps: sent by the unit on its own. */
-  readonly unprompted: readonly { readonly step: string; readonly text: string }[];
+  /** Fractal messages received during listen and manual steps, by step and description. */
+  readonly unprompted: readonly {
+    readonly step: string;
+    readonly text: string;
+    readonly count: number;
+  }[];
 }
 
 export function summarize(records: readonly CaptureRecord[]): Summary {
   const meta = records.find((r): r is MetaRecord => r.k === 'meta');
   const steps: StepSummary[] = [];
-  const unprompted: { step: string; text: string }[] = [];
+  const unprompted: { step: string; text: string; count: number }[] = [];
   const begins = records.filter((r): r is StepRecord => r.k === 'step' && r.phase === 'begin');
   for (const begin of begins) {
     const end = records.find(
@@ -51,7 +55,12 @@ export function summarize(records: readonly CaptureRecord[]): Summary {
       firstReplyMs: begin.kind === 'request' && firstTx && firstRx ? firstRx.t - firstTx.t : null,
     });
     if (begin.kind === 'listen' || begin.kind === 'manual') {
-      for (const r of rx) if (r.msg) unprompted.push({ step: begin.id, text: r.text });
+      for (const r of rx) {
+        if (!r.msg) continue;
+        const seen = unprompted.find((u) => u.step === begin.id && u.text === r.text);
+        if (seen) seen.count++;
+        else unprompted.push({ step: begin.id, text: r.text, count: 1 });
+      }
     }
   }
   return {
@@ -84,6 +93,8 @@ export function formatSummary(s: Summary): string {
   }
   lines.push('', 'Sent by the unit without a request (listen and manual steps):');
   if (s.unprompted.length === 0) lines.push('    nothing');
-  for (const u of s.unprompted) lines.push(`    ${u.step}: ${u.text}`);
+  for (const u of s.unprompted) {
+    lines.push(`    ${u.step}: ${u.count > 1 ? `${String(u.count)} x ` : ''}${u.text}`);
+  }
   return lines.join('\n');
 }

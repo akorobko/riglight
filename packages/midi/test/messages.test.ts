@@ -71,6 +71,40 @@ describe('decodeMessage', () => {
     expect(decodeMessage(reply(FN.tempo, to14(135)))).toEqual({ kind: 'tempo', bpm: 135 });
   });
 
+  it('decodes the firmware reply as captured from firmware 33.01', () => {
+    // fixtures/captures/axe-fx-iii-fw33.01-2026-11-11.jsonl, step "firmware".
+    const raw =
+      'F0 00 01 74 10 08 21 01 10 01 11 00 00 4F 63 74 20 33 31 20 32 30 32 36 20 30 35 3A 35 37 3A 32 32 00 00 00 00 00 00 00 00 00 00 00 00 46 F7';
+    const m = decodeMessage(fromHex(raw));
+    expect(m).toEqual({
+      kind: 'firmware',
+      major: 33,
+      minor: 1,
+      build: 'Oct 31 2026 05:57:22',
+      unknown: [0x10, 0x01, 0x11, 0x00, 0x00],
+    });
+    expect(m && describeMessage(m)).toBe('firmware 33.01 built Oct 31 2026 05:57:22');
+    expect(hex(axe.queryFirmware())).toBe('F0 00 01 74 10 08 1D F7');
+  });
+
+  it('decodes captured replies: names end in spaces and a NUL', () => {
+    const name = decodeMessage(
+      fromHex(
+        'F0 00 01 74 10 0D 01 00 54 77 64 20 43 68 61 6D 70 2A 20 2D 43 58 32 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 00 27 F7',
+      ),
+    );
+    expect(name).toEqual({ kind: 'presetName', preset: 1, name: 'Twd Champ* -CX2' });
+    expect(decodeMessage(fromHex('F0 00 01 74 10 0B 3A 00 01 25 F7'))).toEqual({
+      kind: 'channel',
+      block: 58,
+      channel: 1,
+    });
+    expect(decodeMessage(fromHex('F0 00 01 74 10 14 3D 01 3D F7'))).toEqual({
+      kind: 'tempo',
+      bpm: 189,
+    });
+  });
+
   it('decodes looper bits', () => {
     const m = decodeMessage(reply(FN.looper, [0b100110]));
     expect(m).toEqual({

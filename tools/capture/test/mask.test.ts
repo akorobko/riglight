@@ -27,6 +27,21 @@ describe('Masker', () => {
     expect(masker.raw('F0 01 F7')).toBe('F0 01 F7');
   });
 
+  it('masks serial numbers in port names, and only there', () => {
+    const m = new Masker([]);
+    const meta = m.value({
+      ports: { inputs: ['Axe-Fx III', 'Interface (12345678) Port 1'], outputs: ['RD-2000'] },
+      port: 'Interface 12345678',
+      text: 'preset 1234567',
+    });
+    expect(meta).toEqual({
+      ports: { inputs: ['Axe-Fx III', 'Interface (XXXXXXXX) Port 1'], outputs: ['RD-2000'] },
+      port: 'Interface XXXXXXXX',
+      text: 'preset 1234567',
+    });
+    expect(m.report()).toEqual(['masked serial numbers in port names 2 time(s)']);
+  });
+
   it('reports lengths and counts, not the texts', () => {
     expect(masker.report().join('\n')).not.toMatch(/Studio|jdoe/i);
   });

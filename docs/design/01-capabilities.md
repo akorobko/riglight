@@ -7,14 +7,14 @@ later). Our own spec derived from it is docs/protocol/axe-fx-sysex.md. In short:
 
 | Area | Read | Write | Pushed by the unit |
 |---|---|---|---|
-| Preset number and name | yes (`0D`, any preset by number) | PC + CC 0 (standard MIDI) | unknown (capture) |
-| Scene and scene names | yes (`0C`, `0E`) | yes (`0C`) | unknown (capture) |
-| Block bypass and channel | yes (`0A`, `0B`, and all blocks at once with `13`) | yes (`0A`, `0B`) | unknown (capture) |
+| Preset number and name | yes (`0D`, any preset by number) | PC + CC 0 (standard MIDI) | no, over USB (seen) |
+| Scene and scene names | yes (`0C`, `0E`) | yes (`0C`) | no, over USB (seen) |
+| Block bypass and channel | yes (`0A`, `0B`, and all blocks at once with `13`) | yes (`0A`, `0B`) | no, over USB (seen) |
 | Tempo | yes (`14`) | set (`14`), tap (`10`) | beat on every downbeat, 5-pin only |
 | Tuner | no | on/off (`11`) | note, string and cents, 5-pin only |
-| Looper | yes (`0F`) | buttons (`0F`) | unknown (capture) |
+| Looper | yes (`0F`) | buttons (`0F`) | not captured yet |
 | Block parameters, amp and cab models | no | no | no |
-| Firmware or model | not documented (`08` probed by the capture) | — | — |
+| Firmware | yes (`08`, not documented; seen) | — | — |
 
 **What this means**
 
@@ -26,8 +26,10 @@ later). Our own spec derived from it is docs/protocol/axe-fx-sysex.md. In short:
   the MIDI Out jack". Over USB alone there is no live tuner and tempo is polled.
 - The unit needs **Send Realtime SysEx** on (Setup, MIDI/Remote) for push data. The Setup
   Assistant checks it by what arrives.
-- Whether front-panel changes are announced is not in the document. M0 captures decide whether
-  the adaptor needs a slow poll of `0D`, `0C`, `13`.
+- Front-panel changes are not announced over USB, and there is no heartbeat (first capture,
+  firmware 33.01). The adaptor polls `0D`, `0C` and `13` while live; replies take 1 to 3 ms.
+- With Axe-Edit open, the plugin's input also receives the unit's replies to the editor, so the
+  adaptor ignores what it didn't ask for.
 - Known quirks (forum reports): stale preset replies when scrolling fast; a global reset when
   the unit is flooded with MIDI while it boots.
 
@@ -38,8 +40,8 @@ later). Our own spec derived from it is docs/protocol/axe-fx-sysex.md. In short:
 - The unit handles MIDI on a separate USB processor, so traffic costs no DSP.
 - The plugin may use two ports at once: USB for requests and replies, and a 5-pin input for the
   push data. The transport takes one output and one or more inputs.
-- Sharing with Axe-Edit III: CoreMIDI on macOS allows several clients per port; classic Windows
-  MIDI is single-client (Windows MIDI Services on Windows 11 adds multi-client ports). M0 check.
+- Sharing with Axe-Edit III works on macOS (first capture). Classic Windows MIDI is single-client
+  (Windows MIDI Services on Windows 11 adds multi-client ports): still to check on Windows.
 
 ## MIDI access from the plugin
 
@@ -51,9 +53,9 @@ Node has no MIDI. The Stream Deck app runs plugins in its own Node 24.
 | Web MIDI in a browser page | Works only while a page is open. Not for the plugin. |
 | Own native addon or helper binary | More work for no gain. |
 
-Open M0 checks: the addon loads inside the Stream Deck app's Node on macOS (and Windows), macOS
-doesn't quarantine an unsigned `.node` inside an installed plugin, and the Marketplace review
-accepts native binaries.
+Checked in M0: the addon loads inside the Stream Deck app's Node on macOS (the spike). Still
+open: quarantine when the plugin file comes from a download rather than a local build, Windows,
+and whether the Marketplace review accepts native binaries.
 
 ## Competition
 

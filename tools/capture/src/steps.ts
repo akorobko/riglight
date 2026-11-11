@@ -9,14 +9,7 @@
 // Context collected along the way (the current scene, the blocks of the status dump, the
 // tempo) lets later steps build their messages and restore what they changed.
 
-import {
-  encodeFrame,
-  MODEL,
-  presetSelect,
-  requests,
-  type BlockStatus,
-  type Message,
-} from '@riglight/midi';
+import { presetSelect, requests, type BlockStatus, type Message } from '@riglight/midi';
 
 const axe = requests();
 
@@ -140,7 +133,7 @@ export const AXE_FX_III_USB: Script = {
       id: 'firmware',
       title: 'Firmware query (08, not in the vendor document)',
       why: 'Is there a firmware or model query? The Axe-Fx II used function 08; the III document lists none.',
-      send: () => [encodeFrame(MODEL.axeFx3, 0x08)],
+      send: () => [axe.queryFirmware()],
     },
     {
       kind: 'request',

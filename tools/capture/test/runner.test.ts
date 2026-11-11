@@ -121,7 +121,7 @@ describe('the guided script', () => {
     };
     await runner.run(script, { quietMs: 0 });
     const s = summarize(records);
-    expect(s.unprompted).toEqual([{ step: 'm', text: 'tempo beat' }]);
+    expect(s.unprompted).toEqual([{ step: 'm', text: 'tempo beat', count: 1 }]);
   });
 });
 

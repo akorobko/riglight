@@ -7,6 +7,8 @@ import { checkedData, decodeFrame, encodeFrame, from14, MODEL, to14, type Frame 
 
 /** Function bytes. */
 export const FN = {
+  /** Not in the vendor document; seen in the first capture (docs/protocol, section 3). */
+  firmware: 0x08,
   bypass: 0x0a,
   channel: 0x0b,
   scene: 0x0c,
@@ -41,6 +43,7 @@ export const NAME_LENGTH = 32;
 export function requests(model: number = MODEL.axeFx3) {
   const f = (fn: number, data: readonly number[] = []) => encodeFrame(model, fn, data);
   return {
+    queryFirmware: () => f(FN.firmware),
     queryBypass: (block: number) => f(FN.bypass, [...to14(block), QUERY]),
     setBypass: (block: number, bypassed: boolean) =>
       f(FN.bypass, [...to14(block), bypassed ? 1 : 0]),
@@ -107,6 +110,17 @@ export type Message =
   | { readonly kind: 'sceneName'; readonly scene: number; readonly name: string }
   | { readonly kind: 'looper'; readonly state: LooperState }
   | { readonly kind: 'tempo'; readonly bpm: number }
+  /**
+   * Firmware version (function 08): major and minor, then five bytes not yet understood, then
+   * the build date as text ("Oct 31 2026 05:57:22").
+   */
+  | {
+      readonly kind: 'firmware';
+      readonly major: number;
+      readonly minor: number;
+      readonly build: string;
+      readonly unknown: readonly number[];
+    }
   | { readonly kind: 'status'; readonly blocks: readonly BlockStatus[] }
   /** Push data, 5-pin MIDI Out only: sent on each tempo downbeat. */
   | { readonly kind: 'tempoBeat' }
@@ -222,6 +236,16 @@ export function decodeFrameMessage(frame: Frame): Message {
       return d.length === 1 ? { kind: 'looper', state: looperState(at(0)) } : unknown;
     case FN.tempo:
       return d.length === 2 ? { kind: 'tempo', bpm: from14(at(0), at(1)) } : unknown;
+    case FN.firmware:
+      return d.length >= 7
+        ? {
+            kind: 'firmware',
+            major: at(0),
+            minor: at(1),
+            build: decodeName(d.subarray(7)),
+            unknown: [...d.subarray(2, 7)],
+          }
+        : unknown;
     case FN.status: {
       const blocks = decodeStatus(d);
       return blocks ? { kind: 'status', blocks } : unknown;
@@ -258,6 +282,8 @@ export function describeMessage(m: Message): string {
     }
     case 'tempo':
       return `tempo ${String(m.bpm)} BPM`;
+    case 'firmware':
+      return `firmware ${String(m.major)}.${String(m.minor).padStart(2, '0')} built ${m.build}`;
     case 'status':
       return `status ${String(m.blocks.length)} blocks`;
     case 'tempoBeat':

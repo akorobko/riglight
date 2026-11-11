@@ -2,7 +2,9 @@
 // folders in them). Every occurrence of a masked text becomes the same number of "X", in the
 // decoded fields and in the raw bytes alike, so lengths and checksums' positions stay valid.
 // Port names can carry a computer's name ("Studio Mac's Network Session"), so they are masked
-// too. The public protocol has no serial number; if a capture ever shows one, add it here.
+// too, and so are serial numbers in them: other devices put theirs in their port names (an
+// audio interface showed up as "Interface (12345678) Port 1"). The public protocol itself has
+// no serial number.
 
 import { homedir, hostname, userInfo } from 'node:os';
 import { basename } from 'node:path';
@@ -11,6 +13,12 @@ import type { CaptureRecord } from './records.ts';
 
 /** Texts shorter than this are not masked: they would hit ordinary words and hex. */
 const MIN_LENGTH = 3;
+
+/** A serial number in a port name: six or more digits, alone or in brackets. */
+const SERIAL = /(?<![\w.])\d{6,}(?![\w.])/g;
+
+/** Fields that hold MIDI port names. */
+const PORT_FIELDS = new Set(['ports', 'inputs', 'outputs', 'port', 'output']);
 
 /** The texts that identify this computer and person, plus any extra ones (--mask). */
 export function maskTexts(extra: readonly string[] = []): string[] {
@@ -62,12 +70,27 @@ export class Masker {
     return hex(Uint8Array.from(masked, (c) => c.charCodeAt(0)));
   }
 
-  /** Any JSON value with every string masked (raw fields as bytes). */
-  value(v: unknown, key?: string): unknown {
-    if (typeof v === 'string') return key === 'raw' ? this.raw(v) : this.text(v);
-    if (Array.isArray(v)) return v.map((item) => this.value(item));
+  /** A port name with masked texts and serial numbers replaced by X. */
+  port(name: string): string {
+    return this.text(name).replace(SERIAL, (m) => {
+      const key = 'serial number';
+      this.counts.set(key, (this.counts.get(key) ?? 0) + 1);
+      return 'X'.repeat(m.length);
+    });
+  }
+
+  /** Any JSON value with every string masked (raw fields as bytes, port names for serials). */
+  value(v: unknown, key?: string, inPorts = false): unknown {
+    const ports = inPorts || (key !== undefined && PORT_FIELDS.has(key));
+    if (typeof v === 'string') {
+      if (key === 'raw') return this.raw(v);
+      return ports ? this.port(v) : this.text(v);
+    }
+    if (Array.isArray(v)) return v.map((item) => this.value(item, undefined, ports));
     if (v !== null && typeof v === 'object') {
-      return Object.fromEntries(Object.entries(v).map(([k, item]) => [k, this.value(item, k)]));
+      return Object.fromEntries(
+        Object.entries(v).map(([k, item]) => [k, this.value(item, k, ports)]),
+      );
     }
     return v;
   }
@@ -76,10 +99,12 @@ export class Masker {
     return this.value(r) as CaptureRecord;
   }
 
-  /** "replaced 3 times: <length> characters" lines, without printing the texts in clear. */
+  /** What was masked how often, without printing the texts in clear. */
   report(): string[] {
-    return [...this.counts].map(
-      ([text, n]) => `masked a ${String(text.length)}-character text ${String(n)} time(s)`,
+    return [...this.counts].map(([text, n]) =>
+      text === 'serial number'
+        ? `masked serial numbers in port names ${String(n)} time(s)`
+        : `masked a ${String(text.length)}-character text ${String(n)} time(s)`,
     );
   }
 }
