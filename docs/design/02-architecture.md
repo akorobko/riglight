@@ -72,7 +72,7 @@ ESLint enforces the two seams: `@elgato/*` only in `packages/plugin`, `@julusian
   `0C`, `0E` for all eight scenes, `13`, `14` and `0F` as one paced batch. When the preset query
   in that batch was answered it is `live`; otherwise back to probing. Three unanswered preset
   polls in a row turn `live` into `stale` (values kept, tuner cleared), which probes again.
-- **Queue**: one query in flight; it ends with the reply that answers it or after 100 ms, then
+- **Queue**: one query in flight; it ends with the reply that answers it or after 250 ms (a few replies took over 100 ms with Axe-Edit open), then
   10 ms of rest. Commands come first, then confirmations, then sync and polls, then background
   reads (stored preset names). A waiting query is not queued twice; a waiting command is
   replaced by a newer one for the same thing. 50 ms of rest after a preset select (inferred).

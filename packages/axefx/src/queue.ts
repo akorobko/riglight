@@ -19,7 +19,7 @@ export type Priority = (typeof PRIORITY)[keyof typeof PRIORITY];
 export interface QueuePacing {
   /** Rest after each reply, timeout or command (default 10 ms). */
   readonly spacingMs: number;
-  /** A query with no answer after this long counts as unanswered (default 100 ms). */
+  /** A query with no answer after this long counts as unanswered (default 250 ms: the first `watch` run on the unit saw a few replies take over 100 ms with Axe-Edit open). */
   readonly replyTimeoutMs: number;
   /**
    * Rest after a preset select (default 50 ms; inferred: how long the unit is busy loading a
@@ -30,7 +30,7 @@ export interface QueuePacing {
 
 export const DEFAULT_PACING: QueuePacing = {
   spacingMs: 10,
-  replyTimeoutMs: 100,
+  replyTimeoutMs: 250,
   presetSelectRestMs: 50,
 };
 

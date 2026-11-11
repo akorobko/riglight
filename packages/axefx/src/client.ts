@@ -105,7 +105,7 @@ export const DEFAULT_CLIENT_OPTIONS: ClientOptions = {
   pushInput: undefined,
   beatTimeoutMs: 3000,
   spacingMs: 10,
-  replyTimeoutMs: 100,
+  replyTimeoutMs: 250,
   presetSelectRestMs: 50,
 };
 

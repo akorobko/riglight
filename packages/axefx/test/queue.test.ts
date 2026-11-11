@@ -40,14 +40,14 @@ describe('RequestQueue', () => {
     expect(log).toEqual(['0 scene', '12 tempo']);
   });
 
-  it('times out an unanswered query after 100 ms and moves on', () => {
+  it('times out an unanswered query after 250 ms and moves on', () => {
     const { clock, log, queue } = setup();
     const replies: (Message | undefined)[] = [];
     queue.query({ type: 'scene' }, PRIORITY.sync, { onReply: (m) => replies.push(m) });
     queue.query({ type: 'tempo' }, PRIORITY.sync);
-    clock.advance(110);
+    clock.advance(260);
     expect(replies).toEqual([undefined]);
-    expect(log).toEqual(['0 scene', '110 tempo']);
+    expect(log).toEqual(['0 scene', '260 tempo']);
     // A late reply finds nothing to answer.
     expect(queue.receive(scene)).toBe(false);
   });

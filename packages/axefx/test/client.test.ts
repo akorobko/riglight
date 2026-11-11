@@ -121,7 +121,7 @@ describe('AxeFxClient connection', () => {
     const { clock, unit, client, store, states, toLive } = rig();
     toLive();
     unit.silent = true;
-    clock.advance(2000);
+    clock.advance(5000);
     expect(client.state).toBe('stale');
     expect(store.value(T.presetName)).toBe('Twd Champ* -CX2');
     unit.silent = false;
@@ -199,7 +199,7 @@ describe('AxeFxClient writes', () => {
     client.on('commandFailed', (t, v, reason) => failed.push(`${t.scope} ${String(v)} ${reason}`));
     unit.silent = true;
     client.setTempo(140);
-    clock.advance(2000);
+    clock.advance(5000);
     expect(store.get(T.tempo)).toMatchObject({ value: 120, state: 'confirmed' });
     expect(failed).toEqual(['tempo 140 no confirmation']);
     expect(client.state).toBe('stale');
