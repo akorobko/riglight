@@ -86,9 +86,15 @@ async function bundle(outDir: string, modules: Set<string>): Promise<void> {
       commonjs({ ignoreDynamicRequires: true }),
     ],
     onwarn(warning, warn) {
-      // The SDK's dependencies have circular imports and `this` at the top level of CommonJS
-      // files; both are harmless in the bundle.
-      if (warning.code === 'CIRCULAR_DEPENDENCY' || warning.code === 'THIS_IS_UNDEFINED') return;
+      // The SDK's dependencies have circular imports, `this` at the top level of CommonJS
+      // files and `@__PURE__` comments in places Rollup can't use (zod); all harmless in the
+      // bundle.
+      if (
+        warning.code === 'CIRCULAR_DEPENDENCY' ||
+        warning.code === 'THIS_IS_UNDEFINED' ||
+        warning.code === 'INVALID_ANNOTATION'
+      )
+        return;
       warn(warning);
     },
   });
