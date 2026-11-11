@@ -96,6 +96,7 @@ describe('the built plugin', () => {
           device: 'Axe-Fx III',
           firmware: '33.01',
           updates: 'polling',
+          hold: 'UPDATES',
         },
         undefined,
         144,

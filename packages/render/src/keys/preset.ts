@@ -12,7 +12,16 @@ import { triangle } from '../icons.ts';
 import { chip, chipWidth, type ChipStyle, type KeyState, type Look } from '../parts.ts';
 import { balancedLines, fittedText } from '../text.ts';
 import type { Theme } from '../theme.ts';
-import { caption, CENTER, chrome, functionLook, title, WIDTH, word } from './function.ts';
+import {
+  caption,
+  CENTER,
+  chrome,
+  functionLook,
+  holdStrip,
+  title,
+  WIDTH,
+  word,
+} from './function.ts';
 
 export interface PresetKey extends KeyState {
   readonly kind: 'preset';
@@ -33,6 +42,8 @@ export interface PresetStepKey extends KeyState {
   readonly nextName?: string | undefined;
   /** Held down and repeating. */
   readonly held?: boolean | undefined;
+  /** What a long press does, shown in the hold strip; undefined: no strip. */
+  readonly hold?: string | undefined;
 }
 
 const NUMBER_CHIP = { size: 20, height: 26 } as const;
@@ -99,6 +110,17 @@ export function renderPresetStep(theme: Theme, k: PresetStepKey): string {
   const arrow = offline ? theme.line : l.text;
   const next = offline ? 'OFFLINE' : formatPreset(k.next);
   const name = offline ? '' : (k.nextName ?? '').trim();
+  if (k.hold !== undefined) {
+    // The number moves up into the title; the name (or the number) takes the big line.
+    return (
+      c.under +
+      title(theme, offline ? 'PRESET' : `PRESET ${next}`, l, 24) +
+      triangle(CENTER, 50, 28, k.direction, arrow) +
+      word(theme, name === '' ? next : name, l, 92, [theme.type.medium + 2, theme.type.medium]) +
+      holdStrip(theme, l, k.hold) +
+      c.over
+    );
+  }
   return (
     c.under +
     title(theme, 'PRESET', l, 26) +

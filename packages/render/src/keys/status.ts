@@ -8,6 +8,7 @@ import { circle } from '../svg.ts';
 import { background, CANVAS, look, rule } from '../parts.ts';
 import { balancedLines, fittedText, fitText, text } from '../text.ts';
 import type { Theme } from '../theme.ts';
+import { holdStrip } from './function.ts';
 
 /** The adaptor's connection states (packages/model ConnectionState). */
 export type LinkState = 'idle' | 'probing' | 'syncing' | 'live' | 'stale';
@@ -25,6 +26,8 @@ export interface StatusKey {
   readonly beat?: boolean | undefined;
   /** Why the link is down, e.g. "No Axe-Fx port". */
   readonly message?: string | undefined;
+  /** What a long press does, shown in the hold strip; undefined: no strip. */
+  readonly hold?: string | undefined;
 }
 
 const WORDS: Readonly<Record<LinkState, string>> = {
@@ -71,8 +74,10 @@ export function renderStatus(theme: Theme, k: StatusKey): string {
   const size = t.medium + 6;
   const device = (k.device ?? '').trim();
   let y = 68;
+  let modelLines = 1;
   if (device !== '') {
     const lines = balancedLines(device, { face: 'bold', sizes: [size], maxWidth: WIDTH });
+    modelLines = lines.length;
     if (lines.length > 1) y = 60;
     for (const line of lines) {
       out += fittedText(line, {
@@ -88,6 +93,31 @@ export function renderStatus(theme: Theme, k: StatusKey): string {
     }
   } else {
     out += text('No unit', { face: 'bold', size, x: X, y, fill: l.subtext });
+  }
+
+  if (k.hold !== undefined) {
+    // One line above the strip: how updates arrive, or why the link is down.
+    const line = extras
+      ? k.updates === 'realtime'
+        ? 'REAL TIME'
+        : k.updates === 'polling'
+          ? 'POLLING'
+          : ''
+      : (k.message ??
+        (k.link === 'idle' ? 'Not connected' : k.link === 'stale' ? 'No reply' : 'Waiting'));
+    if (line !== '' && modelLines < 2) {
+      out += fittedText(line, {
+        face: 'semibold',
+        sizes: [t.small + 2, t.small],
+        maxWidth: WIDTH,
+        minScaleX: 0.75,
+        tracking: 0.4,
+        x: X,
+        y: 96,
+        fill: extras ? (k.updates === 'realtime' ? theme.link.live : l.subtext) : color,
+      }).svg;
+    }
+    return out + holdStrip(theme, l, k.hold);
   }
 
   if (!extras) {

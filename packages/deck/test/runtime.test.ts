@@ -413,6 +413,17 @@ describe('the status key', () => {
   });
 });
 
+describe('the loaded preset key', () => {
+  it('opens the Presets page on a tap', () => {
+    const h = harness();
+    h.fill('xl', XL);
+    h.live();
+    expect(h.at('xl', 1, 2)).toMatchObject({ kind: 'preset', current: true });
+    h.tap(h.key('xl', 1, 2));
+    expect(h.deck.pageOf('xl').name).toBe('Presets');
+  });
+});
+
 describe('bank keys', () => {
   it('show the range of a bank', () => {
     const h = harness();

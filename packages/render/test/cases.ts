@@ -415,6 +415,58 @@ export const CASES: readonly Case[] = [
     group: LOOPER,
     view: { kind: 'looper', button: 'play', state: undefined, offline: true },
   },
+  // --- hold strip ---
+  {
+    name: 'hold-page',
+    title: 'Page key, hold to exit',
+    group: STATUS,
+    view: { kind: 'page', direction: 'next', name: 'Blocks', index: 1, count: 3, hold: 'EXIT' },
+  },
+  {
+    name: 'hold-bank',
+    title: 'Bank key, hold for the previous bank',
+    group: STATUS,
+    view: {
+      kind: 'bank',
+      direction: 'next',
+      row: 'Presets',
+      first: 6,
+      last: 11,
+      total: 1024,
+      hold: 'PREVIOUS',
+    },
+  },
+  {
+    name: 'hold-preset-step',
+    title: 'Preset up, hold to scroll',
+    group: STATUS,
+    view: {
+      kind: 'presetStep',
+      direction: 'up',
+      next: 4,
+      nextName: 'Plexi Crunch',
+      hold: 'SCROLL',
+    },
+  },
+  {
+    name: 'hold-status',
+    title: 'Status, hold for Updates',
+    group: STATUS,
+    view: {
+      kind: 'status',
+      link: 'live',
+      device: 'Axe-Fx III',
+      firmware: '33.01',
+      updates: 'polling',
+      hold: 'UPDATES',
+    },
+  },
+  {
+    name: 'hold-status-idle',
+    title: 'Status not connected, hold for Updates',
+    group: STATUS,
+    view: { kind: 'status', link: 'idle', message: 'No Axe-Fx port', hold: 'UPDATES' },
+  },
   // --- launcher ---
   {
     name: 'launcher-live',

@@ -227,8 +227,7 @@ export const CONTROLLERS: ControllerMap = {
   },
 
   preset: {
-    options: (spec, ctx) =>
-      spec.preset === undefined ? { longPressMs: ctx.settings.gestures.longPressMs } : TAP,
+    options: () => TAP,
     view(spec, ctx): PresetKey {
       const store = ctx.rig.store;
       const offline = !isOnline(store);
@@ -255,10 +254,11 @@ export const CONTROLLERS: ControllerMap = {
     },
     gesture(spec, g, ctx) {
       if (spec.preset === undefined) {
-        // The loaded preset's key: a long press goes to the presets page, if there is one.
-        if (g.type === 'longPress') {
+        // The loaded preset's key: a tap goes to the presets page, if there is one.
+        if (g.type === 'tap') {
           const presets = ctx.nav.pages.indexOf('Presets');
           if (presets >= 0) ctx.nav.goToPage(presets);
+          else ctx.alert();
         }
         return;
       }
@@ -282,6 +282,7 @@ export const CONTROLLERS: ControllerMap = {
         next,
         nextName: next === undefined ? undefined : presetName(ctx, next),
         held: ctx.held,
+        hold: 'SCROLL',
         offline: !isOnline(ctx.rig.store),
       };
     },
@@ -447,6 +448,7 @@ export const CONTROLLERS: ControllerMap = {
         firmware,
         updates: updatesMode(rig.mode),
         message: link === 'idle' ? rig.problem : undefined,
+        hold: 'UPDATES',
       };
     },
     gesture(_spec, g, ctx) {
@@ -492,6 +494,7 @@ export const CONTROLLERS: ControllerMap = {
         direction: 'next',
         row: ROW_NAMES[spec.row],
         ...bankRange(b),
+        hold: 'PREVIOUS',
       };
     },
     gesture(spec, g, ctx) {
@@ -511,6 +514,7 @@ export const CONTROLLERS: ControllerMap = {
         name: pages[to] ?? '',
         index: page + 1,
         count: pages.length,
+        hold: 'EXIT',
       };
     },
     gesture(spec, g, ctx) {

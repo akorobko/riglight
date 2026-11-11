@@ -3,8 +3,17 @@
 // scene, a lit looper button) take a tint of their colour on the pad.
 
 import { mix } from '../color.ts';
-import { background, CANVAS, frame, look, type KeyState, type Look } from '../parts.ts';
-import { path, roundRect } from '../svg.ts';
+import {
+  background,
+  CANVAS,
+  frame,
+  look,
+  PAD,
+  PAD_RADIUS,
+  type KeyState,
+  type Look,
+} from '../parts.ts';
+import { circle, path, rect, roundRect } from '../svg.ts';
 import { fittedText } from '../text.ts';
 import type { Theme } from '../theme.ts';
 
@@ -105,4 +114,40 @@ export function lamp(on: boolean | undefined, color: string, l: Look, theme: The
     strokeWidth: 2,
     dash: on === undefined ? [4, 3] : undefined,
   });
+}
+
+/** Top of the hold strip: keys that show one keep their content above it. */
+export const HOLD_TOP = 102;
+
+/**
+ * The hold strip at the bottom of a key with a long press: a darker band, a press-and-hold
+ * mark and what holding the key does ("EXIT", "SCROLL"), in type a size above small, so it
+ * reads at 16 px on an XL and 14 px on the 72 px keys.
+ */
+export function holdStrip(theme: Theme, l: Look, label: string): string {
+  const band = mix(l.background, '#000000', 0.45);
+  const ink = l.offline ? theme.offline.subtext : l.subtext;
+  const y = (HOLD_TOP + CANVAS) / 2 + 2;
+  return (
+    // On the pad only: colour never reaches the key's edge, which the keycap bends. Rounded
+    // at the bottom like the pad, square at the top (a second rect over the top corners).
+    rect(
+      { x: PAD.x, y: HOLD_TOP, w: PAD.w, h: PAD.y + PAD.h - HOLD_TOP },
+      { fill: band },
+      PAD_RADIUS,
+    ) +
+    rect({ x: PAD.x, y: HOLD_TOP, w: PAD.w, h: PAD_RADIUS }, { fill: band }) +
+    circle(19, y, 10, { stroke: ink, strokeWidth: 2.6 }) +
+    circle(19, y, 4.5, { fill: ink }) +
+    fittedText(label, {
+      face: 'semibold',
+      sizes: [theme.type.small + 4, theme.type.small + 2],
+      maxWidth: CANVAS - 36 - 4,
+      minScaleX: 0.75,
+      tracking: 0.3,
+      x: 36,
+      y: y + (theme.type.small + 4) * 0.36,
+      fill: ink,
+    }).svg
+  );
 }
