@@ -33,6 +33,9 @@ npm run plugin:pack      # the release file dist/Riglight-<version>.streamDeckPl
 npm run plugin:icons     # redraws the committed icons
 npm run capture -- help  # the capture tool (needs the unit)
 npm run sim              # a fake unit behind the dev bridge (packages/simulator/README.md)
+npm run deck             # the virtual deck: the keys in a browser, with a simulated unit
+npm run e2e              # the virtual deck's end-to-end tests in Chromium
+npm run screenshots      # the README's and the website's pictures into docs/images/
 ```
 
 To try a build on a real deck: `npm run plugin:build`, then once
