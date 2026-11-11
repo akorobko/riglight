@@ -10,7 +10,11 @@
 // the committed files are copied there too. A release build (scripts/pack.ts) always goes to
 // another folder: its manifest has no debugger port (scripts/release.ts).
 //
-//   node packages/plugin/scripts/build.ts [--out <dir>]
+// With --bridge, bin/dev-bridge.json points the plugin at the simulator's dev bridge
+// (`npm run sim`; the address from RIGLIGHT_MIDI_BRIDGE, default 127.0.0.1:7357) instead of
+// the native MIDI addon. Never in a release build.
+//
+//   node packages/plugin/scripts/build.ts [--out <dir>] [--bridge]
 
 import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -23,6 +27,8 @@ import { copyNativeModules, NATIVE_MODULE } from './native.ts';
 import { NOTICES_FILE, thirdPartyNotices } from './notices.ts';
 import { PACKAGE_DIR, PLUGIN_DIR, ROOT_DIR } from './paths.ts';
 import { pluginVersion, releaseManifest, type Manifest } from './release.ts';
+import { DEV_BRIDGE_FILE, type DevBridgeFile } from '../src/transport.ts';
+import { BRIDGE_ENV, parseBridgeAddress } from '@riglight/midi';
 
 // The CommonJS plugin's types describe a CommonJS module, so TypeScript sees the module object
 // where an ES import gets the function itself.
@@ -91,12 +97,17 @@ export interface BuildOptions {
   readonly outDir?: string;
   /** Write the release manifest (needs another `outDir`). */
   readonly release?: boolean;
+  /** host:port of the simulator's dev bridge: the plugin talks to it instead of the unit. */
+  readonly bridge?: string;
 }
 
 /** Builds the plugin; returns the folder it built into. */
 export async function buildPlugin(options: BuildOptions = {}): Promise<string> {
   const outDir = resolve(options.outDir ?? PLUGIN_DIR);
   const release = options.release === true;
+  if (release && options.bridge !== undefined) {
+    throw new Error('a release build talks to the unit, never to the simulator');
+  }
   if (release && outDir === PLUGIN_DIR) {
     throw new Error('a release build goes to another folder, not the committed plugin folder');
   }
@@ -117,11 +128,28 @@ export async function buildPlugin(options: BuildOptions = {}): Promise<string> {
   const native = copyNativeModules(outDir);
   cpSync(join(ROOT_DIR, 'LICENSE'), join(outDir, 'LICENSE'));
   writeFileSync(join(outDir, NOTICES_FILE), thirdPartyNotices(modules, native));
+  if (options.bridge !== undefined) {
+    const { host, port } = parseBridgeAddress(options.bridge);
+    const file: DevBridgeFile = { address: `${host}:${String(port)}` };
+    writeFileSync(join(outDir, 'bin', DEV_BRIDGE_FILE), `${JSON.stringify(file)}\n`);
+  }
   return outDir;
 }
 
 if (import.meta.main) {
-  const { values } = parseArgs({ options: { out: { type: 'string' } } });
-  const dir = await buildPlugin(values.out === undefined ? {} : { outDir: values.out });
+  const { values } = parseArgs({
+    options: { out: { type: 'string' }, bridge: { type: 'boolean', default: false } },
+  });
+  const bridge = values.bridge ? (process.env[BRIDGE_ENV] ?? '1') : undefined;
+  const dir = await buildPlugin({
+    ...(values.out !== undefined && { outDir: values.out }),
+    ...(bridge !== undefined && { bridge }),
+  });
   console.log(`Built ${dir}`);
+  if (bridge !== undefined) {
+    const { host, port } = parseBridgeAddress(bridge);
+    console.log(
+      `Dev build: the plugin talks to the simulator at ${host}:${String(port)} (npm run sim).`,
+    );
+  }
 }

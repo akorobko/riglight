@@ -13,6 +13,7 @@ import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { PLUGIN_UUID } from '../src/ids.ts';
+import { DEV_BRIDGE_FILE } from '../src/transport.ts';
 import { buildPlugin } from './build.ts';
 import { PACKAGE_DIR } from './paths.ts';
 import { packageName, pluginVersion, releaseNotes } from './release.ts';
@@ -60,6 +61,9 @@ export async function pack(distDir = DIST_DIR): Promise<PackResult> {
     outDir: join(stage, `${PLUGIN_UUID}.sdPlugin`),
     release: true,
   });
+  if (existsSync(join(pluginDir, 'bin', DEV_BRIDGE_FILE))) {
+    throw new Error(`a release must not contain bin/${DEV_BRIDGE_FILE} (the simulator bridge)`);
+  }
   // `pack` validates the folder first and stops on any error.
   const log = streamdeck('pack', pluginDir, '--output', stage, '--force', '--no-file-list');
 

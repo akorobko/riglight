@@ -1,12 +1,15 @@
 // Plugin entry point, run by the Stream Deck app (bin/plugin.js after the build). It is the only
 // code that talks to the Stream Deck SDK. In M0 it runs the MIDI spike (src/spike.ts) and shows
 // its snapshot on every Spike key; a tap asks the unit for its state again. Everything the
-// spike sends and receives goes to the plugin log (logs/ in the plugin folder).
+// spike sends and receives goes to the plugin log (logs/ in the plugin folder). A dev build
+// (`npm run plugin:build -- --bridge`) talks to the simulator instead (src/transport.ts).
 
 import streamDeck from '@elgato/streamdeck';
+import { createBridgeTransport, type MidiTransport } from '@riglight/midi';
 import { createNativeTransport } from '@riglight/midi-native';
 import { actionUuid } from './ids.ts';
 import { MidiSpike, spikeTitle } from './spike.ts';
+import { devBridge } from './transport.ts';
 
 streamDeck.logger.setLevel('info');
 const log = streamDeck.logger;
@@ -14,7 +17,14 @@ const log = streamDeck.logger;
 const SPIKE = actionUuid('spike');
 const keys = new Set<string>();
 
-const spike = new MidiSpike({ transport: createNativeTransport(), log });
+function transport(): MidiTransport {
+  const bridge = devBridge(new URL('.', import.meta.url));
+  if (!bridge) return createNativeTransport();
+  log.warn(`Dev build: MIDI goes to the simulator at ${bridge.host}:${String(bridge.port)}`);
+  return createBridgeTransport(bridge);
+}
+
+const spike = new MidiSpike({ transport: transport(), log });
 
 const report = (error: unknown): void => {
   log.warn('setTitle failed:', error);

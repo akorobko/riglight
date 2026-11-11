@@ -1,6 +1,6 @@
 // An in-process MidiTransport for tests and tools: no hardware, no native code. It records what
 // is sent and lets the test play the device's side, by answering each send or by pushing
-// messages on its own. The simulator (M2) builds a full fake unit on top of the same interface.
+// messages on its own. The simulator (packages/simulator) is the full fake unit, on the loopback.
 
 import type {
   MidiInputMessage,

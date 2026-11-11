@@ -7,11 +7,11 @@ interface, so only one small package ever touches native code.
 
 | Package | Role | From Faderlight | Milestone |
 |---|---|---|---|
-| `packages/midi` | SysEx codec (framing, checksum, 14-bit values, messages, an encoder for what the unit sends), port matching, the `MidiTransport` interface, an in-process fake and a loopback cable | replaces `osc` | M0, M1 |
+| `packages/midi` | SysEx codec (framing, checksum, 14-bit values, messages, an encoder for what the unit sends), port matching, the `MidiTransport` interface, an in-process fake, a loopback cable, and the dev-bridge client (a `MidiTransport` over a localhost socket) | replaces `osc` | M0, M1, M2 |
 | `packages/midi-native` | `MidiTransport` over `@julusian/midi`; ports by name (hot-plug is handled by `AxeFxConnection` in `packages/axefx`) | new, the only native import | M0 |
 | `packages/axefx` | Adaptor: function table, connection state machine (`idle → probing → syncing → live → stale`), paced request queue, preset-change resync, stale-reply filter | replaces `totalmix` | M1 |
 | `packages/model` | Store with confirmed/pending entries; device profiles for Axe-Fx III, FM3, FM9 | adapt | M1 |
-| `packages/simulator` | Fake unit answering like the captures; tuner and tempo push scenarios; faults; replay; conformance test; dev-bridge transport | pattern | M2 |
+| `packages/simulator` | Fake unit answering like the captures; tuner and tempo push scenarios; Axe-Edit traffic; faults; replay; conformance test; the dev-bridge server and `npm run sim` | pattern | M2 |
 | `packages/render` | Key renderer; kinds preset, scene, block, tuner, tempo, looper, status | copy the engine | M3 |
 | `packages/deck` | Gestures, FrameScheduler, settings, runtime, Slot layout, block detail overlay | copy, adapt | M4 |
 | `packages/control-center` | Settings web app: connection and ports, Setup Assistant, packet log, layout builder, backup | copy the server, adapt | M5 |
@@ -102,8 +102,24 @@ ESLint enforces the two seams: `@elgato/*` only in `packages/plugin`, `@julusian
 | Adaptor | table tests from captured JSONL |
 | Store, controllers | Vitest with a fake clock and the fake transport |
 | Renderers | resvg PNG goldens, contact sheet |
+| Adaptor end to end | `AxeFxConnection` against the simulator on a fake clock (`packages/simulator/test/adaptor.test.ts`) |
 | End to end | simulator + plugin core in process + virtual deck in Playwright |
+| By hand | `npm run sim`, then `RIGLIGHT_MIDI_BRIDGE=1 npm run capture -- watch` or a plugin built with `--bridge` |
 | Plugin package | `streamdeck validate` and `pack` on Linux, a test that the file carries the macOS and Windows binaries |
 | Real hardware | the maintainer's 10-minute checkpoints on the Mac |
+
+## The simulator and the dev bridge (M2)
+
+`packages/simulator` is a fake unit in three layers: `SimUnit` (what the unit answers, no
+timers), `Simulator` (reply times, ports, the 5-pin Out, Axe-Edit, faults, power) and a link it
+plugs into: the loopback's device end in tests, or `BridgeServer` behind `npm run sim`. Its
+README lists what is seen and what is inferred.
+
+The dev bridge carries MIDI over JSON Lines on a localhost TCP socket
+(`packages/midi/src/bridge.ts`), so the real plugin and the tools run against the simulator on
+any OS without a virtual MIDI driver. It is a `MidiTransport` like the native one: while the
+simulator is away it lists no ports, which the adaptor handles as an unplugged unit. The tools
+use it when `RIGLIGHT_MIDI_BRIDGE` is set; the plugin when the build wrote
+`bin/dev-bridge.json` (`npm run plugin:build -- --bridge`), which release builds never have.
 
 CI is two workflows on `ubuntu-latest` only.

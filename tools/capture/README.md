@@ -64,6 +64,17 @@ ignored and how long replies took.
 `--push-input <port>` adds a 5-pin MIDI interface for the tuner and the tempo beat;
 `--updates auto|polling|realtime` picks the Updates setting (default auto).
 
+## Without the unit
+
+`ports`, `check` and `watch` work against the simulator too: start it with `npm run sim` (see
+packages/simulator/README.md), then set `RIGLIGHT_MIDI_BRIDGE=1` (or `host:port`):
+
+```sh
+RIGLIGHT_MIDI_BRIDGE=1 npm run capture -- watch --push-input "USB MIDI Interface"
+```
+
+`run` and `listen` refuse while it is set: captures record the real unit only.
+
 ## Hand over
 
 1. Read the masking lines the tool printed at the end: your computer's name, your user name
