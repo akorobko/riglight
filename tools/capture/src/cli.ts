@@ -82,8 +82,8 @@ async function nativeTransport(): Promise<MidiTransport> {
     return transport;
   }
   try {
-    const { createNativeTransport } = await import('@riglight/midi-native');
-    const transport = createNativeTransport();
+    const { loadNativeTransport } = await import('@riglight/midi-native');
+    const transport = await loadNativeTransport();
     transport.listPorts();
     return transport;
   } catch (error) {
