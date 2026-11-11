@@ -1,5 +1,6 @@
-// Whole deck pages for the contact sheet, drawn at each model's key size: a Perform page on
-// an XL (8 x 4, 96 px keys), a 15-key deck (5 x 3, 72 px) and a 6-key deck (3 x 2, 72 px).
+// Whole deck pages for the contact sheet, drawn at each model's key size: a Perform page and a
+// Preset Blocks page (the keys fill themselves with the loaded preset's blocks) on an XL
+// (8 x 4, 96 px keys), a 15-key deck (5 x 3, 72 px) and a 6-key deck (3 x 2, 72 px).
 // Mockups of what M4's layouts could put on each model; the real layouts come with M4.
 
 import type { BlockKey, KeyView, SceneKey } from '../src/index.ts';
@@ -69,6 +70,29 @@ const page = (index: number, count: number, name: string): KeyView => ({
   count,
 });
 
+// The blocks of the preset in the first capture (status dump, docs/protocol/axe-fx-sysex.md
+// section 5), without the I/O blocks, Preset FC and the unknown ID 201, in chain order (by
+// category: dynamics, drive, amp, cab, EQ, delay, reverb, utility, looper), then by ID.
+const PRESET_BLOCKS: readonly BlockKey[] = [
+  block('compressor', 'Comp 1', false, 0, 2),
+  block('drive', 'Drive 1', false, 1),
+  block('drive', 'Drive 3', true, 0),
+  block('amp', 'Amp 1', false, 0),
+  block('amp', 'Amp 2', true, 2),
+  block('cab', 'Cab 1', false, 0),
+  block('cab', 'Cab 2', true, 0),
+  block('graphicEq', 'GEQ 1', false, 0, 2),
+  block('graphicEq', 'GEQ 4', true, 0, 2),
+  block('filter', 'Filter 1', true, 0, 2),
+  block('delay', 'Delay 2', false, 1),
+  block('reverb', 'Reverb 1', false, 0),
+  block('feedbackSend', 'Send 1', false, 0, 1),
+  block('feedbackReturn', 'Return 1', false, 0, 1),
+  block('looper', 'Looper', false, 0, 1),
+];
+
+const blank = undefined;
+
 export const DECK_PAGES: readonly DeckPage[] = [
   {
     title: 'Stream Deck XL: Perform page (mockup)',
@@ -95,6 +119,23 @@ export const DECK_PAGES: readonly DeckPage[] = [
     ],
   },
   {
+    title: 'Stream Deck XL: Preset Blocks page, filled from the loaded preset (mockup)',
+    columns: 8,
+    keySize: 96,
+    keys: [
+      down,
+      current,
+      up,
+      tuner,
+      tempo,
+      blank,
+      blank,
+      page(2, 3, 'Perform'),
+      ...PRESET_BLOCKS,
+      ...Array.from({ length: 24 - PRESET_BLOCKS.length }, () => blank),
+    ],
+  },
+  {
     title: 'Stream Deck 15 keys: Perform page (mockup)',
     columns: 5,
     keySize: 72,
@@ -113,9 +154,32 @@ export const DECK_PAGES: readonly DeckPage[] = [
     ],
   },
   {
+    title: 'Stream Deck 15 keys: Preset Blocks page, first bank of 12 (mockup)',
+    columns: 5,
+    keySize: 72,
+    keys: [
+      current,
+      ...PRESET_BLOCKS.slice(0, 3),
+      page(2, 4, 'Perform'),
+      ...PRESET_BLOCKS.slice(3, 12),
+      { kind: 'bank', direction: 'next', row: 'Blocks', first: 1, last: 12, total: 15 },
+    ],
+  },
+  {
     title: 'Stream Deck 6 keys: Perform page (mockup)',
     columns: 3,
     keySize: 72,
     keys: [down, current, up, scene(1), scene(2), page(1, 6, 'Scenes')],
+  },
+  {
+    title: 'Stream Deck 6 keys: Preset Blocks page, first bank of 4 (mockup)',
+    columns: 3,
+    keySize: 72,
+    keys: [
+      current,
+      ...PRESET_BLOCKS.slice(0, 2),
+      ...PRESET_BLOCKS.slice(2, 4),
+      { kind: 'bank', direction: 'next', row: 'Blocks', first: 1, last: 4, total: 15 },
+    ],
   },
 ];
