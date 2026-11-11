@@ -196,35 +196,35 @@
   ],
   "Profiles": [
     {
-      "Name": "profiles/Riglight32",
+      "Name": "profiles/Riglight-XL",
       "DeviceType": 2,
       "Readonly": false,
       "DontAutoSwitchWhenInstalled": true,
       "AutoInstall": true
     },
     {
-      "Name": "profiles/Riglight15",
+      "Name": "profiles/Riglight-15",
       "DeviceType": 0,
       "Readonly": false,
       "DontAutoSwitchWhenInstalled": true,
       "AutoInstall": true
     },
     {
-      "Name": "profiles/Riglight6",
+      "Name": "profiles/Riglight-Mini",
       "DeviceType": 1,
       "Readonly": false,
       "DontAutoSwitchWhenInstalled": true,
       "AutoInstall": true
     },
     {
-      "Name": "profiles/Riglight8Neo",
+      "Name": "profiles/Riglight-Neo",
       "DeviceType": 9,
       "Readonly": false,
       "DontAutoSwitchWhenInstalled": true,
       "AutoInstall": false
     },
     {
-      "Name": "profiles/Riglight8Plus",
+      "Name": "profiles/Riglight-Plus",
       "DeviceType": 7,
       "Readonly": false,
       "DontAutoSwitchWhenInstalled": true,

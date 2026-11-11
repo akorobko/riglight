@@ -133,11 +133,11 @@ const riglight = (file: string, name: string, device: ProfileDevice): BundledPro
 
 /** The Riglight profiles, one per model, as the manifest names them. */
 export const RIGLIGHT_PROFILES: readonly BundledProfile[] = [
-  riglight('Riglight32', 'Riglight 32 keys', XL),
-  riglight('Riglight15', 'Riglight 15 keys', FIFTEEN),
-  riglight('Riglight6', 'Riglight 6 keys', MINI),
-  riglight('Riglight8Neo', 'Riglight 8 keys', NEO),
-  riglight('Riglight8Plus', 'Riglight 8 keys', PLUS),
+  riglight('Riglight-XL', 'Riglight', XL),
+  riglight('Riglight-15', 'Riglight', FIFTEEN),
+  riglight('Riglight-Mini', 'Riglight', MINI),
+  riglight('Riglight-Neo', 'Riglight', NEO),
+  riglight('Riglight-Plus', 'Riglight', PLUS),
 ];
 
 export const PROFILES: readonly BundledProfile[] = [

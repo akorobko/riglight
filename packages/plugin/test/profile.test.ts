@@ -66,9 +66,9 @@ describe('the Riglight profiles', () => {
       .filter((p) => p.AutoInstall === true)
       .map((p) => p.Name);
     expect(auto).toEqual([
-      'profiles/Riglight32',
-      'profiles/Riglight15',
-      'profiles/Riglight6',
+      'profiles/Riglight-XL',
+      'profiles/Riglight-15',
+      'profiles/Riglight-Mini',
       'profiles/RenderTest',
     ]);
   });
