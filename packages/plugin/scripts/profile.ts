@@ -1,7 +1,12 @@
-// Writes the bundled profiles, each one page for a Stream Deck XL with the same action on all
-// 32 keys. So far only Render Test (Test Images on each key, for reviewing the renderer); the
-// Console profile and the other models come with M4's layouts. On other decks, drag Test
-// Images onto the keys by hand.
+// Writes the bundled profiles, each one page with the same action on every key: a Riglight
+// profile per model (a Riglight Slot on each key; the plugin's layout for that deck size does the
+// rest, docs/design/03-ux.md) and, in development builds, Render Test (Test Images on each key
+// of an XL, for reviewing the renderer). On other decks, drag the action onto the keys by hand.
+//
+// A profile names the device model it is for. The model codes of the XL, the 15-key and the
+// 6-key models are the ones the app writes in its own profiles; those of the Neo and the + are
+// inferred from the same pattern and still to be checked against a profile the app exported, so
+// those two profiles are not installed automatically.
 //
 // The .streamDeckProfile format is not documented. This follows the version 2.0 bundles the app
 // itself ships and imports (its own XL default profile, other plugins' profiles): a ZIP with
@@ -14,14 +19,62 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { ACTIONS } from '@riglight/deck';
 import { PLUGIN_UUID, RENDER_TEST_PROFILE, actionUuid, type ActionKind } from '../src/ids.ts';
 import { PLUGIN_DIR } from './paths.ts';
 import { zip, type ZipEntry } from './zip.ts';
 
 /** Stream Deck XL, as the app writes it in profiles (DeviceType 2 in the plugin manifest). */
 export const XL_MODEL = '20GAT9901';
-export const XL_COLUMNS = 8;
-export const XL_ROWS = 4;
+
+/** A device model a profile is for. */
+export interface ProfileDevice {
+  /** The model code the app writes in a profile's manifest. */
+  readonly model: string;
+  /** DeviceType in the plugin manifest (the SDK's DeviceType). */
+  readonly deviceType: number;
+  readonly columns: number;
+  readonly rows: number;
+  /** The model code was seen in a profile the app wrote; false: inferred. */
+  readonly seen: boolean;
+}
+
+export const XL: ProfileDevice = {
+  model: XL_MODEL,
+  deviceType: 2,
+  columns: 8,
+  rows: 4,
+  seen: true,
+};
+/** The 15-key Stream Deck (the app opens profiles of the original model on the MK.2 too). */
+export const FIFTEEN: ProfileDevice = {
+  model: '20GAA9901',
+  deviceType: 0,
+  columns: 5,
+  rows: 3,
+  seen: true,
+};
+export const MINI: ProfileDevice = {
+  model: '20GAI9901',
+  deviceType: 1,
+  columns: 3,
+  rows: 2,
+  seen: true,
+};
+export const NEO: ProfileDevice = {
+  model: '20GBJ9901',
+  deviceType: 9,
+  columns: 4,
+  rows: 2,
+  seen: false,
+};
+export const PLUS: ProfileDevice = {
+  model: '20GBD9901',
+  deviceType: 7,
+  columns: 4,
+  rows: 2,
+  seen: false,
+};
 
 /** A UUID derived from a name, so the profile is the same on every build. */
 export function stableUuid(name: string): string {
@@ -65,16 +118,49 @@ export interface BundledProfile {
   /** The action on every key, and its name as the manifest has it. */
   readonly kind: ActionKind;
   readonly actionName: string;
+  readonly device: ProfileDevice;
 }
 
+const actionName = (kind: ActionKind): string => ACTIONS.find((a) => a.kind === kind)?.name ?? kind;
+
+const riglight = (file: string, name: string, device: ProfileDevice): BundledProfile => ({
+  file: `profiles/${file}`,
+  name,
+  kind: 'slot',
+  actionName: actionName('slot'),
+  device,
+});
+
+/** The Riglight profiles, one per model, as the manifest names them. */
+export const RIGLIGHT_PROFILES: readonly BundledProfile[] = [
+  riglight('Riglight32', 'Riglight 32 keys', XL),
+  riglight('Riglight15', 'Riglight 15 keys', FIFTEEN),
+  riglight('Riglight6', 'Riglight 6 keys', MINI),
+  riglight('Riglight8Neo', 'Riglight 8 keys', NEO),
+  riglight('Riglight8Plus', 'Riglight 8 keys', PLUS),
+];
+
 export const PROFILES: readonly BundledProfile[] = [
+  ...RIGLIGHT_PROFILES,
   {
     file: RENDER_TEST_PROFILE,
     name: 'Riglight Render Test',
     kind: 'test-image',
-    actionName: 'Test Images',
+    actionName: actionName('test-image'),
+    device: XL,
   },
 ];
+
+/** The manifest's Profiles entries for the bundled profiles. */
+export function manifestProfiles(): Record<string, unknown>[] {
+  return PROFILES.map((p) => ({
+    Name: p.file,
+    DeviceType: p.device.deviceType,
+    Readonly: false,
+    DontAutoSwitchWhenInstalled: true,
+    AutoInstall: p.device.seen,
+  }));
+}
 
 function action(
   p: BundledProfile,
@@ -116,8 +202,8 @@ export function profileEntries(p: BundledProfile, version: string): ZipEntry[] {
   const page = stableUuid(`${p.file}/page/1`);
   const empty = stableUuid(`${p.file}/page/default`);
   const actions: Record<string, unknown> = {};
-  for (let row = 0; row < XL_ROWS; row++) {
-    for (let column = 0; column < XL_COLUMNS; column++) {
+  for (let row = 0; row < p.device.rows; row++) {
+    for (let column = 0; column < p.device.columns; column++) {
       actions[`${String(column)},${String(row)}`] = action(p, column, row, version);
     }
   }
@@ -126,7 +212,7 @@ export function profileEntries(p: BundledProfile, version: string): ZipEntry[] {
     {
       name: `${root}/manifest.json`,
       data: json({
-        Device: { Model: XL_MODEL, UUID: '' },
+        Device: { Model: p.device.model, UUID: '' },
         Name: p.name,
         Pages: { Current: page, Default: empty, Pages: [page] },
         Version: '2.0',

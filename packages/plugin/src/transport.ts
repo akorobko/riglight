@@ -12,10 +12,19 @@ export const DEV_BRIDGE_FILE = 'dev-bridge.json';
 export interface DevBridgeFile {
   /** host:port of the simulator's bridge. */
   readonly address: string;
+  /**
+   * The simulated MIDI interface wired to the unit's 5-pin Out (`npm run sim -- --din`): the
+   * plugin uses it as the 5-pin input while the settings name none.
+   */
+  readonly din?: string;
+}
+
+export interface DevBridge extends BridgeAddress {
+  readonly din?: string;
 }
 
 /** The bridge address from bin/dev-bridge.json, or undefined for a normal build. */
-export function devBridge(binDir: URL): BridgeAddress | undefined {
+export function devBridge(binDir: URL): DevBridge | undefined {
   let text: string;
   try {
     text = readFileSync(new URL(DEV_BRIDGE_FILE, binDir), 'utf8');
@@ -23,5 +32,6 @@ export function devBridge(binDir: URL): BridgeAddress | undefined {
     return undefined;
   }
   const file = JSON.parse(text) as Partial<DevBridgeFile>;
-  return parseBridgeAddress(typeof file.address === 'string' ? file.address : '');
+  const address = parseBridgeAddress(typeof file.address === 'string' ? file.address : '');
+  return typeof file.din === 'string' ? { ...address, din: file.din } : address;
 }
