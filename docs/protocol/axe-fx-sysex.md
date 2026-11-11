@@ -13,9 +13,10 @@ Every row says where it comes from:
 
 Captures so far:
 
-| File                                  | Unit                       | Connection         | Notes                                                          |
-| ------------------------------------- | -------------------------- | ------------------ | -------------------------------------------------------------- |
-| `axe-fx-iii-fw33.01-2026-11-11.jsonl` | Axe-Fx III, firmware 33.01 | USB, macOS (arm64) | writes declined; Axe-Edit III opened and closed during the run |
+| File                                                 | Unit                       | Connection         | Notes                                                                                                                                             |
+| ---------------------------------------------------- | -------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `axe-fx-iii-fw33.01-2026-11-11.jsonl`                | Axe-Fx III, firmware 33.01 | USB, macOS (arm64) | writes declined; Axe-Edit III opened and closed during the run                                                                                    |
+| `axe-fx-iii-fw33.01-2026-11-11-send-pc-listen.jsonl` | Axe-Fx III, firmware 33.01 | USB, macOS (arm64) | 60 s `listen` with **Send MIDI PC** on (channel 1) and **Send Realtime SysEx** on, presets changed and tuner opened on the unit: nothing received |
 
 The capture script `tools/capture/src/steps.ts` has a step for every question; section 7 lists
 which are answered.
@@ -31,6 +32,7 @@ which are answered.
 | Push data (tuner, tempo beat, section 4) goes **only** to the 5-pin MIDI Out jack, and only with **Send Realtime SysEx** on. Over USB nothing arrived while the tuner was open or tempo was tapped.                                                                                                                                                                                  | doc; seen for USB, `front-tuner`, `front-tempo`                        |
 | The unit handles MIDI on a separate USB processor, so traffic costs no DSP.                                                                                                                                                                                                                                                                                                          | doc (Fractal wiki)                                                     |
 | On macOS the USB port can be shared with Axe-Edit III: our queries were answered while the editor was connected. **Our input also receives every reply the unit sends to the editor** (its private function `01` traffic, about 110 messages per second while the editor is open, plus `08`, `47`, `64`). The adaptor must ignore what it didn't ask for. Windows: not captured yet. | seen, `editor-open`, `editor-open-query`, `editor-close`; Windows open |
+| **Send MIDI PC** (Setup → MIDI/Remote: off, channel 1 to 16, omni) sends a Program Change when a preset loads, and Scene MIDI blocks and Control Switches send PC/CC, all to the 5-pin MIDI Out only. With Send MIDI PC on, nothing arrived over USB on a front-panel preset change.                                                                                                 | doc (Fractal wiki); seen for USB, `send-pc-listen` capture             |
 | The unit sends nothing on its own while idle: no heartbeat, no active sensing. Liveness needs a poll.                                                                                                                                                                                                                                                                                | seen, `idle`                                                           |
 | Flooding the unit with MIDI while it boots has been reported to reset its global settings. Riglight stays quiet for 3 s after a port appears.                                                                                                                                                                                                                                        | inferred (forum report)                                                |
 
@@ -134,7 +136,7 @@ the FM3 and FM9 have is a device-profile question (M1).
 
 ## 6. What this means for the adaptor
 
-- **Poll, the unit pushes nothing over USB.** Front-panel changes to the preset, scene, block
+- **Poll, the unit pushes nothing over USB**, even with Send MIDI PC and Send Realtime SysEx on. Front-panel changes to the preset, scene, block
   bypass, channel and tempo are not announced, and there is no heartbeat. The adaptor polls:
   `0D 7F 7F` (preset), `0C 7F` (scene) and `13` (blocks) about every 250 ms while live, which costs
   under 1 % of the link at 1 to 3 ms per reply; `14` (tempo) and `0F` (looper) less often. A poll
@@ -164,6 +166,7 @@ the FM3 and FM9 have is a device-profile question (M1).
 | Status dump size and bits on a real preset             | `status-dump`, `block-queries`                               | as documented; 21 blocks, includes I/O blocks and ID 201              |
 | Stored preset names, reply latency, burst behaviour    | `stored-preset-names`                                        | readable by number; 1 to 3 ms; a 20 ms-paced burst of 10 all answered |
 | Front-panel changes pushed or not                      | `front-preset`, `front-scene`, `front-bypass`, `front-tempo` | not pushed over USB: poll                                             |
+| Send MIDI PC or Send Realtime SysEx over USB           | `listen` with both on                                        | neither reaches USB (`send-pc-listen` capture): poll                  |
 | Tuner data over USB                                    | `front-tuner`                                                | none over USB (`write-tuner` not run)                                 |
 | Do set commands echo                                   | `write-scene`, `write-bypass`, `write-tempo`                 | open (writes declined in the first capture)                           |
 | PC + CC 0 preset select, traffic after a preset change | `write-preset`                                               | open (writes declined)                                                |
