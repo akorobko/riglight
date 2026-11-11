@@ -64,7 +64,7 @@ count from 0 (scene `00` is Scene 1, channel `00` is A).
 | `0B` | Block channel                                                                                                              | `id id dd`: 0 to 3, `7F` query                                                     | `id id dd`                                                                                                                                | seen (query)               | `block-queries`                      |
 | `0C` | Scene                                                                                                                      | `dd`: 0 to 7, `7F` query                                                           | `dd`, 0-based                                                                                                                             | seen (query)               | `scene`; set: `write-scene`          |
 | `0D` | Preset name                                                                                                                | `nn nn` preset number, `7F 7F` current                                             | `nn nn` + 32 bytes of name                                                                                                                | seen, also by number       | `preset-name`, `stored-preset-names` |
-| `0E` | Scene name                                                                                                                 | `dd` scene, `7F` current                                                           | `dd` + 32 bytes of name                                                                                                                   | seen, all eight by number  | `scene`, `scene-names`               |
+| `0E` | Scene name                                                                                                                 | `dd` scene, `7F` current                                                           | `dd` + 32 bytes of name (`dd` is the scene number also for `7F`)                                                                          | seen, all eight by number  | `scene`, `scene-names`               |
 | `0F` | Looper                                                                                                                     | `dd` button: 0 record, 1 play, 2 undo, 3 once, 4 reverse, 5 half speed; `7F` query | `dd` state bits: 0 record, 1 play, 2 overdub, 3 once, 4 reverse, 5 half speed                                                             | seen (query, idle = 00)    | `looper`                             |
 | `10` | Tap tempo                                                                                                                  | none                                                                               | none                                                                                                                                      | doc                        | —                                    |
 | `11` | Tuner on/off                                                                                                               | `dd`: 0 off, 1 on                                                                  | none                                                                                                                                      | doc                        | `write-tuner`                        |
@@ -152,6 +152,12 @@ the FM3 and FM9 have is a device-profile question (M1).
 - **USB only**: no tuner and no beat flash; tempo by polling `14`. **USB plus 5-pin**: tuner
   and beat from the 5-pin input, everything else over USB.
 - **Not possible with this protocol**: block parameters (gain, mix), amp and cab model names.
+
+`packages/axefx` implements this section; docs/design/02-architecture.md ("The adaptor as
+built") lists its timings. The decode/encode tests read every capture: every message the unit
+sent decodes and encodes back to the same bytes (`packages/midi/test/roundtrip.test.ts`), every
+message the tools sent parses and encodes back (`packages/axefx/test/functions.test.ts`), and
+every query finds its answer while the editor's replies are dropped.
 
 ## 7. Research questions
 

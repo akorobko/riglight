@@ -48,6 +48,22 @@ a file whose name ends in `-interrupted`.
 To check the editor question, have Axe-Edit III installed: two steps ask you to open and quit
 it while recording.
 
+## Watch (the adaptor on the real unit)
+
+```sh
+npm run capture -- watch
+```
+
+Runs Riglight's adaptor (`packages/axefx`) against the unit and prints the state as it
+changes: the connection, then every value the store holds, then each change. Nothing is
+recorded and nothing is written unless you type a command: `scene 3`, `bypass 58` (toggles the
+block with that ID), `channel 58 B`, `preset 5`, `tempo 120`, `tap`, `names 0 20` (reads stored
+preset names), `resync`. `q` or Ctrl+C stops and prints how many messages were used or
+ignored and how long replies took.
+
+`--push-input <port>` adds a 5-pin MIDI interface for the tuner and the tempo beat;
+`--updates auto|polling|realtime` picks the Updates setting (default auto).
+
 ## Hand over
 
 1. Read the masking lines the tool printed at the end: your computer's name, your user name
@@ -63,6 +79,7 @@ it while recording.
 | `summary <file> [--json]`                                   | per step: what was sent, what came back, and what the unit sent on its own |
 | `redact <file> [--mask <text>]`                             | masks an older file in place                                               |
 | `scripts`                                                   | the steps of each script with the question each answers                    |
+| `watch [--push-input <port>] [--updates auto]`              | runs the adaptor and prints the unit's state live (see Watch)              |
 
 `--output <port>` and `--input <port>` (repeatable) pick ports by name, for example a 5-pin MIDI
 interface next to USB for the tuner and tempo push data; `--quiet <ms>` changes the silence

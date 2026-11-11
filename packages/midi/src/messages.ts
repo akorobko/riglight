@@ -3,7 +3,18 @@
 // document (revision 1.4, firmware 1.13 or later) until a capture confirms it; the spec
 // records which rows were seen.
 
-import { checkedData, decodeFrame, encodeFrame, from14, MODEL, to14, type Frame } from './sysex.ts';
+import {
+  checkedData,
+  decodeFrame,
+  encodeFrame,
+  from14,
+  MANUFACTURER_ID,
+  MODEL,
+  SYSEX_END,
+  SYSEX_START,
+  to14,
+  type Frame,
+} from './sysex.ts';
 
 /** Function bytes. */
 export const FN = {
@@ -159,12 +170,26 @@ export function decodeName(bytes: Uint8Array): string {
     .replace(/[^\x20-\x7e]/g, '?');
 }
 
-/** A name as the unit sends it: ASCII, padded with spaces to 32 characters (for fakes). */
+/**
+ * A name as the unit sends it: ASCII, padded with spaces, with a NUL in the last of the 32 bytes
+ * (seen in every captured name), so at most 31 characters.
+ */
 export function encodeName(text: string): number[] {
   const out: number[] = [];
-  for (let i = 0; i < NAME_LENGTH; i++) {
+  for (let i = 0; i < NAME_LENGTH - 1; i++) {
     const code = i < text.length ? text.charCodeAt(i) : 0x20;
     out.push(code >= 0x20 && code <= 0x7e ? code : 0x3f);
+  }
+  out.push(0);
+  return out;
+}
+
+/** Text padded with NULs to 32 bytes, as in the firmware reply's build date. */
+function encodeText(text: string): number[] {
+  const out: number[] = [];
+  for (let i = 0; i < NAME_LENGTH; i++) {
+    const code = i < text.length ? text.charCodeAt(i) : 0;
+    out.push(code === 0 || (code >= 0x20 && code <= 0x7e) ? code : 0x3f);
   }
   return out;
 }
@@ -259,6 +284,72 @@ export function decodeFrameMessage(frame: Frame): Message {
 export function decodeMessage(bytes: Uint8Array): Message | undefined {
   const frame = decodeFrame(bytes);
   return frame && decodeFrameMessage(frame);
+}
+
+/** A frame as raw bytes, payload as given (no checksum added): push data and unknown messages. */
+function rawFrame(model: number, fn: number, payload: ArrayLike<number>): Uint8Array {
+  return Uint8Array.of(
+    SYSEX_START,
+    ...MANUFACTURER_ID,
+    model,
+    fn,
+    ...Array.from(payload),
+    SYSEX_END,
+  );
+}
+
+/** The looper state as the bits of function 0F. */
+export function looperBits(state: LooperState): number {
+  return (
+    (state.record ? 0x01 : 0) |
+    (state.play ? 0x02 : 0) |
+    (state.overdub ? 0x04 : 0) |
+    (state.once ? 0x08 : 0) |
+    (state.reverse ? 0x10 : 0) |
+    (state.halfSpeed ? 0x20 : 0)
+  );
+}
+
+/**
+ * Encodes a message the way the unit sends it: the inverse of {@link decodeMessage}, for the
+ * loopback, the simulator and round-trip tests. Unknown and bad-checksum messages come back
+ * byte for byte.
+ */
+export function encodeMessage(m: Message, model: number = MODEL.axeFx3): Uint8Array {
+  const f = (fn: number, data: readonly number[]) => encodeFrame(model, fn, data);
+  switch (m.kind) {
+    case 'bypass':
+      return f(FN.bypass, [...to14(m.block), m.bypassed ? 1 : 0]);
+    case 'channel':
+      return f(FN.channel, [...to14(m.block), m.channel]);
+    case 'scene':
+      return f(FN.scene, [m.scene]);
+    case 'presetName':
+      return f(FN.presetName, [...to14(m.preset), ...encodeName(m.name)]);
+    case 'sceneName':
+      return f(FN.sceneName, [m.scene, ...encodeName(m.name)]);
+    case 'looper':
+      return f(FN.looper, [looperBits(m.state)]);
+    case 'tempo':
+      return f(FN.tempo, to14(m.bpm));
+    case 'firmware':
+      return f(FN.firmware, [m.major, m.minor, ...m.unknown, ...encodeText(m.build)]);
+    case 'status':
+      return f(
+        FN.status,
+        m.blocks.flatMap((b) => [
+          ...to14(b.block),
+          (b.bypassed ? 1 : 0) | ((b.channel & 0x07) << 1) | ((b.channels & 0x07) << 4),
+        ]),
+      );
+    case 'tempoBeat':
+      return rawFrame(model, FN.tempoTap, []);
+    case 'tuner':
+      return rawFrame(model, FN.tuner, [m.note, m.string, m.cents + 63]);
+    case 'unknown':
+    case 'badChecksum':
+      return rawFrame(model, m.fn, m.payload);
+  }
 }
 
 /** One line of text for a message, for logs and capture summaries. */

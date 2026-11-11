@@ -1,0 +1,10 @@
+{
+  "name": "@riglight/model",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The unit's state as one store of confirmed and pending entries, plus device profiles (Axe-Fx III, FM3, FM9). Pure TypeScript, no MIDI.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}
