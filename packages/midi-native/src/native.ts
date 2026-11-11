@@ -11,6 +11,7 @@
 // must start without one.
 
 import type midiModule from '@julusian/midi';
+import { splitMessages } from '@riglight/midi';
 import type {
   MidiInputMessage,
   MidiOpenOptions,
@@ -95,7 +96,8 @@ export function createNativeTransport(midi: Midi): MidiTransport {
     },
     send(bytes: Uint8Array) {
       if (!output) throw new Error('MIDI output is not open');
-      output.sendMessage(Buffer.from(bytes));
+      // One message per call: the library drops a longer non-SysEx buffer (splitMessages).
+      for (const message of splitMessages(bytes)) output.sendMessage(Buffer.from(message));
     },
     onMessage(listener): Unsubscribe {
       listeners.add(listener);
