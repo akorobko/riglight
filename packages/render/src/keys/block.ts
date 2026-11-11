@@ -92,8 +92,8 @@ function channelChips(
   return CHANNEL_LETTERS.slice(0, channels).map((letter, i): Placed => {
     const on = i === channel;
     const style: ChipStyle = {
-      size: 18,
-      height: 25,
+      size: 21,
+      height: 28,
       fill: on ? lit : theme.line,
       ink: on ? mix(l.background, '#000000', 0.4) : l.subtext,
       outline: !on,
@@ -147,7 +147,7 @@ export function renderBlock(theme: Theme, k: BlockKey): string {
       engaged ? theme.lit.text : theme.normal.text,
     );
     const w = chipsWidth(chips, 5);
-    out += chipRow(chips, CENTER - w / 2, 106, WIDTH, 5, chips[0]?.style ?? ({} as ChipStyle));
+    out += chipRow(chips, CENTER - w / 2, 104, WIDTH, 5, chips[0]?.style ?? ({} as ChipStyle));
   } else {
     const state = k.bypassed === undefined ? UNKNOWN : k.bypassed ? 'BYPASSED' : 'ENGAGED';
     out += caption(theme, state, l, 126, quiet ? l.subtext : l.text);

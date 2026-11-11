@@ -23,8 +23,8 @@ and `offline` flags. Turning store state into a view model is the controllers' j
 All keys are drawn on a 144 x 144 canvas inside a 14 px margin, and the whole 172 x 172 key is
 scaled to `size`: **72** on the 15- and 6-key models and the Neo, **96** on an XL, **120** on
 the Stream Deck +, and **144** for high-resolution images. Keys under 90 px use the theme's
-`compactSmall` type for small text (20 px on the canvas, 10 px on a 72 px key) instead of 15 px,
-which would be 7.5 px there. `renderKey(view, theme, size, keySize)` draws a key laid out for a
+`compactSmall` type for small text (24 px on the canvas, 12 px on a 72 px key) instead of 20 px,
+which would be 10 px there. `renderKey(view, theme, size, keySize)` draws a key laid out for a
 `keySize` key at `size` pixels (a 144 px PNG of a 72 px key).
 
 Keycaps bend the edge of the display, so text and icons stay on the canvas (a test checks every
@@ -58,8 +58,8 @@ dashed frame), so colour is never the only cue. `test/cases.ts` has an example o
 ## Theme
 
 `src/theme.ts` holds every token: colours per state and category, accents, the tuner's zones
-(in tune within 3 cents, close within 15, the scale ±50), the type scale (15, 22, 36 and 52 px
-on the canvas, 20 for small text on compact keys), the pending frame. `DARK` is the default,
+(in tune within 3 cents, close within 15, the scale ±50), the type scale (20, 24, 36 and 52 px
+on the canvas, 24 for small text on compact keys; the tuner note 80), the pending frame. `DARK` is the default,
 `HIGH_CONTRAST` the high-contrast theme. Tests keep text at WCAG 4.5:1 or better on every
 theme, including on every category's lit pad.
 

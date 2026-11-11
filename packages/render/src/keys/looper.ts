@@ -68,7 +68,7 @@ export function renderLooper(theme: Theme, k: LooperKey): string {
   const l = functionLook(theme, { ...k, lit: lit.on, color: lit.color });
   const c = chrome(theme, l, '', k);
   const ink = offline ? l.subtext : lit.on ? l.text : k.button === 'record' ? a.record : l.text;
-  const cy = 66;
+  const cy = 62;
   const icon = (() => {
     switch (k.button) {
       case 'record':
@@ -99,8 +99,8 @@ export function renderLooper(theme: Theme, k: LooperKey): string {
     c.under +
     title(theme, 'LOOPER', l, 24) +
     icon +
-    word(theme, label, l, 118, [theme.type.medium]) +
-    caption(theme, offline ? 'OFFLINE' : looperActivity(s), l, 138) +
+    word(theme, label, l, 110, [theme.type.medium]) +
+    caption(theme, offline ? 'OFFLINE' : looperActivity(s), l, 136) +
     c.over
   );
 }

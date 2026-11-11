@@ -72,7 +72,7 @@ export interface Theme {
   /** Type scale: at most these sizes on a key. */
   readonly type: {
     readonly small: number;
-    /** `small` on keys drawn below 90 px (render.ts themeFor): 10 px on a 72 px key. */
+    /** `small` on keys drawn below 90 px (render.ts themeFor): 12 px on a 72 px key. */
     readonly compactSmall: number;
     readonly medium: number;
     readonly large: number;
@@ -126,7 +126,7 @@ export const DARK: Theme = {
     looper: '#ff3b3b',
     utility: '#9aa4b1',
   },
-  type: { small: 15, compactSmall: 20, medium: 22, large: 36, display: 52 },
+  type: { small: 20, compactSmall: 24, medium: 24, large: 36, display: 52 },
   frame: { pending: 3, dash: [9, 6] },
 };
 

@@ -35,7 +35,7 @@ export interface PresetStepKey extends KeyState {
   readonly held?: boolean | undefined;
 }
 
-const NUMBER_CHIP = { size: 18, height: 25 } as const;
+const NUMBER_CHIP = { size: 20, height: 26 } as const;
 
 /** The name on one big line, or two smaller ones when a name with spaces does not fit. */
 export function nameLines(

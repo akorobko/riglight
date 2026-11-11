@@ -99,7 +99,8 @@ export function renderStatus(theme: Theme, k: StatusKey): string {
           ? 'Unit not answering'
           : 'Waiting for reply');
     const lines = balancedLines(message, { face: 'semibold', sizes: [t.small], maxWidth: WIDTH });
-    let my = 136 - (lines.length - 1) * 18;
+    const lineH = t.small + 4;
+    let my = 136 - (lines.length - 1) * lineH;
     for (const line of lines) {
       const fit = fitText(line, { face: 'semibold', sizes: [t.small], maxWidth: WIDTH });
       out += text(fit.text, {
@@ -110,7 +111,7 @@ export function renderStatus(theme: Theme, k: StatusKey): string {
         y: my,
         fill: down ? color : l.subtext,
       });
-      my += 18;
+      my += lineH;
     }
     return out;
   }

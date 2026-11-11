@@ -44,6 +44,9 @@ export function tunerZone(theme: Theme, cents: number): Zone {
 
 const SCALE = { x: 14, w: CANVAS - 28, y: 98, h: 16 };
 
+/** The note is the one thing to read from a distance: as big as the space above the scale. */
+const NOTE_SIZE = 80;
+
 /** Cents to x on the scale, clamped to its ends. */
 export function centsX(theme: Theme, cents: number): number {
   const r = theme.tuner.rangeCents;
@@ -71,14 +74,14 @@ function scale(theme: Theme, l: Look, inTune: boolean): string {
 }
 
 function note(theme: Theme, reading: TunerReadingView | undefined, l: Look): string {
-  if (reading === undefined) return word(theme, UNKNOWN, l, 78, [theme.type.display]);
+  if (reading === undefined) return word(theme, UNKNOWN, l, 82, [NOTE_SIZE]);
   const n = noteName(reading.note);
-  const size = theme.type.display;
+  const size = NOTE_SIZE;
   const w = measure(n.letter, { face: 'bold', size });
-  const sharpW = n.sharp ? 20 : 0;
+  const sharpW = n.sharp ? 28 : 0;
   const x = CENTER - (w + sharpW) / 2;
-  let out = text(n.letter, { face: 'bold', size, x, y: 80, fill: l.text });
-  if (n.sharp) out += sharpSign(x + w + 11, 50, 22, l.text);
+  let out = text(n.letter, { face: 'bold', size, x, y: 84, fill: l.text });
+  if (n.sharp) out += sharpSign(x + w + 15, 30, 30, l.text);
   return out;
 }
 
@@ -92,7 +95,7 @@ export function renderTuner(theme: Theme, k: TunerKey): string {
     const bottom = offline
       ? 'OFFLINE'
       : on
-        ? 'reading on the unit'
+        ? 'on the unit'
         : k.push
           ? 'tap to tune'
           : 'no 5-pin input';
