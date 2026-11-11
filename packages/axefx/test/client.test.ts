@@ -314,6 +314,29 @@ describe('AxeFxClient updates setting', () => {
     expect(modes).toEqual(['realtime', 'polling']);
   });
 
+  it('reads the blocks right after a scene change, not at the next slow poll', () => {
+    const { clock, unit, client, store, toLive } = rig(
+      { pushInput: 'MIDI Interface', updates: 'realtime' },
+      ports,
+    );
+    toLive();
+    // Just after a poll: the next one is a second away.
+    unit.received.length = 0;
+    while (!types(unit.received).includes('status')) clock.advance(10);
+    clock.advance(50);
+    unit.received.length = 0;
+    // The new scene has block 71 engaged.
+    unit.state.blocks.set(
+      1,
+      unit.blocks().map((b) => (b.block === 71 ? { ...b, bypassed: false } : b)),
+    );
+    expect(client.setScene(3)).toBe(true);
+    clock.advance(300);
+    expect(types(unit.received)).toEqual(['setScene', 'scene', 'status']);
+    expect(store.value(T.scene)).toBe(3);
+    expect(store.value(T.bypassed(71))).toBe(false);
+  });
+
   it('Polling ignores the beat; Real time needs a 5-pin input', () => {
     const polling = rig({ pushInput: 'MIDI Interface', updates: 'polling' }, ports);
     polling.toLive();

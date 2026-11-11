@@ -25,7 +25,7 @@ import {
 import { circle, path, roundRect } from '../svg.ts';
 import { fittedText } from '../text.ts';
 import type { Theme } from '../theme.ts';
-import { caption, CENTER, chrome, functionLook, WIDTH, word } from './function.ts';
+import { caption, CENTER, chrome, functionLook, holdStrip, WIDTH, word } from './function.ts';
 
 export interface BlockKey extends KeyState {
   readonly kind: 'block';
@@ -41,6 +41,8 @@ export interface BlockKey extends KeyState {
   readonly channels?: number | undefined;
   /** The loaded preset has no such block. */
   readonly missing?: boolean | undefined;
+  /** What a long press does, shown in the hold strip; undefined: no strip. */
+  readonly hold?: string | undefined;
 }
 
 export interface BlockChannelKey extends KeyState {
@@ -129,18 +131,22 @@ export function renderBlock(theme: Theme, k: BlockKey): string {
   if (!offline && !missing)
     out += lamp(theme, k.bypassed === undefined ? undefined : !k.bypassed, color, l);
 
+  const channels = Math.max(0, Math.min(4, Math.round(k.channels ?? 0)));
+  // With a hold strip the name and the channel chips move up above it.
+  const hold = k.hold !== undefined && !offline && !missing && channels > 1;
   out += fittedText(k.label.toUpperCase(), {
     face: 'bold',
-    sizes: [theme.type.large, theme.type.medium + 6, theme.type.medium],
+    sizes: hold
+      ? [theme.type.medium + 6, theme.type.medium]
+      : [theme.type.large, theme.type.medium + 6, theme.type.medium],
     maxWidth: WIDTH,
     minScaleX: 0.75,
     x: CENTER,
-    y: 90,
+    y: hold ? 66 : 90,
     anchor: 'middle',
     fill: ink,
   }).svg;
 
-  const channels = Math.max(0, Math.min(4, Math.round(k.channels ?? 0)));
   if (offline) out += caption(theme, 'OFFLINE', l, 128);
   else if (missing) out += caption(theme, 'NOT IN PRESET', l, 128);
   else if (channels > 1) {
@@ -152,7 +158,15 @@ export function renderBlock(theme: Theme, k: BlockKey): string {
       engaged ? theme.lit.text : theme.normal.text,
     );
     const w = chipsWidth(chips, 5);
-    out += chipRow(chips, CENTER - w / 2, 104, WIDTH, 5, chips[0]?.style ?? ({} as ChipStyle));
+    out += chipRow(
+      chips,
+      CENTER - w / 2,
+      hold ? 72 : 104,
+      WIDTH,
+      5,
+      chips[0]?.style ?? ({} as ChipStyle),
+    );
+    if (hold) out += holdStrip(theme, l, k.hold ?? '');
   } else {
     const state = k.bypassed === undefined ? UNKNOWN : k.bypassed ? 'BYPASSED' : 'ENGAGED';
     out += caption(theme, state, l, 126, quiet ? l.subtext : l.text);

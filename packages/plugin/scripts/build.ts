@@ -2,6 +2,8 @@
 //
 //   bin/plugin.js     src/plugin.ts and everything it imports, bundled with Rollup (one ES module)
 //   bin/node_modules/ the native MIDI addon and what it loads at run time (scripts/native.ts)
+//   control-center/   the Control Center page (packages/control-center/scripts/build-ui.ts)
+//   pi/               the Property Inspector (pi/, scripts/build-pi.ts)
 //   fonts/            the key font (packages/render/fonts) with its OFL.txt
 //   debug/            PNGs of the Test Images pages (src/debug.ts), drawn with resvg
 //   profiles/         the bundled profiles the manifest names (scripts/profile.ts)
@@ -28,6 +30,9 @@ import commonjsImport from '@rollup/plugin-commonjs';
 import { nodeResolve } from '@rollup/plugin-node-resolve';
 import { rollup, type Plugin } from 'rollup';
 import ts from 'typescript';
+import { writeUi } from '../../control-center/scripts/build-ui.ts';
+import { UI_FOLDER } from '../src/control-center.ts';
+import { PI_FOLDER, writePi } from './build-pi.ts';
 import { copyNativeModules, NATIVE_MODULE } from './native.ts';
 import { NOTICES_FILE, thirdPartyNotices } from './notices.ts';
 import { PACKAGE_DIR, PLUGIN_DIR, ROOT_DIR } from './paths.ts';
@@ -46,7 +51,16 @@ const commonjs = ((commonjsImport as unknown as { default?: unknown }).default ?
   commonjsImport) as unknown as typeof commonjsImport.default;
 
 /** Generated parts of the plugin folder (gitignored). */
-export const GENERATED = ['bin', 'fonts', 'debug', 'profiles', 'LICENSE', NOTICES_FILE] as const;
+export const GENERATED = [
+  'bin',
+  UI_FOLDER,
+  PI_FOLDER,
+  'fonts',
+  'debug',
+  'profiles',
+  'LICENSE',
+  NOTICES_FILE,
+] as const;
 
 /** The key font, which the renderer reads from ../fonts next to bin/plugin.js. */
 const FONTS_DIR = join(ROOT_DIR, 'packages/render/fonts');
@@ -167,6 +181,9 @@ export async function buildPlugin(options: BuildOptions = {}): Promise<string> {
   for (const item of GENERATED) rmSync(join(outDir, item), { recursive: true, force: true });
   const modules = new Set<string>();
   await bundle(outDir, modules);
+  // The pages' browser code goes into the licence notices too (Preact).
+  await writeUi(join(outDir, UI_FOLDER), modules);
+  await writePi(join(outDir, PI_FOLDER), modules);
   const native = copyNativeModules(outDir);
   copyFonts(outDir);
   if (!release) await writeDebugImages(outDir);

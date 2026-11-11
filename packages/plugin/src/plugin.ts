@@ -1,8 +1,9 @@
 // Plugin entry point, run by the Stream Deck app (bin/plugin.js after the build). It is the only
 // code that talks to the Stream Deck SDK: it reads the global settings, keeps the connection to
 // the unit, passes key events to the deck runtime (packages/deck) and key images back to the
-// app. A dev build (`npm run plugin:build -- --bridge`) talks to the simulator instead of the
-// unit (src/transport.ts).
+// app, answers the Property Inspector (pi/) and starts the Control Center when something opens
+// it (src/control-center.ts). A dev build (`npm run plugin:build -- --bridge`) talks to the
+// simulator instead of the unit (src/transport.ts).
 //
 // Test Images (M3, development builds only) shows the renderer's test pages on any deck
 // (src/debug.ts); the bundled Render Test profile puts it on every key of an XL.
@@ -10,8 +11,11 @@
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import streamDeck from '@elgato/streamdeck';
+import { Diagnostics, type ControlCenterHost } from '@riglight/control-center';
 import {
   DeckRuntime,
+  DEFAULT_SETTINGS,
+  Inspectors,
   keySizeOf,
   readGlobalSettings,
   RigConnection,
@@ -19,10 +23,13 @@ import {
   type DeckHost,
   type GlobalSettings,
   type JsonObject,
+  type JsonValue,
   type Logger,
+  type ReadSettings,
 } from '@riglight/deck';
 import { createBridgeTransport, systemClock, type MidiTransport } from '@riglight/midi';
 import { loadNativeTransport } from '@riglight/midi-native';
+import { ControlCenter } from './control-center.ts';
 import { TestImages } from './debug.ts';
 import { actionUuid, kindOfAction, RIGLIGHT_PROFILE_BY_TYPE } from './ids.ts';
 import { devBridge, type DevBridge } from './transport.ts';
@@ -43,6 +50,12 @@ async function transport(): Promise<MidiTransport> {
 }
 
 const rig = new RigConnection({ transport: await transport(), log, defaultPushInput: bridge?.din });
+// The MIDI log and the Setup Assistant's counters, from the start: the Control Center shows
+// what happened before it was opened too.
+const diagnostics = new Diagnostics();
+diagnostics.attach(rig);
+/** The global settings in use. */
+let current: GlobalSettings = DEFAULT_SETTINGS;
 
 /** Reports a request to the app that failed (the key went away meanwhile, usually). */
 const report =
@@ -79,19 +92,72 @@ const host: DeckHost = {
     return true;
   },
   saveSettings: (settings) => {
-    rig.configure(readGlobalSettings(settings).settings.connection);
+    current = readGlobalSettings(settings).settings;
+    rig.configure(current.connection);
+    controlCenter.settingsChanged();
     streamDeck.settings.setGlobalSettings(settings).catch(report('setGlobalSettings'));
   },
+  openControlCenter: (section) => {
+    void controlCenter.open(section);
+  },
 };
+
+const controlCenterHost: ControlCenterHost = {
+  get version() {
+    return streamDeck.info.plugin.version;
+  },
+  rig,
+  diagnostics,
+  clock: systemClock,
+  settings: () => current,
+  saveSettings: (stored): ReadSettings => {
+    const read = readGlobalSettings(stored);
+    for (const problem of read.problems) log.warn(`settings from the Control Center: ${problem}`);
+    apply(read.settings);
+    streamDeck.settings.setGlobalSettings(toJson(read.settings)).catch(report('setGlobalSettings'));
+    return read;
+  },
+};
+
+const controlCenter = new ControlCenter(controlCenterHost, log, (url) =>
+  streamDeck.system.openUrl(url),
+);
 
 // The client stamps the tuner and the beat with the system clock: the runtime reads them on the
 // same one.
 const deck = new DeckRuntime({ rig, host, clock: systemClock, log });
 
-/** Settings in use from now on: the connection and the keys follow. */
+// The Property Inspector of the selected key: the deck builds what it shows and applies what
+// it changes; the app stores the action's settings.
+const inspectors = new Inspectors(
+  {
+    view: (id) => deck.inspect(id),
+    change: (id, key, value) => {
+      const settings = deck.changeSetting(id, key, value);
+      if (!settings) return false;
+      streamDeck.actions.getActionById(id)?.setSettings(settings).catch(report('setSettings'));
+      return true;
+    },
+    send: (id, update) => {
+      // The app shows one inspector at a time, and the SDK sends to that one.
+      if (streamDeck.ui.action?.id !== id) return;
+      streamDeck.ui
+        .sendToPropertyInspector(update as unknown as JsonObject)
+        .catch(report('sendToPropertyInspector'));
+    },
+    openControlCenter: (section) => {
+      void controlCenter.open(section);
+    },
+  },
+  systemClock,
+);
+
+/** Settings in use from now on: the connection, the keys and the Control Center follow. */
 function apply(settings: GlobalSettings): void {
+  current = settings;
   rig.configure(settings.connection);
   deck.configure(settings);
+  controlCenter.settingsChanged();
 }
 
 /** Global settings from the Stream Deck app (at start, or changed there). */
@@ -178,6 +244,18 @@ streamDeck.actions.onKeyUp((ev) => {
     return;
   }
   deck.up(ev.action.id);
+});
+
+streamDeck.ui.onDidAppear((ev) => {
+  inspectors.appear(ev.action.id);
+});
+
+streamDeck.ui.onDidDisappear((ev) => {
+  inspectors.disappear(ev.action.id);
+});
+
+streamDeck.ui.onSendToPlugin<JsonValue>((ev) => {
+  inspectors.message(ev.action.id, ev.payload);
 });
 
 streamDeck.settings.onDidReceiveSettings<JsonObject>((ev) => {

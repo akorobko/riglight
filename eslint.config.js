@@ -12,6 +12,9 @@ export default defineConfig(
     'fixtures/',
     // Plugin build output (packages/plugin/scripts/build.ts).
     'packages/plugin/*.sdPlugin/bin/',
+    'packages/plugin/*.sdPlugin/control-center/',
+    'packages/plugin/*.sdPlugin/pi/',
+    'tools/virtual-deck/test-results/',
   ]),
   eslint.configs.recommended,
   tseslint.configs.strictTypeChecked,
@@ -24,6 +27,11 @@ export default defineConfig(
         tsconfigRootDir: import.meta.dirname,
       },
     },
+  },
+  {
+    // Pages that run in a browser: the Control Center and the Property Inspector.
+    files: ['packages/*/ui/**/*.{ts,tsx}', 'packages/plugin/pi/**/*.ts'],
+    languageOptions: { globals: globals.browser },
   },
   {
     files: ['**/*.{js,mjs,cjs}'],

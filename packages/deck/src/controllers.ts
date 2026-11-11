@@ -41,6 +41,8 @@ export interface BankState {
 export interface Navigator {
   /** The page shown, from 0, and the names of the layout's pages. */
   readonly page: number;
+  /** The device shows a Riglight layout: a block's long press opens the detail overlay. */
+  readonly layout: boolean;
   readonly pages: readonly string[];
   goToPage(index: number): void;
   /** Leaves the Riglight profile for the profile the device showed before it. */
@@ -73,6 +75,8 @@ export interface KeyContext {
   ok(): void;
   /** Uses and stores new global settings (the Status key's Updates switch). */
   saveSettings(settings: GlobalSettings): void;
+  /** Opens the Control Center; false when there is none (tests without one). */
+  openControlCenter(): boolean;
 }
 
 export interface Controller<S extends KeySpec> {
@@ -339,6 +343,13 @@ export const CONTROLLERS: ControllerMap = {
         missing: b.missing,
         pending,
         offline: b.offline,
+        // A long press opens the channels on a Riglight layout, else steps to the next one.
+        hold:
+          !b.offline && !b.missing && (b.channels ?? 0) > 1
+            ? ctx.nav.layout
+              ? 'CHANNELS'
+              : 'NEXT CH'
+            : undefined,
       };
     },
     gesture(spec, g, ctx) {
@@ -453,8 +464,11 @@ export const CONTROLLERS: ControllerMap = {
     },
     gesture(_spec, g, ctx) {
       if (g.type === 'tap') {
-        ctx.rig.resync();
-        ctx.ok();
+        // The Control Center has the connection's details; without one, read everything again.
+        if (!ctx.openControlCenter()) {
+          ctx.rig.resync();
+          ctx.ok();
+        }
       } else if (g.type === 'longPress') {
         // Auto -> Polling -> Real time -> Auto.
         const s = ctx.settings;

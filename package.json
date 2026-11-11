@@ -19,7 +19,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
-    "typecheck": "tsc",
+    "typecheck": "tsc && tsc -p packages/control-center/ui && tsc -p packages/plugin/pi",
     "test": "vitest run",
     "test:watch": "vitest",
     "capture": "node tools/capture/src/cli.ts",
@@ -28,7 +28,9 @@
     "deck:layouts": "node packages/deck/test/layout-sheet.ts",
     "plugin:build": "node packages/plugin/scripts/build.ts",
     "plugin:pack": "node packages/plugin/scripts/pack.ts",
-    "plugin:icons": "node packages/plugin/scripts/icons.ts"
+    "plugin:icons": "node packages/plugin/scripts/icons.ts",
+    "deck": "node tools/virtual-deck/src/cli.ts",
+    "e2e": "playwright test -c tools/virtual-deck/playwright.config.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

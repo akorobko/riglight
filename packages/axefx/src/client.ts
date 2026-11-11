@@ -578,6 +578,9 @@ export class AxeFxClient extends EventEmitter<ClientEvents> {
         if (reply && token === this.#token) this.#apply(request, reply);
       },
     });
+    // A scene brings its own bypass states and channels: read them now, not at the next poll
+    // (a second away in Real time), so a block key tapped next toggles what the unit has.
+    if (key === keyOf(T.scene)) this.#query({ type: 'status' }, PRIORITY.confirm);
   }
 
   /** Clears the writes the last reply settled; then checks for a preset change. */

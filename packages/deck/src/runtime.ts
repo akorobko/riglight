@@ -13,6 +13,13 @@ import { hasBlock, presetChain } from './chain.ts';
 import { controllerFor, type BankState, type KeyContext, type Navigator } from './controllers.ts';
 import { detailKeyAt } from './detail.ts';
 import { GestureRecogniser, type Gesture } from './gestures.ts';
+import {
+  changeGlobal,
+  changeSetting,
+  inspectorView,
+  type InspectorValue,
+  type InspectorView,
+} from './inspector.ts';
 import { bankSize, hasBankKey, keyAt, layoutFor, type Coordinates, type Layout } from './layout.ts';
 import { SILENT, type Logger } from './log.ts';
 import type { RigControl } from './rig.ts';
@@ -34,6 +41,8 @@ export interface DeckHost {
   openRiglight(device: string): boolean;
   /** Stores new global settings (the Status key switched Updates). */
   saveSettings(settings: JsonObject): void;
+  /** Opens the Control Center on a section (the Status key's tap); absent: none to open. */
+  openControlCenter?(section?: string): void;
 }
 
 /** A deck as the Stream Deck app describes it. */
@@ -135,6 +144,10 @@ class DeckDevice implements Navigator {
 
   get pages(): readonly string[] {
     return this.host.layout().pages.map((p) => p.name);
+  }
+
+  get layout(): boolean {
+    return this.host.showsSlots();
   }
 
   goToPage(index: number): void {
@@ -307,6 +320,39 @@ export class DeckRuntime {
     if (!key) return;
     key.placement = { ...key.placement, settings };
     this.scheduler.invalidate(id);
+  }
+
+  /** What the key's Property Inspector shows now, or undefined for a key that is not here. */
+  inspect(id: string): InspectorView | undefined {
+    const key = this.keys.get(id);
+    if (!key) return undefined;
+    const { kind, settings } = key.placement;
+    return inspectorView({
+      kind,
+      settings,
+      rig: this.rig,
+      global: this.settings,
+      slot: kind === 'slot' ? this.slotSpec(key) : undefined,
+    });
+  }
+
+  /**
+   * One change from the key's Property Inspector: the key follows at once. Returns the
+   * action's settings for the host to store (unchanged when the change was to the global
+   * settings, which the runtime stores itself), or undefined when the change was refused.
+   */
+  changeSetting(id: string, name: string, value: InspectorValue): JsonObject | undefined {
+    const key = this.keys.get(id);
+    if (!key) return undefined;
+    const global = changeGlobal(key.placement.kind, this.settings, name, value);
+    if (global) {
+      this.configure(global);
+      this.host.saveSettings(toJson(global));
+      return key.placement.settings;
+    }
+    const next = changeSetting(key.placement.kind, key.placement.settings, name, value);
+    if (next) this.settingsChanged(id, next);
+    return next;
   }
 
   down(id: string): void {
@@ -561,6 +607,11 @@ export class DeckRuntime {
       saveSettings: (settings) => {
         this.configure(settings);
         this.host.saveSettings(toJson(settings));
+      },
+      openControlCenter: () => {
+        if (!this.host.openControlCenter) return false;
+        this.host.openControlCenter('connection');
+        return true;
       },
     };
   }

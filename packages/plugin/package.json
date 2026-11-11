@@ -2,7 +2,7 @@
   "name": "@riglight/plugin",
   "version": "0.0.1",
   "private": true,
-  "description": "The Stream Deck plugin: SDK wiring, manifest, icons and the build into com.ratio32.riglight.sdPlugin. The actions, the bundled profiles and the Test Images debug action.",
+  "description": "The Stream Deck plugin: SDK wiring, manifest, icons and the build into com.ratio32.riglight.sdPlugin. The actions, the Property Inspector, the Control Center's server, the bundled profiles and the Test Images debug action.",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.ts",
@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@elgato/streamdeck": "3.0.4",
+    "@riglight/control-center": "0.0.0",
     "@riglight/deck": "0.0.0",
     "@riglight/midi": "0.0.0",
     "@riglight/midi-native": "0.0.0",

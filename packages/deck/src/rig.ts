@@ -2,9 +2,16 @@
 // real one, an AxeFxConnection over a MidiTransport (native MIDI in the plugin, the dev bridge
 // against the simulator, a loopback in tests) that follows the connection settings.
 
-import { AxeFxConnection, type UpdatesMode } from '@riglight/axefx';
-import { systemClock, type Clock, type LooperButton, type MidiTransport } from '@riglight/midi';
-import { AXE_FX_III, RigStore, type DeviceProfile } from '@riglight/model';
+import { EventEmitter } from 'node:events';
+import { AxeFxConnection, type Traffic, type UpdatesMode } from '@riglight/axefx';
+import {
+  systemClock,
+  type Clock,
+  type LooperButton,
+  type MidiPorts,
+  type MidiTransport,
+} from '@riglight/midi';
+import { AXE_FX_III, RigStore, type DeviceProfile, type Target, type Value } from '@riglight/model';
 import { SILENT, type Logger } from './log.ts';
 import type { ConnectionSettings } from './settings.ts';
 
@@ -47,6 +54,18 @@ export interface RigConnectionOptions {
   readonly connect?: ConstructorParameters<typeof AxeFxConnection>[1];
 }
 
+/** What RigConnection reports for diagnostics (the Control Center's MIDI log and checks). */
+export interface RigEvents {
+  /** New connection settings: a new connection starts (the counters of the old one end). */
+  configure: [settings: ConnectionSettings, pushInput: string | undefined];
+  /** Ports opened or closed. */
+  ports: [open: { readonly output: string; readonly inputs: readonly string[] } | undefined];
+  /** Every MIDI message in and out. */
+  traffic: [traffic: Traffic];
+  /** A write the unit did not confirm. */
+  commandFailed: [target: Target, value: Value, reason: string];
+}
+
 /** Commands throw RangeError for values the unit doesn't have; the keys get false instead. */
 function attempt(fn: () => boolean): boolean {
   try {
@@ -69,7 +88,7 @@ const sameSettings = (a: ConnectionSettings, b: ConnectionSettings): boolean =>
  * connection settings change, the old connection stops, the store is cleared (it may be
  * another unit now) and a new connection fills it.
  */
-export class RigConnection implements RigControl {
+export class RigConnection extends EventEmitter<RigEvents> implements RigControl {
   readonly store = new RigStore();
   private readonly transport: MidiTransport;
   private readonly clock: Clock;
@@ -78,11 +97,12 @@ export class RigConnection implements RigControl {
   private readonly connectOptions: RigConnectionOptions['connect'];
   private connection: AxeFxConnection | undefined;
   private settings: ConnectionSettings | undefined;
-  private readonly listeners = new Set<() => void>();
+  private readonly changeListeners = new Set<() => void>();
   private tuner: boolean | undefined;
   private scanProblem: string | undefined = 'Looking for the unit';
 
   constructor(options: RigConnectionOptions) {
+    super();
     this.transport = options.transport;
     this.clock = options.clock ?? systemClock;
     this.log = options.log ?? SILENT;
@@ -114,10 +134,35 @@ export class RigConnection implements RigControl {
     return this.tuner;
   }
 
+  /** The connection settings in use; undefined before configure(). */
+  get connectionSettings(): ConnectionSettings | undefined {
+    return this.settings;
+  }
+
+  /** The 5-pin input in use: the settings' one, or the dev bridge's simulated interface. */
+  get pushInputName(): string | undefined {
+    return this.pushInput();
+  }
+
+  /** The ports in use, while open. */
+  get openPorts(): { readonly output: string; readonly inputs: readonly string[] } | undefined {
+    return this.connection?.ports;
+  }
+
+  /** The MIDI ports the system has now (empty when listing them failed). */
+  listPorts(): MidiPorts {
+    try {
+      return this.transport.listPorts();
+    } catch (error) {
+      this.log.warn('MIDI: listing ports failed:', error);
+      return { inputs: [], outputs: [] };
+    }
+  }
+
   subscribe(listener: () => void): () => void {
-    this.listeners.add(listener);
+    this.changeListeners.add(listener);
     return () => {
-      this.listeners.delete(listener);
+      this.changeListeners.delete(listener);
     };
   }
 
@@ -145,13 +190,16 @@ export class RigConnection implements RigControl {
       updates: settings.updates,
       midiChannel: settings.midiChannel - 1,
     });
+    this.emit('configure', settings, pushInput);
     conn.on('open', (output, inputs) => {
       this.log.info(`ports open: ${output} -> ${inputs.join(', ')}`);
       this.scanProblem = undefined;
+      this.emit('ports', { output, inputs });
       this.notify();
     });
     conn.on('close', () => {
       this.log.info('ports closed');
+      this.emit('ports', undefined);
       this.scanProblem = 'No Axe-Fx port';
       this.tuner = undefined;
       this.notify();
@@ -168,6 +216,10 @@ export class RigConnection implements RigControl {
     });
     conn.on('commandFailed', (target, value, reason) => {
       this.log.warn(`write failed (${reason}):`, target, value);
+      this.emit('commandFailed', target, value, reason);
+    });
+    conn.on('traffic', (traffic) => {
+      this.emit('traffic', traffic);
     });
     this.connection = conn;
     conn.start();
@@ -229,6 +281,6 @@ export class RigConnection implements RigControl {
   }
 
   private notify(): void {
-    for (const listener of [...this.listeners]) listener();
+    for (const listener of [...this.changeListeners]) listener();
   }
 }

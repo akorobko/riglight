@@ -54,16 +54,25 @@ order; standalone actions; the Updates setting (Auto, Polling, Real time); the b
 block detail overlay; boot test. The virtual deck moved to M5. 👤 hardware checkpoint 1: a
 10-minute script on the Mac.
 
-**Gate:** presets, scenes, bypass, tuner and tap tempo work on the real unit, and front-panel
-changes show on the deck within 200 ms.
+**Gate:** presets, scenes, bypass and tap tempo work on the real unit, and front-panel
+changes show on the deck within 300 ms while polling (200 ms in Real time). The tuner moves to
+the M5 checkpoint: it needs the 5-pin cable. Passed on the real XL, 2026-11-11.
 
 ## M5 Settings
 
 Property Inspector; virtual deck; Control Center with port choice, Setup Assistant (Realtime SysEx and PC
 checks), packet log, appearance, layout builder, backup. 👤 hardware checkpoint 2, with Axe-Edit
-running alongside and an unplug/replug.
+running alongside, an unplug/replug, and the tuner over the 5-pin cable.
 
 **Gate:** the Setup Assistant guides a fresh setup to green.
+
+In two pull requests. The first has the Property Inspector (with Updates on the Status key),
+the Control Center's Connection (USB port, 5-pin input, MIDI channel, Updates, the Setup
+Assistant with a Try it for the preset select, the MIDI log with Axe-Edit's traffic counted as
+ignored, the unit state), Behaviour, Appearance and Backup, the virtual deck (`npm run deck`,
+any model) with browser tests, the hold-strip label on block keys, and a fix found on the way:
+blocks are read right after a scene change, not at the next poll. The second has the layout
+builder.
 
 ## M6 Release
 

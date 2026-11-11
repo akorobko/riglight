@@ -1,0 +1,19 @@
+{
+  "name": "@riglight/virtual-deck",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Riglight keys on a web page, driven by the simulator: npm run deck",
+  "type": "module",
+  "dependencies": {
+    "@riglight/control-center": "0.0.0",
+    "@riglight/deck": "0.0.0",
+    "@riglight/midi": "0.0.0",
+    "@riglight/render": "0.0.0",
+    "@riglight/simulator": "0.0.0",
+    "ws": "8.22.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.0",
+    "@types/ws": "8.18.2"
+  }
+}

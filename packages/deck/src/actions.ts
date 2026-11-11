@@ -73,7 +73,7 @@ export const ACTIONS: readonly ActionInfo[] = [
     kind: 'status',
     name: 'Status',
     tooltip:
-      'Connection to the unit. Tap reads everything again; hold switches Updates between Auto, Polling and Real time.',
+      'Connection to the unit. Tap opens the Control Center (connection, Setup Assistant, MIDI log); hold switches Updates between Auto, Polling and Real time.',
   },
   {
     kind: 'open',
