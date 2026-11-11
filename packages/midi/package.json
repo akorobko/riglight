@@ -1,0 +1,10 @@
+{
+  "name": "@riglight/midi",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Fractal Audio SysEx codec (framing, checksum, 14-bit values, messages) and the MidiTransport interface. Pure TypeScript, no native code.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}
