@@ -10,10 +10,10 @@
     "@riglight/midi": "0.0.0",
     "@riglight/render": "0.0.0",
     "@riglight/simulator": "0.0.0",
-    "ws": "8.22.2"
+    "ws": "8.23.0"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.0",
+    "@playwright/test": "1.65.1",
     "@types/ws": "8.18.2"
   }
 }
