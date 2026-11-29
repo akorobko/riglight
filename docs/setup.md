@@ -13,8 +13,9 @@ can use the port at a time, so close Axe-Edit and Fractal-Bot while Riglight run
 
 ## 2. Install Riglight
 
-Install Riglight from the Stream Deck Marketplace, or double-click a
-`Riglight-<version>.streamDeckPlugin` file.
+Download `Riglight-<version>.streamDeckPlugin` from the
+[latest release](https://github.com/akorobko/riglight/releases/latest) (under **Assets**) and
+double-click it.
 The Stream Deck app (7.1 or later) installs the plugin and a **Riglight** profile for each
 Stream Deck model. A newer version installs over an older one and keeps your settings.
 

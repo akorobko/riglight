@@ -6,7 +6,7 @@ Each `## x.y.z` section is the release notes of that version, word for word.
 
 ## 0.1.0
 
-The first release.
+The first release. Riglight is open source under the MIT licence.
 
 - Presets and scenes by name, with the active one lit. Preset Up/Down scroll while held and load
   the preset you let go on.
