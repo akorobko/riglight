@@ -36,4 +36,3 @@ the M0 plan.
 - The preset's grid layout (block positions and routing) is not in the public protocol, so the
   Preset Blocks page orders blocks by a typical chain. Later, maybe: work out how Axe-Edit reads
   the layout from its traffic (the capture tool already sees the editor's replies).
-- A trademark search (EUIPO, USPTO) for "Riglight" before the Marketplace listing.
