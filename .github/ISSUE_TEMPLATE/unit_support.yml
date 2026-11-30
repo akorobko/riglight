@@ -1,0 +1,67 @@
+name: Hardware report or another unit
+description: Results from a guided capture, for an FM3, FM9, a new firmware or anything Riglight doesn't know yet.
+labels: [enhancement, help wanted]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Riglight is built against an Axe-Fx III. A guided capture from your unit tells us how it answers, and is the quickest way to get another unit or firmware supported. It needs Node.js 24 and about five minutes; see [tools/capture](https://github.com/akorobko/riglight/tree/main/tools/capture/README.md).
+
+  - type: input
+    id: unit
+    attributes:
+      label: Unit and firmware
+      placeholder: FM9 Turbo, firmware 10.01
+    validations:
+      required: true
+
+  - type: dropdown
+    id: connection
+    attributes:
+      label: MIDI connection used for the capture
+      options:
+        - USB only
+        - USB plus a 5-pin cable through a MIDI interface
+        - Other (say which below)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - macOS
+        - Windows
+    validations:
+      required: true
+
+  - type: textarea
+    id: capture
+    attributes:
+      label: Capture file
+      description: Attach the `.jsonl` file from `npm run capture -- run --firmware <version>` (zip it if GitHub refuses the extension). `run` masks computer names, user names and home folders; check an older file with `npm run capture -- redact <file>` first.
+    validations:
+      required: true
+
+  - type: input
+    id: riglight-version
+    attributes:
+      label: Riglight version or commit you captured with
+      placeholder: 0.1.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: What you saw
+      description: Anything the capture script asked you to note, steps that failed, or what Riglight does with this unit today.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send
+      options:
+        - label: The capture shows no computer name, user name or other personal details, and I attached no Fractal Audio or Elgato documents or software.
+          required: true

@@ -1,0 +1,69 @@
+name: Feature request
+description: An idea for a new key, page, setting or behaviour.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas are welcome. Describing the problem you want solved helps more than a finished design: there may be a simpler way to get there.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you want to do
+      description: The situation and what gets in your way today, on stage, in the studio or while practising.
+      placeholder: Between songs I switch scenes and tap the tempo, and I can't see the tempo without looking at the unit.
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How you picture it working. Which key, which page, what it shows and what a tap or a hold does.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - Presets and scenes
+        - Blocks and channels
+        - Tuner, tempo or looper
+        - Pages and profiles
+        - Control Center
+        - Another Fractal unit (FM3, FM9, ...)
+        - Another Stream Deck model
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do now instead
+      description: Workarounds you use today, or other ways you considered.
+
+  - type: textarea
+    id: setup
+    attributes:
+      label: Your setup
+      description: Unit and firmware, Stream Deck model, and operating system. It helps to judge what works on which hardware.
+      placeholder: Axe-Fx III Mark II, firmware 33.01, Stream Deck XL, macOS 26.1
+
+  - type: textarea
+    id: media
+    attributes:
+      label: Sketches or screenshots
+      description: A drawing of the keys, a photo, or a screenshot from another tool. Please no Fractal Audio or Elgato documents.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send
+      options:
+        - label: I searched the [existing issues](https://github.com/akorobko/riglight/issues?q=is%3Aissue) for this idea.
+          required: true

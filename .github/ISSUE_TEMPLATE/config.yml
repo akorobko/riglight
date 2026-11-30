@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Setup guide and troubleshooting
+    url: https://github.com/akorobko/riglight/blob/main/docs/setup.md
+    about: Installing Riglight, the unit's MIDI settings, the 5-pin cable, and what to change when something does not work.
+  - name: Help by email
+    url: https://ratio32.com/riglight/#help
+    about: Questions about using Riglight that are not a bug. Write to support@ratio32.com.
+  - name: Report a security problem
+    url: https://github.com/akorobko/riglight/blob/main/SECURITY.md
+    about: Please report it privately by email, as SECURITY.md describes, not as an issue.
