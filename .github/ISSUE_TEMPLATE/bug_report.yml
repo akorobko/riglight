@@ -1,60 +1,181 @@
 name: Bug report
-description: Something on the deck or on the unit does not behave as expected.
+description: Something on the deck, in the Control Center or on the unit does not work as expected.
 labels: [bug]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. The [troubleshooting table](https://github.com/akorobko/riglight#troubleshooting) and the Control Center's **Setup Assistant** (tap the Status key) solve the most common problems, so please try them first.
+
+        Report security problems privately, as [SECURITY.md](https://github.com/akorobko/riglight/blob/main/SECURITY.md) describes, not here.
+
   - type: textarea
     id: what-happened
     attributes:
       label: What happened
       description: What you did, what you saw, and what you expected instead.
+      placeholder: I pressed Scene 3. The unit changed scene, but the key stayed dark.
     validations:
       required: true
+
   - type: textarea
     id: steps
     attributes:
       label: Steps to reproduce
+      description: The shortest way to make it happen again, from a known state.
       placeholder: |
         1. Load preset 12 on the unit
-        2. Press the Scene 3 key
-        3. ...
+        2. Switch the deck to the Riglight profile, Perform page
+        3. Press the Scene 3 key
     validations:
       required: true
+
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: How often does it happen?
+      options:
+        - Every time
+        - Sometimes
+        - Once so far
+    validations:
+      required: true
+
   - type: input
     id: riglight-version
     attributes:
       label: Riglight version
+      description: Shown at the bottom of the Control Center's sidebar ("Plugin x.y.z"), or the release you installed.
+      placeholder: 0.1.0
     validations:
       required: true
+
   - type: input
-    id: device
+    id: unit
     attributes:
-      label: Device and firmware version
-      placeholder: Axe-Fx III Mark II, firmware 32.0
+      label: Unit and firmware
+      description: The Control Center's Connection page shows the firmware next to the unit's name.
+      placeholder: Axe-Fx III Mark II, firmware 33.01
     validations:
       required: true
-  - type: input
+
+  - type: dropdown
     id: connection
     attributes:
       label: MIDI connection
-      placeholder: USB only, or USB plus a 5-pin cable through a MIDI interface
+      options:
+        - USB only
+        - USB plus a 5-pin cable through a MIDI interface
+        - Other (say which below)
     validations:
       required: true
-  - type: input
+
+  - type: dropdown
+    id: updates
+    attributes:
+      label: Updates mode
+      description: Control Center → Behaviour, or a hold on the Status key. "Don't know" is fine.
+      options:
+        - Auto
+        - Polling
+        - Real time
+        - Don't know
+
+  - type: dropdown
+    id: axe-edit
+    attributes:
+      label: Was Axe-Edit or Fractal-Bot open at the time?
+      options:
+        - 'No'
+        - 'Yes'
+        - Don't know
+
+  - type: dropdown
     id: deck
     attributes:
-      label: Deck model and Stream Deck app version
-      placeholder: Stream Deck XL, 7.1
+      label: Stream Deck model
+      multiple: true
+      options:
+        - Stream Deck XL
+        - Stream Deck MK.2 or original (15 keys)
+        - Stream Deck Mini (6 keys)
+        - Stream Deck Neo
+        - Stream Deck +
+        - Other (say which below)
     validations:
       required: true
+
   - type: input
+    id: deck-app
+    attributes:
+      label: Stream Deck app version
+      description: Shown in the Stream Deck app's About window.
+      placeholder: '7.1.0'
+    validations:
+      required: true
+
+  - type: dropdown
     id: os
     attributes:
       label: Operating system
-      placeholder: macOS 26.1
+      options:
+        - macOS
+        - Windows
     validations:
       required: true
-  - type: textarea
-    id: evidence
+
+  - type: input
+    id: os-version
     attributes:
-      label: Logs, captures or photos
-      description: Plugin logs, a capture from tools/capture, or a photo of the deck. Check that nothing shows your computer's name or your user name, and do not attach Fractal Audio or Elgato documents.
+      label: Operating system version
+      placeholder: macOS 26.1, or Windows 11 24H2
+    validations:
+      required: true
+
+  - type: textarea
+    id: setup-assistant
+    attributes:
+      label: Setup Assistant
+      description: Which checks on the Control Center's Connection page are green and which are red. A screenshot works too.
+
+  - type: textarea
+    id: midi-log
+    attributes:
+      label: MIDI log
+      description: |
+        On the Control Center's Connection page, reproduce the problem, press **Pause** on the MIDI log, then select and copy the lines around it.
+      render: text
+
+  - type: textarea
+    id: plugin-log
+    attributes:
+      label: Plugin log
+      description: |
+        The newest file in the plugin's `logs` folder, attached or pasted:
+        - macOS: `~/Library/Application Support/com.elgato.StreamDeck/Plugins/com.ratio32.riglight.sdPlugin/logs/`
+        - Windows: `%APPDATA%\Elgato\StreamDeck\Plugins\com.ratio32.riglight.sdPlugin\logs\`
+      render: text
+
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshots, photos or captures
+      description: A photo of the deck, a screenshot of the Control Center, or a capture from [tools/capture](https://github.com/akorobko/riglight/tree/main/tools/capture) for protocol problems. Drag files here.
+
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Other MIDI software running, a USB hub or interface in between, recent changes to your setup.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send
+      options:
+        - label: I use the [latest release](https://github.com/akorobko/riglight/releases/latest), or say above why not.
+          required: true
+        - label: I searched the [existing issues](https://github.com/akorobko/riglight/issues?q=is%3Aissue) for this problem.
+          required: true
+        - label: The logs and pictures show no computer name, user name or other personal details, and I attached no Fractal Audio or Elgato documents.
+          required: true

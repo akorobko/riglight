@@ -1,5 +1,5 @@
-name: Task
-description: One unit of work, usually a milestone task from docs/design/05-milestones.md.
+name: Task (maintainers)
+description: For maintainers. One unit of work, usually a milestone task from docs/design/05-milestones.md.
 body:
   - type: input
     id: milestone
