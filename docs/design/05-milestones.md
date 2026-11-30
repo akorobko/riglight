@@ -80,8 +80,8 @@ settings, which the deck follows at once.
 ## M6 Release
 
 Pack and release workflow, README with screenshots, setup guide, SECURITY, notices, the
-ratio32.com/riglight/ page (mockup first), the first GitHub release. 👤 Marketplace submission
-with a demo video.
+ratio32.com/riglight/ page (mockup first), the first GitHub release. Riglight ships through GitHub Releases only; it is not going to the
+Stream Deck Marketplace (decided 2026-11-30).
 
 **Gate:** the draft release installed on the real deck, then published.
 

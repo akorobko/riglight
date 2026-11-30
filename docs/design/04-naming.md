@@ -17,5 +17,5 @@ own is avoided too: it sits inside Fractal's mark, and AXE is also a registered 
 | Woodshed | guitar slang | double meaning | close to an existing guitar app; leaves the -light family |
 | Patchlight | preset ("patch") | plain | no fractal, axe or rig parallel |
 
-A trademark search (EUIPO, USPTO) is still worth doing before the Marketplace listing, since the
-product name can't change there.
+Riglight ships through GitHub Releases only, not the Stream Deck Marketplace, so the name is not
+locked by a store listing.
