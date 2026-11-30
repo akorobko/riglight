@@ -1,8 +1,7 @@
 # The pull-request gate, on GitHub's Linux runner. The code is TypeScript on Node, so its tests
 # don't depend on the OS. The one native module (the MIDI addon) ships prebuilt binaries for every
 # platform in its npm package, so the one plugin file packed here covers macOS and Windows.
-# GitHub's macOS and Windows runners bill ten and two times the Linux rate on a private
-# repository, so nothing here uses them. On a public repository the Linux runner is free.
+# Nothing here needs GitHub's macOS or Windows runners, so the gate stays on Linux.
 #
 # Drafts are for reading, so nothing runs for one. Marking a PR ready asks for the gate, and every
 # push after that re-runs it. `checkout` on a `pull_request` event takes the merge of the branch
