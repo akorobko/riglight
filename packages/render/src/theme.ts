@@ -89,7 +89,7 @@ const DARK_BG: Hex = '#16181c';
 
 export const DARK: Theme = {
   name: 'dark',
-  normal: { background: DARK_BG, text: '#f2f4f7', subtext: '#8f97a3' },
+  normal: { background: DARK_BG, text: '#f2f4f7', subtext: '#b8bfc9' },
   offline: { background: '#111215', text: '#737a84', subtext: '#646a74', hatch: '#1a1c20' },
   lit: { background: '#22405f', text: '#ffffff', subtext: '#c9ddf5', frame: '#4ea1ff' },
   line: '#3a3f47',
