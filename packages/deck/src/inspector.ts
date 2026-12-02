@@ -344,7 +344,7 @@ export function describeSpec(spec: KeySpec, input: InspectorInput): string {
     case 'bank':
       return `Moves the ${spec.row} bank on; a hold moves it back.`;
     case 'page':
-      return 'Goes to the next page; a hold leaves the Riglight profile.';
+      return 'Goes to the next page; a hold goes back a page, or leaves the Riglight profile from the first page.';
     case 'detail':
       return spec.control === 'back'
         ? 'Closes the block detail overlay.'

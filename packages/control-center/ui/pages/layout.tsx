@@ -234,8 +234,8 @@ export function LayoutPage(props: PageProps): JSX.Element {
               <p class="muted">Select a key on the grid.</p>
             ) : isPageKeySlot(layout, selected) ? (
               <p class="muted">
-                The page key: a tap goes to the next page, a hold leaves the Riglight profile. It
-                stays here on every page.
+                The page key: a tap goes to the next page, a hold goes back a page (from the first
+                page, it leaves the Riglight profile). It stays here on every page.
               </p>
             ) : (
               <KeySettings
@@ -787,7 +787,10 @@ function KeySettings(props: {
         </Field>
       )}
       {spec.type === 'page' && (
-        <Field label="Goes to" help="A hold leaves the Riglight profile.">
+        <Field
+          label="Goes to"
+          help="A hold goes back a page; from the first page it leaves the Riglight profile."
+        >
           <Select
             label="Goes to"
             value={spec.to === undefined ? '' : String(spec.to)}

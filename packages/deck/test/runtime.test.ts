@@ -207,6 +207,22 @@ describe('the XL layout against the simulator', () => {
     h.hold(h.key('xl', 7, 3), 500);
     expect(h.switchedBack).toEqual(['xl']);
   });
+
+  it('goes back a page on a long press on the page key past the first page', () => {
+    const h = harness();
+    h.fill('xl', XL);
+    h.live();
+    h.tap(h.key('xl', 7, 3));
+    h.tap(h.key('xl', 7, 3));
+    expect(h.deck.pageOf('xl').page).toBe(2);
+    expect(h.at('xl', 7, 3)).toMatchObject({ kind: 'page', hold: 'PREVIOUS' });
+    h.hold(h.key('xl', 7, 3), 500);
+    expect(h.deck.pageOf('xl').page).toBe(1);
+    h.hold(h.key('xl', 7, 3), 500);
+    expect(h.deck.pageOf('xl').page).toBe(0);
+    expect(h.at('xl', 7, 3)).toMatchObject({ hold: 'EXIT' });
+    expect(h.switchedBack).toEqual([]);
+  });
 });
 
 describe('the smaller decks', () => {

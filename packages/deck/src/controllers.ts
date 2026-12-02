@@ -536,13 +536,17 @@ export const CONTROLLERS: ControllerMap = {
         name: pages[to] ?? '',
         index: page + 1,
         count: pages.length,
-        hold: 'EXIT',
+        hold: page > 0 ? 'PREVIOUS' : 'EXIT',
       };
     },
     gesture(spec, g, ctx) {
       const { page, pages } = ctx.nav;
       if (g.type === 'tap') ctx.nav.goToPage(spec.to ?? (page + 1) % Math.max(1, pages.length));
-      else if (g.type === 'longPress') ctx.nav.leave();
+      else if (g.type === 'longPress') {
+        // A hold goes back a page; on the first page it leaves the Riglight profile (issue #21).
+        if (page > 0) ctx.nav.goToPage(page - 1);
+        else ctx.nav.leave();
+      }
     },
   },
 

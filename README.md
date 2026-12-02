@@ -83,7 +83,8 @@ show within a moment. The tuner note and the tempo beat only come out of the uni
 2. The **Status** key shows **Axe-Fx III** with a green **LIVE** when the unit answers. Tap it
    to open the Control Center in your browser.
 3. The page key (bottom right) steps through the pages: **Perform**, **Blocks**, **Scenes** and
-   **Presets**. A hold on it goes back to the profile you came from.
+   **Presets**. A hold on it goes back a page; on the first page, a hold goes back to the profile you
+   came from.
 4. Tap a block key to bypass the block; hold it to pick channel A to D. Tap a scene or a preset
    to load it.
 
