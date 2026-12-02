@@ -9,7 +9,7 @@
 // - double tap: a tap waits `doubleTapMs` after key up; a second key down within that window
 //   is a double tap instead (and nothing else);
 // - repeat (± keys): a tick on key down, then after `delayMs` one every `intervalMs` until key
-//   up; no taps or long presses.
+//   up (or until `maxMs`, which ends the press as a key up would); no taps or long presses.
 // `press` and `release` are always reported too (momentary keys like Talkback use them).
 
 import type { Clock } from '@riglight/midi';
@@ -19,6 +19,11 @@ export interface RepeatOptions {
   readonly delayMs: number;
   /** Then one every this many ms. */
   readonly intervalMs: number;
+  /**
+   * Held this long, the press ends as if the key went up: a key up the app never delivered
+   * must not leave the key repeating (issue #18). Undefined: no limit.
+   */
+  readonly maxMs?: number | undefined;
 }
 
 export interface GestureOptions {
@@ -148,11 +153,17 @@ export class GestureRecogniser {
     if (!repeat) return;
     this.holdTimer = this.clock.setTimeout(() => {
       this.holdTimer = undefined;
+      const heldMs = this.clock.now() - this.pressedAt;
+      if (repeat.maxMs !== undefined && heldMs >= repeat.maxMs) {
+        // No key up for too long: one was lost. End the press here.
+        this.up();
+        return;
+      }
       this.repeatCount++;
       this.emit({
         type: 'repeat',
         count: this.repeatCount,
-        heldMs: this.clock.now() - this.pressedAt,
+        heldMs,
       });
       if (this.down_) this.scheduleRepeat(repeat.intervalMs);
     }, ms);

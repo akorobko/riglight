@@ -115,6 +115,13 @@ function presetName(ctx: KeyContext, preset: number): string | undefined {
   return name;
 }
 
+/**
+ * A held Preset Up/Down key stops scrolling after this long and loads the preset it reached, as
+ * if it were let go: the app sometimes loses a key up, which left the key scrolling (issue #18).
+ * 30 s is about 300 presets at the default pace.
+ */
+export const PRESET_SCROLL_MAX_MS = 30_000;
+
 function stepPreset(ctx: KeyContext, from: number | undefined, direction: 'up' | 'down') {
   if (from === undefined) return undefined;
   const count = ctx.rig.profile.presetCount;
@@ -275,6 +282,7 @@ export const CONTROLLERS: ControllerMap = {
       repeat: {
         delayMs: ctx.settings.gestures.repeatDelayMs,
         intervalMs: ctx.settings.gestures.repeatIntervalMs,
+        maxMs: PRESET_SCROLL_MAX_MS,
       },
     }),
     view(spec, ctx): PresetStepKey {
