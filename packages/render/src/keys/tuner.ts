@@ -89,21 +89,24 @@ export function renderTuner(theme: Theme, k: TunerKey): string {
   const offline = k.offline === true;
   const on = k.on === true && !offline;
   if (!on || !k.push) {
-    // Off, or on with nothing to show: the reading is on the unit's screen.
+    // Off, or on with nothing to show: the reading is on the unit's screen. The key says what
+    // it is (TUNER) and whether the tuner is on; no caption about the 5-pin cable, which the
+    // Setup Assistant explains (issue #20).
     const l = functionLook(theme, { ...k, lit: on, color: theme.accent.active });
     const c = chrome(theme, l, '', k);
-    const bottom = offline
-      ? 'OFFLINE'
-      : on
-        ? 'on the unit'
-        : k.push
-          ? 'tap to tune'
-          : 'no 5-pin input';
+    if (on || (k.on === undefined && !offline)) {
+      return (
+        c.under +
+        title(theme, 'TUNER', l, 30) +
+        word(theme, on ? 'ON' : UNKNOWN, l, 86) +
+        caption(theme, on && !k.push ? 'on the unit' : '', l, 122) +
+        c.over
+      );
+    }
     return (
       c.under +
-      title(theme, 'TUNER', l, 30) +
-      word(theme, on ? 'ON' : k.on === undefined && !offline ? UNKNOWN : 'TUNE', l, 86) +
-      caption(theme, bottom, l, 122) +
+      word(theme, 'TUNER', l, 84, [theme.type.medium + 6, theme.type.medium]) +
+      caption(theme, offline ? 'OFFLINE' : '', l, 122) +
       c.over
     );
   }

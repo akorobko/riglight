@@ -115,7 +115,7 @@ All models are tested against the built-in simulator; the XL is also tested with
 | The Status key says offline                      | Check the USB cable and that the unit is on. A booting unit answers once its front panel is up; Riglight waits a few seconds first. |
 | Preset keys do nothing; scenes and blocks work   | The unit listens on another MIDI channel: set **MIDI Channel** on the unit to 1, or the Control Center's channel to the unit's.     |
 | Nothing arrives on Windows                       | Close Axe-Edit and Fractal-Bot, and check that Fractal Audio's USB driver is installed.                                             |
-| The tuner says it needs the 5-pin cable          | See [the 5-pin cable](#optional-the-5-pin-midi-cable).                                                                              |
+| The tuner key shows no note, only ON             | See [the 5-pin cable](#optional-the-5-pin-midi-cable).                                                                              |
 | The beat check stays red with the cable in place | **Send Realtime SysEx** is off on the unit, or the Control Center has another 5-pin input picked.                                   |
 | Keys show "?"                                    | Quit the Stream Deck app completely and open it again.                                                                              |
 
