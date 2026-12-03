@@ -55,6 +55,8 @@ export interface InspectorInput {
   readonly global: GlobalSettings;
   /** What a Riglight Slot is now (the runtime knows the page and the banks). */
   readonly slot?: KeySpec | undefined;
+  /** The names of the Riglight pages of the key's deck (a Page key picks one). */
+  readonly pages?: readonly string[] | undefined;
 }
 
 // --- messages between the inspector page and the plugin -----------------------------------
@@ -291,6 +293,29 @@ function fieldsOf(input: InspectorInput): InspectorField[] {
         ),
       ];
     }
+    case 'page': {
+      const pages = input.pages ?? [];
+      const to = spec.to;
+      const value = to === undefined ? 'next' : typeof to === 'string' ? to : to + 1;
+      const options: [InspectorValue, string][] = [
+        ['next', 'The next page'],
+        ['previous', 'The previous page'],
+        ['home', 'Home'],
+        ...pages.map((name, i): [InspectorValue, string] => [i + 1, `${String(i + 1)} · ${name}`]),
+      ];
+      if (typeof to === 'number' && to >= pages.length) {
+        options.push([to + 1, `Page ${String(to + 1)}`]);
+      }
+      return [
+        choice(
+          'go',
+          'Goes to',
+          value,
+          options,
+          'Riglight pages exist on the Riglight profile: put this key there.',
+        ),
+      ];
+    }
     default:
       return [];
   }
@@ -344,7 +369,15 @@ export function describeSpec(spec: KeySpec, input: InspectorInput): string {
     case 'bank':
       return `Moves the ${spec.row} bank on; a hold moves it back.`;
     case 'page':
-      return 'Goes to the next page; a hold goes back a page, or leaves the Riglight profile from the first page.';
+      if (spec.to === 'home') return 'Goes to the Home page.';
+      if (spec.to === 'previous') return 'Goes to the previous page.';
+      if (spec.to !== undefined) {
+        const name = input.pages?.[spec.to];
+        return `Goes to page ${String(spec.to + 1)}${name === undefined ? '' : ` (${name})`}.`;
+      }
+      return input.kind === 'page'
+        ? 'Goes to the next page.'
+        : 'Goes to the next page; a hold goes back a page, or leaves the Riglight profile from the first page.';
     case 'detail':
       return spec.control === 'back'
         ? 'Closes the block detail overlay.'
@@ -411,6 +444,7 @@ const KEYS: Readonly<Record<ActionKind, readonly string[]>> = {
   looper: ['button'],
   status: [],
   open: [],
+  page: ['go'],
   'test-image': [],
 };
 

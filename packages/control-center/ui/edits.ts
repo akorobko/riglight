@@ -73,20 +73,36 @@ export function addPage(layout: Layout, name: string): Layout {
   return { ...layout, pages: [...layout.pages, { name, keys }] };
 }
 
-/** Page keys that go to a page by number follow it. */
+/** Page keys that go to a page by number, and the Home page, follow it. */
 function renumber(layout: Layout, map: (to: number) => number | undefined): Layout {
+  const home = map(layout.home ?? 0) ?? 0;
   return {
-    ...layout,
+    columns: layout.columns,
+    rows: layout.rows,
+    ...(home > 0 ? { home } : {}),
     pages: layout.pages.map((p) => ({
       ...p,
       keys: p.keys.map((k): KeySpec => {
-        if (k.type !== 'page' || k.to === undefined) return k;
+        if (k.type !== 'page' || typeof k.to !== 'number') return k;
         const to = map(k.to);
         return to === undefined ? { type: 'page' } : { type: 'page', to };
       }),
     })),
   };
 }
+
+/** Makes a page the Home page. */
+export function setHome(layout: Layout, page: number): Layout {
+  const rest = { columns: layout.columns, rows: layout.rows, pages: layout.pages };
+  return page > 0 && page < layout.pages.length ? { ...rest, home: page } : rest;
+}
+
+/** Empties every key of a page but the page key. */
+export const clearPage = (layout: Layout, page: number): Layout =>
+  withPage(layout, page, (p) => ({
+    ...p,
+    keys: p.keys.map((k, i) => (isPageKeySlot(layout, i) ? k : EMPTY_KEY)),
+  }));
 
 export function movePage(layout: Layout, from: number, to: number): Layout {
   if (to < 0 || to >= layout.pages.length || from === to) return layout;

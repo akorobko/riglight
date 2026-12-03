@@ -195,6 +195,21 @@
       "UserTitleEnabled": false
     },
     {
+      "UUID": "com.ratio32.riglight.page",
+      "Name": "Page",
+      "Tooltip": "Flips the pages of the Riglight profile: next, previous, Home or a page you pick. Put it on any key of the Riglight profile.",
+      "Icon": "imgs/actions/page",
+      "Controllers": ["Keypad"],
+      "States": [
+        {
+          "Image": "imgs/keys/key",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": false,
+      "UserTitleEnabled": false
+    },
+    {
       "UUID": "com.ratio32.riglight.test-image",
       "Name": "Test Images",
       "Tooltip": "Development aid: shows the renderer's test images on this deck. Tap for the next page, hold to switch between the SVG and the reference PNG.",

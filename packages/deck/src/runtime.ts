@@ -24,6 +24,7 @@ import {
   bankSize,
   gridKey,
   hasBankKey,
+  homeOf,
   keyAt,
   layoutFor,
   type Coordinates,
@@ -164,6 +165,17 @@ class DeckDevice implements Navigator {
 
   get pages(): readonly string[] {
     return this.host.layout().pages.map((p) => p.name);
+  }
+
+  get home(): number {
+    return homeOf(this.host.layout());
+  }
+
+  /** The Riglight profile came up on the device: it starts on the Home page, banks at the start. */
+  opened(): void {
+    this.closeDetail();
+    this.page = this.home;
+    this.offsets.clear();
   }
 
   get layout(): boolean {
@@ -312,6 +324,10 @@ export class DeckRuntime {
     this.geometry.set(placement.device, placement.deck);
     if (known && (known.columns !== placement.deck.columns || known.rows !== placement.deck.rows))
       this.devices.get(placement.device)?.relayout();
+    // The first Riglight Slot on a device: the Riglight profile opened there.
+    if (placement.kind === 'slot' && !this.hasSlots(placement.device)) {
+      this.device(placement.device).opened();
+    }
     const key: DeckKey = {
       placement,
       gestures: new GestureRecogniser((g) => {
@@ -353,6 +369,7 @@ export class DeckRuntime {
       rig: this.rig,
       global: this.settings,
       slot: kind === 'slot' ? this.slotSpec(key) : undefined,
+      pages: this.layoutOf(key.placement.device).pages.map((p) => p.name),
     });
   }
 
@@ -449,6 +466,13 @@ export class DeckRuntime {
   }
 
   /** The page a device shows, from 0, and whether the block detail overlay is open. */
+  private hasSlots(device: string): boolean {
+    for (const key of this.keys.values()) {
+      if (key.placement.device === device && key.placement.kind === 'slot') return true;
+    }
+    return false;
+  }
+
   /** The devices that show Riglight Slots now, and the keys on them that have none. */
   decks(): DeckSlots[] {
     const slots = new Map<string, { deck: DeckGeometry; at: Set<number> }>();

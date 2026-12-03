@@ -92,7 +92,9 @@ To build your own pages, drag any Riglight action from the action list onto a ke
 in the panel below the deck, or rearrange the bundled pages with the Control Center's layout
 builder. You can also put your own actions on keys of the Riglight profile: such a key keeps its
 action on every page, and the layout builder marks it **Not in layout**, with how to put the
-Riglight Slot back or restore the whole profile.
+Riglight Slot back or restore the whole profile. The **Page** action flips the Riglight pages from
+any key of the profile: the next or previous page, Home, or a page you pick. In the layout
+builder, mark a page as **Home** (the deck opens on it) or empty a page with **Clear page**.
 
 | Setup Assistant                                                                | Layout builder                                                              |
 | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |

@@ -49,15 +49,20 @@ export type KeySpec =
   | { readonly type: 'slot'; readonly row: BankRow; readonly n: number }
   /** Moves the page's bank of a row: tap to the next bank, hold to the previous one. */
   | { readonly type: 'bank'; readonly row: BankRow }
-  /** Goes to page `to`, else the next page; a long press goes back a page, or
-   * leaves the Riglight profile from the first page. */
-  | { readonly type: 'page'; readonly to?: number | undefined }
+  /**
+   * Goes to page `to` (from 0), the Home page, the previous page, else the next page; a long
+   * press goes back a page, or leaves the Riglight profile from the first page.
+   */
+  | { readonly type: 'page'; readonly to?: PageTarget | undefined }
   /** A key of the block detail overlay. */
   | {
       readonly type: 'detail';
       readonly control: DetailControl;
       readonly channel?: number | undefined;
     };
+
+/** Where a page key goes: a page (from 0), the layout's Home page or the previous page. */
+export type PageTarget = number | 'home' | 'previous';
 
 export type SpecType = KeySpec['type'];
 
@@ -109,6 +114,7 @@ function blockFrom(settings: JsonObject): BlockRef {
  * | Block           | `block` a block ID, or `position` in the preset's chain (1)          |
  * | Block Channel   | as Block, and `channel` A-D (none: the next channel)                 |
  * | Looper          | `button` record, play, undo, once, reverse, half (record)            |
+ * | Page            | `go` next, previous, home, or a page number from 1 (next)            |
  */
 export function specFromAction(kind: ActionKind, settings: JsonObject): KeySpec {
   switch (kind) {
@@ -139,6 +145,12 @@ export function specFromAction(kind: ActionKind, settings: JsonObject): KeySpec 
       return { type: 'status' };
     case 'open':
       return { type: 'open' };
+    case 'page': {
+      const go = settings.go;
+      if (go === 'home' || go === 'previous') return { type: 'page', to: go };
+      const n = int(go, 1, 64);
+      return n === undefined ? { type: 'page' } : { type: 'page', to: n - 1 };
+    }
     case 'slot':
     case 'test-image':
       // Not specs of their own: the runtime resolves these.
@@ -210,6 +222,7 @@ export function readSpec(v: JsonValue | undefined): KeySpec | undefined {
       return row && { type: 'bank', row };
     }
     case 'page': {
+      if (v.to === 'home' || v.to === 'previous') return { type: 'page', to: v.to };
       const to = int(v.to, 0, 63);
       return to === undefined ? { type: 'page' } : { type: 'page', to };
     }

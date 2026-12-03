@@ -101,3 +101,27 @@ test('keys given other actions in the app are marked, with the ways back', async
     await page.request.post('/api/replaced', { data: { keys: [] } });
   }
 });
+
+test('Home, Clear page and the Home key', async ({ page }) => {
+  await openLayout(page);
+  await page.getByRole('tab', { name: 'Blocks' }).click();
+  await page.getByRole('checkbox', { name: 'This is the Home page' }).check();
+  await expect(page.getByRole('tab', { name: '⌂ Blocks' })).toBeVisible();
+  await page.getByRole('button', { name: 'Clear page' }).click();
+  await expect(cell(page, 0)).toHaveAccessibleName(/Empty|: $/);
+  // A Home key on the first page.
+  await page.getByRole('tab', { name: 'Perform' }).click();
+  await cell(page, 6).click();
+  await page.getByRole('button', { name: 'Home', exact: true }).click();
+  await expect(cell(page, 6)).toHaveAccessibleName(/Home/);
+  await page.screenshot({
+    path: join(RENDERS, 'control-center', 'layout-home.png'),
+    clip: { x: 0, y: 0, width: 1440, height: 1000 },
+  });
+  await bar(page).getByRole('button', { name: 'Save' }).click();
+  await shows(page, 'riglight:6,0', { kind: 'page', title: 'TO HOME' });
+  // Back to the built-in layout for the other tests.
+  await page.getByRole('button', { name: 'Reset the XL to the built-in layout' }).click();
+  await bar(page).getByRole('button', { name: 'Save' }).click();
+  await shows(page, 'riglight:6,0', { kind: 'scene', n: 7 });
+});
