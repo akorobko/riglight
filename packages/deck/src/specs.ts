@@ -49,7 +49,8 @@ export type KeySpec =
   | { readonly type: 'slot'; readonly row: BankRow; readonly n: number }
   /** Moves the page's bank of a row: tap to the next bank, hold to the previous one. */
   | { readonly type: 'bank'; readonly row: BankRow }
-  /** Goes to page `to`, else the next page; a long press leaves the Riglight profile. */
+  /** Goes to page `to`, else the next page; a long press goes back a page, or
+   * leaves the Riglight profile from the first page. */
   | { readonly type: 'page'; readonly to?: number | undefined }
   /** A key of the block detail overlay. */
   | {

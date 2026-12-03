@@ -89,7 +89,7 @@ export function renderPreset(theme: Theme, k: PresetKey): string {
     out += chip(number, 7, 8, style);
     out += fittedText(label, {
       face: 'semibold',
-      sizes: [theme.type.small],
+      sizes: [theme.type.small + 2, theme.type.small],
       maxWidth: WIDTH - w - 6,
       tracking: 0.6,
       x: 7 + w + 6,

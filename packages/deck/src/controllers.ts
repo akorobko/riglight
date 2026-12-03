@@ -115,6 +115,13 @@ function presetName(ctx: KeyContext, preset: number): string | undefined {
   return name;
 }
 
+/**
+ * A held Preset Up/Down key stops scrolling after this long and loads the preset it reached, as
+ * if it were let go: the app sometimes loses a key up, which left the key scrolling (issue #18).
+ * 30 s is about 300 presets at the default pace.
+ */
+export const PRESET_SCROLL_MAX_MS = 30_000;
+
 function stepPreset(ctx: KeyContext, from: number | undefined, direction: 'up' | 'down') {
   if (from === undefined) return undefined;
   const count = ctx.rig.profile.presetCount;
@@ -275,6 +282,7 @@ export const CONTROLLERS: ControllerMap = {
       repeat: {
         delayMs: ctx.settings.gestures.repeatDelayMs,
         intervalMs: ctx.settings.gestures.repeatIntervalMs,
+        maxMs: PRESET_SCROLL_MAX_MS,
       },
     }),
     view(spec, ctx): PresetStepKey {
@@ -528,13 +536,17 @@ export const CONTROLLERS: ControllerMap = {
         name: pages[to] ?? '',
         index: page + 1,
         count: pages.length,
-        hold: 'EXIT',
+        hold: page > 0 ? 'PREVIOUS' : 'EXIT',
       };
     },
     gesture(spec, g, ctx) {
       const { page, pages } = ctx.nav;
       if (g.type === 'tap') ctx.nav.goToPage(spec.to ?? (page + 1) % Math.max(1, pages.length));
-      else if (g.type === 'longPress') ctx.nav.leave();
+      else if (g.type === 'longPress') {
+        // A hold goes back a page; on the first page it leaves the Riglight profile (issue #21).
+        if (page > 0) ctx.nav.goToPage(page - 1);
+        else ctx.nav.leave();
+      }
     },
   },
 

@@ -108,6 +108,22 @@ describe('GestureRecogniser', () => {
     ]);
   });
 
+  it('ends a repeating press after maxMs, as a key up would, and ignores the late key up', () => {
+    const k = key({ repeat: { delayMs: 400, intervalMs: 100, maxMs: 600 } });
+    k.down();
+    clock.advance(2000);
+    k.up();
+    expect(seen).toEqual([
+      '0:press',
+      '0:repeat0',
+      '400:repeat1',
+      '500:repeat2',
+      '600:release(600)',
+    ]);
+    expect(k.held).toBe(false);
+    expect(clock.pending).toBe(0);
+  });
+
   it('ignores a second key down and a key up without key down', () => {
     const k = key({});
     k.up();

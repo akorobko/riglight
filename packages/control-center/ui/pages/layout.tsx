@@ -219,7 +219,12 @@ export function LayoutPage(props: PageProps): JSX.Element {
                   </Button>
                 </span>
                 <span class="field-help">
-                  The page key stays bottom right on every page, so you can always get back.
+                  {custom
+                    ? 'Then Save puts it on the deck. '
+                    : 'The deck already shows the built-in layout. '}
+                  The layout fills only the keys that hold a Riglight Slot: a key you gave another
+                  action in the Stream Deck app keeps that action. The page key stays bottom right
+                  on every page, so you can always get back.
                 </span>
               </div>
             </div>
@@ -234,8 +239,8 @@ export function LayoutPage(props: PageProps): JSX.Element {
               <p class="muted">Select a key on the grid.</p>
             ) : isPageKeySlot(layout, selected) ? (
               <p class="muted">
-                The page key: a tap goes to the next page, a hold leaves the Riglight profile. It
-                stays here on every page.
+                The page key: a tap goes to the next page, a hold goes back a page (from the first
+                page, it leaves the Riglight profile). It stays here on every page.
               </p>
             ) : (
               <KeySettings
@@ -787,7 +792,10 @@ function KeySettings(props: {
         </Field>
       )}
       {spec.type === 'page' && (
-        <Field label="Goes to" help="A hold leaves the Riglight profile.">
+        <Field
+          label="Goes to"
+          help="A hold goes back a page; from the first page it leaves the Riglight profile."
+        >
           <Select
             label="Goes to"
             value={spec.to === undefined ? '' : String(spec.to)}
