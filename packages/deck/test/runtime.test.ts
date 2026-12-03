@@ -225,6 +225,24 @@ describe('the XL layout against the simulator', () => {
   });
 });
 
+describe('keys without a Riglight Slot', () => {
+  it('lists the keys of a deck that hold other actions', () => {
+    const h = harness();
+    h.fill('xl', XL);
+    expect(h.deck.decks()).toEqual([{ device: 'xl', columns: 8, rows: 4, missing: [] }]);
+    // Keys given other actions in the app: the slots there go away.
+    h.deck.disappear(h.key('xl', 6, 0));
+    h.deck.disappear(h.key('xl', 7, 3));
+    expect(h.deck.decks()).toEqual([{ device: 'xl', columns: 8, rows: 4, missing: [6, 31] }]);
+  });
+
+  it('leaves out decks without slots', () => {
+    const h = harness();
+    h.place('t', 'tuner');
+    expect(h.deck.decks()).toEqual([]);
+  });
+});
+
 describe('the smaller decks', () => {
   it('banks the Big Rig blocks on a 15-key deck', () => {
     const h = harness();

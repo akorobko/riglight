@@ -4,6 +4,8 @@ Each `## x.y.z` section is the release notes of that version, word for word.
 
 ## Unreleased
 
+- The layout builder marks keys of the Riglight profile that hold other actions (**Not in
+  layout**) and explains how to put the slots back or restore the whole profile.
 - A hold on the page key goes back a page; on the first page it still leaves the Riglight
   profile.
 - The tuner key says TUNER, without the 5-pin cable note.

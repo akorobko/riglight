@@ -105,11 +105,20 @@ const PLUGIN_VERSION = (
   ) as { version: string }
 ).version;
 
-function keysOf(profile: ProfileName, deck: DeckGeometry): Map<string, KeyDef> {
+/**
+ * The keys of a profile. `replaced`: keys of the Riglight profile given other actions in the
+ * app ("column,row"), which the plugin no longer sees.
+ */
+function keysOf(
+  profile: ProfileName,
+  deck: DeckGeometry,
+  replaced: ReadonlySet<string> = new Set(),
+): Map<string, KeyDef> {
   const keys = new Map<string, KeyDef>();
   for (let row = 0; row < deck.rows; row++) {
     for (let column = 0; column < deck.columns; column++) {
       const at = `${String(column)},${String(row)}`;
+      if (profile === 'riglight' && replaced.has(at)) continue;
       const def = profile === 'riglight' ? { kind: 'slot' as const } : OWN_PAGE[at];
       if (def) keys.set(`${profile}:${at}`, def);
     }
@@ -166,6 +175,8 @@ export class VirtualDeck {
   private readonly piSockets = new Map<string, WebSocket>();
   /** Key settings changed in a Property Inspector, kept across profile switches. */
   private readonly keySettings = new Map<string, JsonObject>();
+  /** Keys of the Riglight profile given other actions ("column,row"): POST /api/replaced. */
+  private replaced = new Set<string>();
 
   constructor(options: VirtualDeckOptions = {}) {
     this.options = options;
@@ -315,6 +326,11 @@ export class VirtualDeck {
       clock: systemClock,
       settings: () => this.settings,
       preview: (layout, page, keySize) => this.runtime?.preview(layout, page, keySize) ?? [],
+      decks: () => this.runtime?.decks() ?? [],
+      openRiglight: () => {
+        this.show('riglight');
+        return true;
+      },
       saveSettings: (stored) => {
         const read = readGlobalSettings(stored);
         this.apply(read.settings);
@@ -349,20 +365,33 @@ export class VirtualDeck {
   /** Shows a profile: its keys appear, the other profile's keys go away. */
   show(profile: ProfileName): void {
     if (profile === this.profile || !this.runtime) return;
-    for (const id of keysOf(this.profile, this.deck).keys()) {
-      this.runtime.disappear(id);
-      this.images.delete(id);
-      this.views.delete(id);
-      this.drawn.delete(id);
-    }
+    this.hide();
     this.previous = this.profile;
     this.profile = profile;
     this.broadcast('profile', { profile });
     this.appearAll();
   }
 
+  /** The shown profile's keys go away. */
+  private hide(): void {
+    for (const id of keysOf(this.profile, this.deck).keys()) {
+      this.runtime?.disappear(id);
+      this.broadcast('image', { id, image: this.blank });
+      this.images.delete(id);
+      this.views.delete(id);
+      this.drawn.delete(id);
+    }
+  }
+
+  /** Gives keys of the Riglight profile other actions ("column,row"), or slots again. */
+  replace(keys: readonly string[]): void {
+    this.hide();
+    this.replaced = new Set(keys);
+    this.appearAll();
+  }
+
   private appearAll(): void {
-    for (const [id, def] of keysOf(this.profile, this.deck)) {
+    for (const [id, def] of keysOf(this.profile, this.deck, this.replaced)) {
       const at = id
         .slice(id.indexOf(':') + 1)
         .split(',')
@@ -480,6 +509,17 @@ export class VirtualDeck {
         return;
       }
       json(res, 200, { reply: this.command(body.command) });
+      return;
+    }
+    if (req.method === 'POST' && url.pathname === '/api/replaced') {
+      const body = (await readJson(req)) as { keys?: unknown };
+      const keys = body.keys;
+      if (!Array.isArray(keys) || !keys.every((k) => typeof k === 'string')) {
+        json(res, 400, { error: 'expected {"keys": ["column,row", ...]}' });
+        return;
+      }
+      this.replace(keys);
+      json(res, 200, { ok: true });
       return;
     }
     if (req.method === 'POST' && url.pathname === '/api/profile') {

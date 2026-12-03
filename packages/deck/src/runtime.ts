@@ -75,6 +75,18 @@ export interface KeyPlacement {
   readonly settings: JsonObject;
 }
 
+/**
+ * A device that shows Riglight Slots (the Riglight profile, as a rule) and which of its keys
+ * hold something else: an action the user put there in the app, which a layout cannot reach.
+ */
+export interface DeckSlots {
+  readonly device: string;
+  readonly columns: number;
+  readonly rows: number;
+  /** Keys without a Riglight Slot, by index (row by row from the top left). */
+  readonly missing: readonly number[];
+}
+
 /** Draws a view as an image; `keySize` is the key's size on its device. */
 export type KeyRenderer = (
   view: KeyView,
@@ -437,6 +449,25 @@ export class DeckRuntime {
   }
 
   /** The page a device shows, from 0, and whether the block detail overlay is open. */
+  /** The devices that show Riglight Slots now, and the keys on them that have none. */
+  decks(): DeckSlots[] {
+    const slots = new Map<string, { deck: DeckGeometry; at: Set<number> }>();
+    for (const { placement: p } of this.keys.values()) {
+      if (p.kind !== 'slot' || p.coordinates === undefined) continue;
+      const d = slots.get(p.device) ?? { deck: p.deck, at: new Set<number>() };
+      d.at.add(p.coordinates.row * p.deck.columns + p.coordinates.column);
+      slots.set(p.device, d);
+    }
+    return [...slots].map(([device, { deck, at }]) => ({
+      device,
+      columns: deck.columns,
+      rows: deck.rows,
+      missing: Array.from({ length: deck.columns * deck.rows }, (_, i) => i).filter(
+        (i) => !at.has(i),
+      ),
+    }));
+  }
+
   pageOf(device: string): { page: number; name: string; detail: number | undefined } {
     const d = this.device(device);
     return { page: d.page, name: d.pages[d.page] ?? '', detail: d.detail() };

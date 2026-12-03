@@ -90,7 +90,9 @@ show within a moment. The tuner note and the tempo beat only come out of the uni
 
 To build your own pages, drag any Riglight action from the action list onto a key and set it up
 in the panel below the deck, or rearrange the bundled pages with the Control Center's layout
-builder.
+builder. You can also put your own actions on keys of the Riglight profile: such a key keeps its
+action on every page, and the layout builder marks it **Not in layout**, with how to put the
+Riglight Slot back or restore the whole profile.
 
 | Setup Assistant                                                                | Layout builder                                                              |
 | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |

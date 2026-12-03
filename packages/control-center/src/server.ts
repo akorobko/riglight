@@ -28,6 +28,7 @@ import {
   readGlobalSettings,
   readLayout,
   SILENT,
+  type DeckSlots,
   type GlobalSettings,
   type Layout,
   type JsonObject,
@@ -69,6 +70,10 @@ export interface ControlCenterHost {
   readonly clock?: Clock;
   /** Draws a page of a layout as the deck would show it now (the layout builder's preview). */
   preview?(layout: Layout, page: number, keySize: number): readonly string[];
+  /** The decks that show Riglight Slots, and their keys without one. */
+  decks?(): readonly DeckSlots[];
+  /** Switches a deck to its Riglight profile; false when there is none for it. */
+  openRiglight?(device: string): boolean;
 }
 
 export interface UiFile {
@@ -440,6 +445,20 @@ export class ControlCenterServer {
         label: blockLabel(b),
       })),
     }),
+    'decks.list': () => ({
+      decks: (this.host.decks?.() ?? []).map((d) => ({
+        device: d.device,
+        grid: gridKey(d.columns, d.rows),
+        missing: d.missing,
+      })),
+    }),
+    'decks.openRiglight': (_c, params) => {
+      const device = (params as { device?: unknown } | undefined)?.device;
+      if (typeof device !== 'string') {
+        throw new RpcError(RPC_ERRORS.invalidParams, 'expected a device');
+      }
+      return { opened: this.host.openRiglight?.(device) ?? false };
+    },
     'layout.preview': (_c, params): PreviewResult => {
       const stored = objectParam(params, 'layout');
       const page = (params as { page?: unknown }).page;
