@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS } from '@riglight/deck';
 import { T } from '@riglight/model';
 import type { PacketEntry } from '../src/diagnostics.ts';
-import type { Notifications } from '../src/protocol.ts';
+import type { BlockListResult, Notifications } from '../src/protocol.ts';
 import { ControlCenterServer, type UiFiles } from '../src/server.ts';
 import { get, login, RpcClient, TestHost } from './helpers.ts';
 
@@ -267,5 +267,32 @@ describe('the Control Center server', () => {
       (await c.call('layout.preview', { layout: { columns: 99 }, page: 0 })).error,
     ).toMatchObject({ code: -32602 });
     expect((await c.call('layout.blocks')).result).toEqual({ blocks: [] });
+  });
+
+  it('lists every block for the Blocks section, and draws them with a draft’s names', async () => {
+    const asked: { ids: readonly number[]; blocks: unknown }[] = [];
+    host.previewBlocks = (ids, blocks) => {
+      asked.push({ ids, blocks });
+      return ids.map(String);
+    };
+    const c = await connect();
+    const list = (await c.call('blocks.list')).result as BlockListResult;
+    expect(list.loaded).toEqual([]);
+    const amp = list.types.find((t) => t.name === 'Amp');
+    expect(amp?.blocks).toEqual([
+      { id: 58, label: 'Amp 1' },
+      { id: 59, label: 'Amp 2' },
+      { id: 60, label: 'Amp 3' },
+      { id: 61, label: 'Amp 4' },
+    ]);
+    // Blocks no key turns on or off are left out.
+    expect(list.types.some((t) => t.name === 'Input' || t.name === 'Tuner')).toBe(false);
+    const reply = await c.call('blocks.preview', {
+      ids: [58],
+      blocks: { '58': { label: ' Crunch ', color: 'not a colour' } },
+    });
+    expect(reply.result).toEqual({ images: ['58'] });
+    // Checked as a save would check them.
+    expect(asked).toEqual([{ ids: [58], blocks: { '58': { label: 'Crunch' } } }]);
   });
 });

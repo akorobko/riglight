@@ -298,11 +298,73 @@ input[type='text'] {
   width: 100%;
 }
 
-/* A key's colour: a swatch per colour, and its own colour as a crossed-out circle. */
-.swatches {
+/* A colour: a chip that opens the palette (a grid of swatches, a colour picker, a hex box). A
+   thing's own colour shows crossed out. */
+.color-picker {
+  position: relative;
+  display: inline-flex;
+}
+
+.color-chip {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--chip);
+  cursor: pointer;
+}
+
+.color-chip.own {
+  background:
+    linear-gradient(135deg, transparent 46%, var(--muted) 46% 54%, transparent 54%),
+    color-mix(in srgb, var(--chip) 25%, var(--panel));
+}
+
+.color-pop {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  left: 0;
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  background: var(--panel-2);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 50%);
+}
+
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(13, 22px);
+  gap: 5px;
+}
+
+.color-grid .swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+}
+
+.color-custom {
   display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
+  align-items: center;
+  gap: 8px;
+}
+
+.color-custom input[type='color'] {
+  width: 38px;
+  height: 32px;
+  padding: 2px;
+  background: transparent;
+  border: 1px solid var(--line-2);
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.color-custom input[type='text'] {
+  width: 100px;
 }
 
 .swatch {
@@ -983,4 +1045,73 @@ button.quiet {
   display: inline-block;
   width: auto;
   margin: 0 6px 6px 0;
+}
+
+/* --- blocks ------------------------------------------------------------------------------ */
+
+.block-rows {
+  display: grid;
+}
+
+.block-row {
+  display: grid;
+  grid-template-columns: 140px minmax(140px, 260px) auto auto 1fr;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.block-row:first-child {
+  border-top: 0;
+}
+
+.block-row.with-image {
+  grid-template-columns: 64px 140px minmax(140px, 260px) auto auto 1fr;
+}
+
+.block-row img {
+  border-radius: 9px;
+}
+
+.block-name {
+  font-weight: 600;
+}
+
+.block-filter {
+  font: inherit;
+  color: var(--text);
+  background: #0f1013;
+  border: 1px solid var(--line-2);
+  border-radius: 7px;
+  padding: 6px 9px;
+  width: 240px;
+}
+
+.block-type {
+  border-top: 1px solid var(--line);
+}
+
+.block-type:first-child {
+  border-top: 0;
+}
+
+.block-type summary {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 14px;
+  padding: 12px 0;
+  cursor: pointer;
+}
+
+.block-type summary span {
+  color: var(--muted);
+}
+
+.block-type[open] summary {
+  padding-bottom: 4px;
+}
+
+.block-type .block-rows {
+  padding: 0 0 10px 194px;
 }

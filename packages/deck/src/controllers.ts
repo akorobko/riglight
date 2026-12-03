@@ -23,7 +23,7 @@ import type {
 import { blockLabel, hasBlock, presetChain } from './chain.ts';
 import type { Gesture, GestureOptions } from './gestures.ts';
 import type { RigControl } from './rig.ts';
-import { UPDATES_SETTINGS, type GlobalSettings } from './settings.ts';
+import { blockLook, UPDATES_SETTINGS, type GlobalSettings } from './settings.ts';
 import type { BankRow, BlockRef, Direction, KeySpec } from './specs.ts';
 
 /** Where a bank of the page shown is, and how far it can go. */
@@ -146,7 +146,10 @@ export function blockId(ctx: KeyContext, ref: BlockRef): number | undefined {
 
 interface BlockFacts {
   readonly type: string;
+  /** What the key calls the block: the name given to it, else its own ("Amp 1"). */
   readonly label: string;
+  /** The colour given to the block, if any. */
+  readonly tint: string | undefined;
   readonly bypassed: boolean | undefined;
   readonly channel: number | undefined;
   readonly channels: number | undefined;
@@ -163,6 +166,7 @@ function blockFacts(ctx: KeyContext, ref: BlockRef): BlockFacts {
     return {
       type: 'unknown',
       label: 'chain' in ref ? `Block ${String(ref.chain + 1)}` : 'Block',
+      tint: undefined,
       bypassed: undefined,
       channel: undefined,
       channels: undefined,
@@ -172,9 +176,11 @@ function blockFacts(ctx: KeyContext, ref: BlockRef): BlockFacts {
   }
   const info = ctx.rig.profile.block(id);
   const bypassed = store.value(T.bypassed(id));
+  const look = blockLook(ctx.settings, id);
   return {
     type: info.type,
-    label: blockLabel(info),
+    label: look.label ?? blockLabel(info),
+    tint: look.color,
     bypassed: typeof bypassed === 'boolean' ? bypassed : undefined,
     channel: num(store.value(T.channel(id))),
     channels: num(store.value(T.channels(id))),
@@ -357,8 +363,8 @@ export const CONTROLLERS: ControllerMap = {
       return {
         kind: 'block',
         type: b.type,
-        label: spec.label ?? b.label,
-        tint: spec.color,
+        label: b.label,
+        tint: b.tint,
         bypassed: b.bypassed,
         channel: b.channel,
         channels: b.channels,
@@ -394,8 +400,8 @@ export const CONTROLLERS: ControllerMap = {
       return {
         kind: 'blockChannel',
         type: b.type,
-        label: spec.label ?? b.label,
-        tint: spec.color,
+        label: b.label,
+        tint: b.tint,
         channel: b.channel,
         channels: b.channels,
         missing: b.missing,
@@ -590,7 +596,10 @@ export const CONTROLLERS: ControllerMap = {
         kind: 'page',
         direction: 'prev',
         name: 'Back',
-        title: id === undefined ? undefined : blockLabel(ctx.rig.profile.block(id)),
+        title:
+          id === undefined
+            ? undefined
+            : (blockLook(ctx.settings, id).label ?? blockLabel(ctx.rig.profile.block(id))),
         index: 1,
         count: 1,
       };

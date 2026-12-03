@@ -326,6 +326,7 @@ export class VirtualDeck {
       clock: systemClock,
       settings: () => this.settings,
       preview: (layout, page, keySize) => this.runtime?.preview(layout, page, keySize) ?? [],
+      previewBlocks: (ids, blocks) => this.runtime?.previewBlocks(ids, blocks, 96) ?? [],
       decks: () => this.runtime?.decks() ?? [],
       openRiglight: () => {
         this.show('riglight');

@@ -39,6 +39,8 @@ export interface DeviceProfile {
   readonly sceneCount: number;
   /** Where each fact comes from: "seen" (a capture), "doc" or "inferred". */
   readonly source: 'seen' | 'doc' | 'inferred';
+  /** The block types and their ID ranges (a Control Center list of every block). */
+  readonly blockTypes: readonly BlockType[];
   block(id: number): BlockInfo;
 }
 
@@ -138,6 +140,7 @@ export const AXE_FX_III: DeviceProfile = {
   presetCount: 1024,
   sceneCount: 8,
   source: 'seen',
+  blockTypes: AXE_FX_III_BLOCKS,
   block: axeBlocks,
 };
 
@@ -152,6 +155,7 @@ export const FM3: DeviceProfile = {
   presetCount: 512,
   sceneCount: 8,
   source: 'inferred',
+  blockTypes: AXE_FX_III_BLOCKS,
   block: axeBlocks,
 };
 
@@ -163,6 +167,7 @@ export const FM9: DeviceProfile = {
   presetCount: 512,
   sceneCount: 8,
   source: 'inferred',
+  blockTypes: AXE_FX_III_BLOCKS,
   block: axeBlocks,
 };
 

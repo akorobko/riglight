@@ -9,7 +9,14 @@ import { T, type DeviceProfile, type RigStore } from '@riglight/model';
 import { ACTIONS, type ActionKind } from './actions.ts';
 import { blockLabel, presetChain } from './chain.ts';
 import type { RigControl } from './rig.ts';
-import type { GlobalSettings, JsonObject, JsonValue, UpdatesSetting } from './settings.ts';
+import {
+  blockLook,
+  withBlockLook,
+  type GlobalSettings,
+  type JsonObject,
+  type JsonValue,
+  type UpdatesSetting,
+} from './settings.ts';
 import {
   cleanColor,
   cleanLabel,
@@ -245,8 +252,11 @@ const choice = (
   ...(help === undefined ? {} : { help }),
 });
 
-/** The Name and Colour fields of a key that takes them; `own` is what it shows without. */
-function customFields(c: Custom, own: string): InspectorField[] {
+/**
+ * The Name and Colour fields: `own` is what the key shows without them; `help` says whose they
+ * are (a block's apply on every key that shows it).
+ */
+function customFields(c: Custom, own: string, help: string): InspectorField[] {
   const colors: (readonly [InspectorValue, string])[] = [[null, 'Its own'], ...KEY_COLORS];
   if (c.color !== undefined && !KEY_COLORS.some(([v]) => v === c.color)) {
     colors.push([c.color, c.color]);
@@ -258,15 +268,21 @@ function customFields(c: Custom, own: string): InspectorField[] {
       value: c.label ?? null,
       options: [],
       text: { max: LABEL_MAX, placeholder: own },
-      help: 'Shown on the key instead. Leave empty for its own name.',
+      help,
     },
     { ...choice('color', 'Colour', c.color ?? null, colors), colors: true },
   ];
 }
 
+/** The block a block key shows now: its ID, or undefined for an empty place in the chain. */
+export function shownBlock(rig: RigControl, ref: BlockRef): number | undefined {
+  return 'id' in ref ? ref.id : presetChain(rig.store, rig.profile)[ref.chain]?.id;
+}
+
 function fieldsOf(input: InspectorInput): InspectorField[] {
   const spec = specFromAction(input.kind, input.settings);
   const fields = actionFields(input, spec);
+  const own = 'Shown on the key instead. Leave empty for its own name.';
   switch (spec.type) {
     case 'preset':
       return [
@@ -276,25 +292,33 @@ function fieldsOf(input: InspectorInput): InspectorField[] {
           spec.preset === undefined
             ? 'The loaded preset'
             : (presetName(input.rig.store, spec.preset) ?? presetNumber(spec.preset)),
+          own,
         ),
       ];
     case 'scene': {
       const name = str(input.rig.store.value(T.sceneName(spec.n - 1)))?.trim() ?? '';
-      return [...fields, ...customFields(spec, name === '' ? `Scene ${String(spec.n)}` : name)];
+      return [
+        ...fields,
+        ...customFields(spec, name === '' ? `Scene ${String(spec.n)}` : name, own),
+      ];
     }
     case 'block':
-    case 'blockChannel':
-      return [...fields, ...customFields(spec, blockName(input.rig, spec.block))];
+    case 'blockChannel': {
+      const id = shownBlock(input.rig, spec.block);
+      if (id === undefined) return fields;
+      const name = blockLabel(input.rig.profile.block(id));
+      return [
+        ...fields,
+        ...customFields(
+          blockLook(input.global, id),
+          name,
+          `For ${name} on every key that shows it. Every block is in the Control Center, Blocks.`,
+        ),
+      ];
+    }
     default:
       return fields;
   }
-}
-
-/** What a block key calls its block now, as the key shows it. */
-function blockName(rig: RigControl, ref: BlockRef): string {
-  if ('id' in ref) return blockLabel(rig.profile.block(ref.id));
-  const b = presetChain(rig.store, rig.profile)[ref.chain];
-  return b ? blockLabel(b) : `Block ${String(ref.chain + 1)}`;
 }
 
 function actionFields(input: InspectorInput, spec: KeySpec): InspectorField[] {
@@ -514,8 +538,8 @@ const KEYS: Readonly<Record<ActionKind, readonly string[]>> = {
   preset: ['preset', 'label', 'color'],
   'preset-step': ['direction'],
   scene: ['scene', 'label', 'color'],
-  block: ['block', 'label', 'color'],
-  'block-channel': ['block', 'channel', 'label', 'color'],
+  block: ['block'],
+  'block-channel': ['block', 'channel'],
   tuner: [],
   tempo: [],
   looper: ['button'],
@@ -567,6 +591,31 @@ export function changeSetting(
   >;
   if (value !== null) next[key] = value;
   return next;
+}
+
+/**
+ * The global settings after a block key's inspector changed the name or colour of the block it
+ * shows (blocks keep theirs in the global settings), or undefined for any other change.
+ */
+export function changeBlockLook(
+  kind: ActionKind,
+  settings: JsonObject,
+  rig: RigControl,
+  global: GlobalSettings,
+  key: string,
+  value: InspectorValue,
+): GlobalSettings | undefined {
+  if (kind !== 'block' && kind !== 'block-channel') return undefined;
+  if (key !== 'label' && key !== 'color') return undefined;
+  const spec = specFromAction(kind, settings);
+  if (spec.type !== 'block' && spec.type !== 'blockChannel') return undefined;
+  const id = shownBlock(rig, spec.block);
+  if (id === undefined) return undefined;
+  const text = typeof value === 'string' ? value : undefined;
+  if (key === 'color' && text !== undefined && text !== '' && cleanColor(text) === undefined) {
+    return undefined;
+  }
+  return withBlockLook(global, id, { ...blockLook(global, id), [key]: text });
 }
 
 /** The global settings after an inspector's change to one of GLOBAL_KEYS, or undefined. */

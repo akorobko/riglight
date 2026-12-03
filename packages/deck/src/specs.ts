@@ -31,13 +31,13 @@ export type KeySpec =
   | { readonly type: 'presetStep'; readonly direction: 'up' | 'down' }
   /** Scene 1 to 8. */
   | ({ readonly type: 'scene'; readonly n: number } & Custom)
-  | ({ readonly type: 'block'; readonly block: BlockRef } & Custom)
+  | { readonly type: 'block'; readonly block: BlockRef }
   /** Picks channel 0-3 (A to D) of a block; undefined: steps to the next one. */
-  | ({
+  | {
       readonly type: 'blockChannel';
       readonly block: BlockRef;
       readonly channel?: number | undefined;
-    } & Custom)
+    }
   | { readonly type: 'tuner' }
   | { readonly type: 'tempo' }
   | { readonly type: 'looper'; readonly button: LooperButton }
@@ -62,9 +62,10 @@ export type KeySpec =
     };
 
 /**
- * What a person may change about how a preset, scene or block key looks: its name (PEQ 2 shown
- * as "Cut") and its colour, in place of the block category's, the preset blue or the scene
- * green.
+ * What a person may change about how a key or a block looks: its name (PEQ 2 shown as "Cut")
+ * and its colour, in place of the block category's, the preset blue or the scene green. Preset
+ * and scene keys keep theirs per key; blocks keep theirs in the global settings (`blocks`), so
+ * every key that shows the block uses them.
  */
 export interface Custom {
   readonly label?: string | undefined;
@@ -75,8 +76,8 @@ export interface Custom {
 /** The longest custom name a key takes. */
 export const LABEL_MAX = 16;
 
-/** The key types that take a custom name and colour. */
-export const CUSTOM_TYPES = ['preset', 'scene', 'block', 'blockChannel'] as const;
+/** The key types that take a name and colour of their own (blocks: see `blocks` in settings). */
+export const CUSTOM_TYPES = ['preset', 'scene'] as const;
 
 /** The custom name and colour of a spec, if it has any. */
 export function customOf(spec: KeySpec): Custom {
@@ -166,8 +167,7 @@ function blockFrom(settings: JsonObject): BlockRef {
  * | Looper          | `button` record, play, undo, once, reverse, half (record)            |
  * | Page            | `go` next, previous, home, or a page number from 1 (next)            |
  *
- * Preset, Scene, Block and Block Channel also take `label` (a name of their own) and `color`
- * ("#rrggbb").
+ * Preset and Scene also take `label` (a name of their own) and `color` ("#rrggbb").
  */
 export function specFromAction(kind: ActionKind, settings: JsonObject): KeySpec {
   switch (kind) {
@@ -181,13 +181,12 @@ export function specFromAction(kind: ActionKind, settings: JsonObject): KeySpec 
     case 'scene':
       return { type: 'scene', n: int(settings.scene, 1, 8) ?? 1, ...customFrom(settings) };
     case 'block':
-      return { type: 'block', block: blockFrom(settings), ...customFrom(settings) };
+      return { type: 'block', block: blockFrom(settings) };
     case 'block-channel':
       return {
         type: 'blockChannel',
         block: blockFrom(settings),
         channel: channelFrom(settings.channel),
-        ...customFrom(settings),
       };
     case 'tuner':
       return { type: 'tuner' };
@@ -254,15 +253,15 @@ export function readSpec(v: JsonValue | undefined): KeySpec | undefined {
     }
     case 'block': {
       const block = blockRef(v.block);
-      return block && { type: 'block', block, ...customFrom(v) };
+      return block && { type: 'block', block };
     }
     case 'blockChannel': {
       const block = blockRef(v.block);
       if (!block) return undefined;
       const channel = int(v.channel, 0, 3);
       return channel === undefined
-        ? { type: 'blockChannel', block, ...customFrom(v) }
-        : { type: 'blockChannel', block, channel, ...customFrom(v) };
+        ? { type: 'blockChannel', block }
+        : { type: 'blockChannel', block, channel };
     }
     case 'looper': {
       const button = oneOf(v.button, LOOPER_BUTTONS);

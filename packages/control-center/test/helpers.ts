@@ -41,6 +41,7 @@ export class TestHost implements ControlCenterHost {
   current: GlobalSettings = DEFAULT_SETTINGS;
   saved: JsonObject[] = [];
   preview?: NonNullable<ControlCenterHost['preview']>;
+  previewBlocks?: NonNullable<ControlCenterHost['previewBlocks']>;
 
   settings(): GlobalSettings {
     return this.current;
