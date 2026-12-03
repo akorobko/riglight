@@ -163,10 +163,9 @@ test('Blocks: a name and a colour for a block, on every key that shows it', asyn
   await expect(amp.locator('img')).toBeVisible();
   await amp.getByRole('textbox', { name: 'Name of Amp 1' }).fill('Plexi');
   await amp.getByRole('button', { name: 'Colour of Amp 1' }).click();
-  const swatches = page.locator('.color-grid .swatch');
-  await expect(swatches).toHaveCount(45);
-  await swatches.nth(14).click();
-  await expect(swatches.nth(14)).toHaveAttribute('aria-checked', 'true');
+  // A click in the colour field picks that colour (an orange, a third of the way down).
+  await page.getByRole('slider', { name: 'Colour field' }).click({ position: { x: 30, y: 75 } });
+  await expect(page.getByRole('textbox', { name: 'Hex colour' })).toHaveValue(/^#f[0-9a-f]{5}$/);
   await page.screenshot({
     path: join(RENDERS, 'control-center', 'blocks-palette.png'),
     clip: { x: 0, y: 0, width: 1440, height: 760 },
