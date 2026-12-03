@@ -76,6 +76,13 @@ test('every model has its own layout: the Mini shows its pages', async ({ page }
   await page.getByRole('tab', { name: 'Mini · 3 × 2' }).click();
   await expect(page.locator('.cell')).toHaveCount(6);
   await expect(page.getByRole('tab', { name: 'Scenes' })).toBeVisible();
+  // Keys stay key-sized: three columns don't stretch across a wide window.
+  const box = await page.locator('.cell-key').first().boundingBox();
+  expect(box?.width).toBeLessThanOrEqual(140);
+  await page.screenshot({
+    path: join(RENDERS, 'control-center', 'layout-mini.png'),
+    clip: { x: 0, y: 0, width: 1440, height: 700 },
+  });
 });
 
 test('keys given other actions in the app are marked, with the ways back', async ({ page }) => {
