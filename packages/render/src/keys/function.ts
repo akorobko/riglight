@@ -34,13 +34,16 @@ export function litLook(theme: Theme, color: string): Look {
   const base = theme.normal.background;
   if (theme.vivid === true) {
     const background = padFor(color);
-    const subtext = mix(color, '#ffffff', 0.7);
-    return {
-      background,
-      text: '#ffffff',
-      subtext: contrast(subtext, background) >= 3 ? subtext : '#ffffff',
-      offline: false,
-    };
+    // The small text: a light tint of the colour, as light as 4.5:1 on the pad needs.
+    let subtext: Hex = '#ffffff';
+    for (const t of [0.7, 0.8, 0.9]) {
+      const c = mix(color, '#ffffff', t);
+      if (contrast(c, background) >= 4.5) {
+        subtext = c;
+        break;
+      }
+    }
+    return { background, text: '#ffffff', subtext, offline: false };
   }
   return {
     background: mix(color, base, 0.72),

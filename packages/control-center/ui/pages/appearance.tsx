@@ -12,6 +12,7 @@ const KEY_FPS_LIMIT = 10;
 const THEMES: readonly Choice<ThemeName>[] = [
   { value: 'dark', label: 'Dark' },
   { value: 'high-contrast', label: 'High contrast' },
+  { value: 'colourful', label: 'Colourful' },
 ];
 
 export function AppearancePage(props: PageProps): JSX.Element {

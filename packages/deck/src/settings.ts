@@ -68,7 +68,7 @@ export interface DetailSettings {
   readonly timeoutSec: number;
 }
 
-export type ThemeName = 'dark' | 'high-contrast';
+export type ThemeName = 'dark' | 'high-contrast' | 'colourful';
 
 export interface GlobalSettings {
   readonly version: typeof SETTINGS_VERSION;
@@ -161,7 +161,7 @@ export function readGlobalSettings(stored: unknown): ReadSettings {
     detail: {
       timeoutSec: read.int('detail.timeoutSec', d.detail.timeoutSec, 0, 600),
     },
-    theme: read.choice('theme', d.theme, ['dark', 'high-contrast'] as const),
+    theme: read.choice('theme', d.theme, ['dark', 'high-contrast', 'colourful'] as const),
     layouts: readLayouts(data.layouts, problems),
   };
 

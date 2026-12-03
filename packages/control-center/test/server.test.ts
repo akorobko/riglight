@@ -155,7 +155,7 @@ describe('the Control Center server', () => {
     });
     expect(reply.result).toMatchObject({
       settings: { theme: 'dark' },
-      problems: ['theme: expected one of dark, high-contrast'],
+      problems: ['theme: expected one of dark, high-contrast, colourful'],
     });
     expect(host.saved).toEqual([]);
   });
