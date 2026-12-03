@@ -42,6 +42,8 @@ const DRAG_KEY = 'application/x-riglight-key';
 const DRAG_CELL = 'application/x-riglight-cell';
 /** How often the key images are drawn again (names, bypass, the tuner). */
 const PREVIEW_MS = 1000;
+/** The widest a key cell gets, in px (about the XL's in a wide window). */
+const KEY_CELL_MAX = 140;
 
 /** The deck models the builder offers (as LAYOUT_MODELS in packages/deck). */
 const MODELS: readonly {
@@ -151,7 +153,11 @@ export function LayoutPage(props: PageProps): JSX.Element {
           <section class="card deck-card" aria-label={`Page ${current.name}`}>
             <div
               class="deck-grid"
-              style={{ gridTemplateColumns: `repeat(${String(layout.columns)}, minmax(0, 1fr))` }}
+              style={{
+                gridTemplateColumns: `repeat(${String(layout.columns)}, minmax(0, 1fr))`,
+                // Keys no bigger than on the XL: a Mini's 3 columns don't fill a wide window.
+                maxWidth: `${String(layout.columns * KEY_CELL_MAX + (layout.columns - 1) * 10)}px`,
+              }}
             >
               {current.keys.map((k, i) => (
                 <KeyCell
