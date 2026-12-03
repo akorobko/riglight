@@ -4,6 +4,13 @@ Each `## x.y.z` section is the release notes of that version, word for word.
 
 ## Unreleased
 
+- A hold on the page key goes back a page; on the first page it still leaves the Riglight
+  profile.
+- The tuner key says TUNER, without the 5-pin cable note.
+- Brighter small labels on the dark theme, and a larger PRESET label on preset keys.
+- A held Preset Up/Down key can no longer keep scrolling when the app loses its key up.
+- The layout builder says what its reset does and which keys a layout reaches.
+
 ## 0.1.0
 
 The first release. Riglight is open source under the MIT licence.
