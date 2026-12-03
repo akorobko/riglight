@@ -35,6 +35,12 @@ export interface KeyState {
   readonly offline?: boolean | undefined;
   /** Sent, not confirmed by the unit yet: dashed frame. */
   readonly pending?: boolean | undefined;
+  /**
+   * A colour the person picked for the key ("#rrggbb"), in place of its own: a block's
+   * category colour, the preset blue, the scene green. Keys without a colour of their own
+   * ignore it.
+   */
+  readonly tint?: string | undefined;
 }
 
 export interface Look extends StateTokens {

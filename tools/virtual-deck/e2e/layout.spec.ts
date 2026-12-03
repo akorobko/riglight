@@ -125,3 +125,63 @@ test('Home, Clear page and the Home key', async ({ page }) => {
   await bar(page).getByRole('button', { name: 'Save' }).click();
   await shows(page, 'riglight:6,0', { kind: 'scene', n: 7 });
 });
+
+test('a key with a name and a colour of its own', async ({ page }) => {
+  await openLayout(page);
+  await cell(page, 6).click();
+  await page.getByRole('textbox', { name: 'Key name' }).fill('Big solo');
+  await page.getByRole('button', { name: 'Key colour' }).click();
+  await page.getByRole('textbox', { name: 'Hex colour' }).fill('#ff9f43');
+  await expect(page.getByRole('radio', { name: '#ff9f43' })).toHaveCount(0);
+  await expect(cell(page, 6)).toHaveAccessibleName(/Scene 7: “Big solo”/);
+  await page.screenshot({
+    path: join(RENDERS, 'control-center', 'layout-custom-key.png'),
+    clip: { x: 0, y: 0, width: 1440, height: 1000 },
+  });
+  await bar(page).getByRole('button', { name: 'Save' }).click();
+  await shows(page, 'riglight:6,0', {
+    kind: 'scene',
+    n: 7,
+    name: 'Big solo',
+    tint: '#ff9f43',
+  });
+  await expect(bar(page)).toBeHidden();
+  // Its own name and colour again.
+  await page.getByRole('textbox', { name: 'Key name' }).fill('');
+  await page.getByRole('button', { name: 'Key colour' }).click();
+  await page.getByRole('button', { name: 'Its own colour' }).click();
+  await expect(cell(page, 6)).toHaveAccessibleName(/Scene 7$/);
+  await bar(page).getByRole('button', { name: 'Save' }).click();
+  await shows(page, 'riglight:6,0', { kind: 'scene', n: 7 });
+});
+
+test('Blocks: a name and a colour for a block, on every key that shows it', async ({ page }) => {
+  const r = await page.request.get('/api/control-center?section=blocks');
+  await page.goto(((await r.json()) as { url: string }).url);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Blocks');
+  const amp = page.locator('.block-row[data-block="58"]').first();
+  await expect(amp.locator('img')).toBeVisible();
+  await amp.getByRole('textbox', { name: 'Name of Amp 1' }).fill('Plexi');
+  await amp.getByRole('button', { name: 'Colour of Amp 1' }).click();
+  // A click in the colour field picks that colour (an orange, a third of the way down).
+  await page.getByRole('slider', { name: 'Colour field' }).click({ position: { x: 30, y: 75 } });
+  await expect(page.getByRole('textbox', { name: 'Hex colour' })).toHaveValue(/^#f[0-9a-f]{5}$/);
+  await page.screenshot({
+    path: join(RENDERS, 'control-center', 'blocks-palette.png'),
+    clip: { x: 0, y: 0, width: 1440, height: 760 },
+  });
+  // Every block, by type, found by name.
+  await page.getByRole('searchbox', { name: 'Find a block' }).fill('peq 2');
+  const peq = page.locator('.block-type[open] .block-row[data-block="55"]');
+  await peq.getByRole('textbox', { name: 'Name of PEQ 2' }).fill('Cut');
+  await page.getByRole('searchbox', { name: 'Find a block' }).fill('');
+  await page.keyboard.press('Escape');
+  await page.screenshot({ path: join(RENDERS, 'control-center', 'blocks.png'), fullPage: true });
+  await bar(page).getByRole('button', { name: 'Save' }).click();
+  await expect(bar(page)).toBeHidden();
+  await shows(page, 'riglight:1,1', { kind: 'block', label: 'Plexi' });
+  // Reset all: every block has its own name and colour again.
+  await page.getByRole('button', { name: 'Reset all blocks' }).click();
+  await bar(page).getByRole('button', { name: 'Save' }).click();
+  await shows(page, 'riglight:1,1', { kind: 'block', label: 'Amp 1' });
+});

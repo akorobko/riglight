@@ -47,6 +47,23 @@ test('a Block key follows a place in the chain, or keeps one block', async ({ pa
   await shows(page, 'own:1,1', { kind: 'block', label: 'Amp 1' });
 });
 
+test('a Block key takes a name and a colour of its own', async ({ page }) => {
+  await inspect(page, 'own', 'own:1,1');
+  const pi = panel(page);
+  const name = pi.getByRole('textbox', { name: 'Name' });
+  await expect(name).toHaveAttribute('placeholder', 'Amp 1');
+  await name.fill('Crunch');
+  await name.press('Enter');
+  await pi.getByRole('radio', { name: 'Red' }).click();
+  await shows(page, 'own:1,1', { kind: 'block', label: 'Crunch', tint: '#ff5a4f' });
+  await expect(pi.getByRole('radio', { name: 'Red' })).toHaveAttribute('aria-checked', 'true');
+  await shot(page, SHOTS, 'block-custom');
+  await name.fill('');
+  await name.press('Enter');
+  await pi.getByRole('radio', { name: 'Its own' }).click();
+  await shows(page, 'own:1,1', { kind: 'block', label: 'Amp 1' });
+});
+
 test('the Status key sets Updates for every key', async ({ page }) => {
   await inspect(page, 'own', 'own:0,3');
   const updates = panel(page).getByLabel('Updates');

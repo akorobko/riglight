@@ -8,6 +8,7 @@
 // build are read as far as they go but never written back, so a downgrade cannot destroy them.
 
 import { gridOf, readLayout, type Layout } from './layout.ts';
+import { cleanColor, cleanLabel } from './specs.ts';
 
 export type JsonValue =
   string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
@@ -68,7 +69,7 @@ export interface DetailSettings {
   readonly timeoutSec: number;
 }
 
-export type ThemeName = 'dark' | 'high-contrast';
+export type ThemeName = 'dark' | 'high-contrast' | 'colourful';
 
 export interface GlobalSettings {
   readonly version: typeof SETTINGS_VERSION;
@@ -82,6 +83,43 @@ export interface GlobalSettings {
    * built-in layout (layout.ts).
    */
   readonly layouts: Readonly<Record<string, Layout>>;
+  /**
+   * Names and colours given to blocks, by block ID ("58": Amp 1): every key that shows the
+   * block uses them, on every page and in every preset.
+   */
+  readonly blocks: Readonly<Record<string, BlockLook>>;
+}
+
+/** A block's own name and colour; a field left out keeps the block's. */
+export interface BlockLook {
+  readonly label?: string | undefined;
+  /** "#rrggbb". */
+  readonly color?: string | undefined;
+}
+
+/** The name and colour given to a block, if any. */
+export function blockLook(settings: GlobalSettings, id: number): BlockLook {
+  return settings.blocks[String(id)] ?? {};
+}
+
+/** The settings with a block's name and colour changed; an empty look removes the entry. */
+export function withBlockLook(
+  settings: GlobalSettings,
+  id: number,
+  look: BlockLook,
+): GlobalSettings {
+  const label = cleanLabel(look.label);
+  const color = cleanColor(look.color);
+  const blocks = Object.fromEntries(
+    Object.entries(settings.blocks).filter(([k]) => k !== String(id)),
+  );
+  if (label !== undefined || color !== undefined) {
+    blocks[String(id)] = {
+      ...(label === undefined ? {} : { label }),
+      ...(color === undefined ? {} : { color }),
+    };
+  }
+  return { ...settings, blocks };
 }
 
 export const DEFAULT_SETTINGS: GlobalSettings = {
@@ -92,6 +130,7 @@ export const DEFAULT_SETTINGS: GlobalSettings = {
   detail: { timeoutSec: 20 },
   theme: 'dark',
   layouts: {},
+  blocks: {},
 };
 
 export interface ReadSettings {
@@ -161,8 +200,9 @@ export function readGlobalSettings(stored: unknown): ReadSettings {
     detail: {
       timeoutSec: read.int('detail.timeoutSec', d.detail.timeoutSec, 0, 600),
     },
-    theme: read.choice('theme', d.theme, ['dark', 'high-contrast'] as const),
+    theme: read.choice('theme', d.theme, ['dark', 'high-contrast', 'colourful'] as const),
     layouts: readLayouts(data.layouts, problems),
+    blocks: readBlocks(data.blocks, problems),
   };
 
   const changed =
@@ -185,6 +225,30 @@ function readLayouts(v: JsonValue | undefined, problems: string[]): Record<strin
     }
     const layout = readLayout(stored, grid.columns, grid.rows, problems, `layouts.${key}`);
     if (layout) out[key] = layout;
+  }
+  return out;
+}
+
+function readBlocks(v: JsonValue | undefined, problems: string[]): Record<string, BlockLook> {
+  if (v === undefined) return {};
+  if (!isObject(v)) {
+    problems.push('blocks: expected an object');
+    return {};
+  }
+  const out: Record<string, BlockLook> = {};
+  for (const [key, stored] of Object.entries(v)) {
+    const id = /^\d{1,3}$/.test(key) ? Number(key) : -1;
+    if (id < 0 || id > 255 || !isObject(stored)) {
+      problems.push(`blocks.${key}: not a block`);
+      continue;
+    }
+    const label = cleanLabel(stored.label);
+    const color = cleanColor(stored.color);
+    if (label === undefined && color === undefined) continue;
+    out[String(id)] = {
+      ...(label === undefined ? {} : { label }),
+      ...(color === undefined ? {} : { color }),
+    };
   }
   return out;
 }

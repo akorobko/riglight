@@ -27,10 +27,10 @@ export type DetailControl = 'block' | 'channel' | 'back';
 export type KeySpec =
   | { readonly type: 'empty' }
   /** A fixed preset (0-based, as the unit counts); undefined: the loaded one. */
-  | { readonly type: 'preset'; readonly preset?: number | undefined }
+  | ({ readonly type: 'preset'; readonly preset?: number | undefined } & Custom)
   | { readonly type: 'presetStep'; readonly direction: 'up' | 'down' }
   /** Scene 1 to 8. */
-  | { readonly type: 'scene'; readonly n: number }
+  | ({ readonly type: 'scene'; readonly n: number } & Custom)
   | { readonly type: 'block'; readonly block: BlockRef }
   /** Picks channel 0-3 (A to D) of a block; undefined: steps to the next one. */
   | {
@@ -60,6 +60,57 @@ export type KeySpec =
       readonly control: DetailControl;
       readonly channel?: number | undefined;
     };
+
+/**
+ * What a person may change about how a key or a block looks: its name (PEQ 2 shown as "Cut")
+ * and its colour, in place of the block category's, the preset blue or the scene green. Preset
+ * and scene keys keep theirs per key; blocks keep theirs in the global settings (`blocks`), so
+ * every key that shows the block uses them.
+ */
+export interface Custom {
+  readonly label?: string | undefined;
+  /** "#rrggbb". */
+  readonly color?: string | undefined;
+}
+
+/** The longest custom name a key takes. */
+export const LABEL_MAX = 16;
+
+/** The key types that take a name and colour of their own (blocks: see `blocks` in settings). */
+export const CUSTOM_TYPES = ['preset', 'scene'] as const;
+
+/** The custom name and colour of a spec, if it has any. */
+export function customOf(spec: KeySpec): Custom {
+  if (!(CUSTOM_TYPES as readonly string[]).includes(spec.type)) return {};
+  const { label, color } = spec as Custom;
+  return {
+    ...(label === undefined ? {} : { label }),
+    ...(color === undefined ? {} : { color }),
+  };
+}
+
+/** A usable custom name: trimmed, at most LABEL_MAX characters; undefined when empty. */
+export function cleanLabel(v: JsonValue | undefined): string | undefined {
+  if (typeof v !== 'string') return undefined;
+  const s = v.trim().replace(/\s+/g, ' ').slice(0, LABEL_MAX).trim();
+  return s === '' ? undefined : s;
+}
+
+/** "#rrggbb" in lower case; undefined when it is not a colour. */
+export function cleanColor(v: JsonValue | undefined): string | undefined {
+  return typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v.trim())
+    ? v.trim().toLowerCase()
+    : undefined;
+}
+
+function customFrom(v: JsonObject): Custom {
+  const label = cleanLabel(v.label);
+  const color = cleanColor(v.color);
+  return {
+    ...(label === undefined ? {} : { label }),
+    ...(color === undefined ? {} : { color }),
+  };
+}
 
 /** Where a page key goes: a page (from 0), the layout's Home page or the previous page. */
 export type PageTarget = number | 'home' | 'previous';
@@ -115,18 +166,20 @@ function blockFrom(settings: JsonObject): BlockRef {
  * | Block Channel   | as Block, and `channel` A-D (none: the next channel)                 |
  * | Looper          | `button` record, play, undo, once, reverse, half (record)            |
  * | Page            | `go` next, previous, home, or a page number from 1 (next)            |
+ *
+ * Preset and Scene also take `label` (a name of their own) and `color` ("#rrggbb").
  */
 export function specFromAction(kind: ActionKind, settings: JsonObject): KeySpec {
   switch (kind) {
     case 'preset':
-      return { type: 'preset', preset: int(settings.preset, 0, 1023) };
+      return { type: 'preset', preset: int(settings.preset, 0, 1023), ...customFrom(settings) };
     case 'preset-step':
       return {
         type: 'presetStep',
         direction: oneOf(settings.direction, ['up', 'down'] as const) ?? 'up',
       };
     case 'scene':
-      return { type: 'scene', n: int(settings.scene, 1, 8) ?? 1 };
+      return { type: 'scene', n: int(settings.scene, 1, 8) ?? 1, ...customFrom(settings) };
     case 'block':
       return { type: 'block', block: blockFrom(settings) };
     case 'block-channel':
@@ -186,7 +239,9 @@ export function readSpec(v: JsonValue | undefined): KeySpec | undefined {
       return { type: v.type };
     case 'preset': {
       const preset = int(v.preset, 0, 1023);
-      return preset === undefined ? { type: 'preset' } : { type: 'preset', preset };
+      return preset === undefined
+        ? { type: 'preset', ...customFrom(v) }
+        : { type: 'preset', preset, ...customFrom(v) };
     }
     case 'presetStep': {
       const direction = oneOf(v.direction, ['up', 'down'] as const);
@@ -194,7 +249,7 @@ export function readSpec(v: JsonValue | undefined): KeySpec | undefined {
     }
     case 'scene': {
       const n = int(v.n, 1, 8);
-      return n === undefined ? undefined : { type: 'scene', n };
+      return n === undefined ? undefined : { type: 'scene', n, ...customFrom(v) };
     }
     case 'block': {
       const block = blockRef(v.block);

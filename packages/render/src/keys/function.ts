@@ -2,7 +2,7 @@
 // top, one big word or symbol in the middle, a caption at the bottom. "Lit" keys (the active
 // scene, a lit looper button) take a tint of their colour on the pad.
 
-import { mix } from '../color.ts';
+import { contrast, mix, type Hex } from '../color.ts';
 import {
   background,
   CANVAS,
@@ -20,9 +20,31 @@ import type { Theme } from '../theme.ts';
 export const CENTER = CANVAS / 2;
 export const WIDTH = CANVAS - 2 * 7;
 
+/** `color` darkened just enough for white text on it at 4.5:1 (WCAG AA). */
+export function padFor(color: string): Hex {
+  let pad = mix(color, '#000000', 0);
+  for (let t = 0.05; contrast(pad, '#ffffff') < 4.5 && t <= 1; t += 0.05) {
+    pad = mix(color, '#000000', t);
+  }
+  return pad;
+}
+
 /** Colours of a key lit in `color`: a dark tint of it on the pad, white text. */
 export function litLook(theme: Theme, color: string): Look {
   const base = theme.normal.background;
+  if (theme.vivid === true) {
+    const background = padFor(color);
+    // The small text: a light tint of the colour, as light as 4.5:1 on the pad needs.
+    let subtext: Hex = '#ffffff';
+    for (const t of [0.7, 0.8, 0.9]) {
+      const c = mix(color, '#ffffff', t);
+      if (contrast(c, background) >= 4.5) {
+        subtext = c;
+        break;
+      }
+    }
+    return { background, text: '#ffffff', subtext, offline: false };
+  }
   return {
     background: mix(color, base, 0.72),
     text: theme.lit.text,
@@ -39,8 +61,18 @@ export function functionLook(
   theme: Theme,
   s: KeyState & { readonly lit?: boolean | undefined; readonly color?: string | undefined },
 ): Look {
-  if (s.offline === true || s.lit !== true) return look(theme, s);
-  return litLook(theme, s.color ?? theme.lit.frame);
+  if (s.offline === true) return look(theme, s);
+  if (s.lit !== true) {
+    const l = look(theme, s);
+    const own = s.tint ?? s.color;
+    // Colourful: an unlit key keeps a faint tint of its colour.
+    if (theme.vivid === true && own !== undefined) {
+      return { ...l, background: mix(own, l.background, 0.86), subtext: mix(own, l.subtext, 0.65) };
+    }
+    // A key with a colour the person picked shows it while unlit too, in its small text.
+    return s.tint === undefined ? l : { ...l, subtext: mix(s.tint, l.text, 0.2) };
+  }
+  return litLook(theme, s.tint ?? s.color ?? theme.lit.frame);
 }
 
 /**

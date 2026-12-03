@@ -78,6 +78,12 @@ export interface Theme {
     readonly large: number;
     readonly display: number;
   };
+  /**
+   * Lit keys fill with their colour at full strength, as dark as white text needs, and unlit
+   * keys keep a faint tint of theirs (the Colourful theme). Otherwise a lit key shows a dark
+   * tint of its colour and an unlit one the plain background.
+   */
+  readonly vivid?: boolean;
   /** Pending frame width and dash, in px. */
   readonly frame: {
     readonly pending: number;
@@ -142,7 +148,33 @@ export const HIGH_CONTRAST: Theme = {
   frame: { pending: 4, dash: [10, 6] },
 };
 
+/**
+ * Colourful: lit keys in their full colour (as dark as it takes for white text at 4.5:1 or
+ * better), unlit keys with a faint tint of theirs, brighter accents.
+ */
+export const COLOURFUL: Theme = {
+  ...DARK,
+  name: 'colourful',
+  normal: { background: '#101216', text: '#ffffff', subtext: '#c3cad4' },
+  accent: { ...DARK.accent, preset: '#3d8bff', scene: '#22c55e' },
+  blocks: {
+    amp: '#ff5a2e',
+    drive: '#ffb020',
+    cab: '#d2955a',
+    dynamics: '#9bd12b',
+    eq: '#20d07a',
+    modulation: '#a66bff',
+    pitch: '#ff4fa3',
+    delay: '#3d8bff',
+    reverb: '#14c8d0',
+    looper: '#ff3b3b',
+    utility: '#9aa4b1',
+  },
+  vivid: true,
+};
+
 export const THEMES: Readonly<Record<string, Theme>> = {
   [DARK.name]: DARK,
   [HIGH_CONTRAST.name]: HIGH_CONTRAST,
+  [COLOURFUL.name]: COLOURFUL,
 };

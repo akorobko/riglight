@@ -9,7 +9,16 @@ import { useEffect, useState } from 'preact/hooks';
 import type { BankRow, BlockRef, JsonObject, KeySpec, Layout } from '@riglight/deck';
 import type { BlockChoice, DeckSlotsJson } from '../../src/protocol.ts';
 import type { PageProps } from '../app.tsx';
-import { Button, Card, Field, Page, Select, TextInput, type Choice } from '../components.tsx';
+import {
+  Button,
+  Card,
+  ColorPicker,
+  Field,
+  Page,
+  Select,
+  TextInput,
+  type Choice,
+} from '../components.tsx';
 import {
   addPage,
   clearPage,
@@ -585,6 +594,16 @@ export function keyLabel(
   pages: readonly string[],
   blocks: readonly BlockChoice[],
 ): string {
+  const base = baseLabel(spec, pages, blocks);
+  const custom = hasCustom(spec) ? spec.label : undefined;
+  return custom === undefined ? base : `${base}: “${custom}”`;
+}
+
+function baseLabel(
+  spec: KeySpec,
+  pages: readonly string[],
+  blocks: readonly BlockChoice[],
+): string {
   switch (spec.type) {
     case 'empty':
       return 'Empty';
@@ -832,13 +851,73 @@ function BlockFields(props: {
   );
 }
 
+/** The longest custom name (LABEL_MAX in packages/deck). */
+const LABEL_MAX = 16;
+
+type CustomSpec = Extract<KeySpec, { type: 'preset' | 'scene' }>;
+
+/** Preset and scene keys take a name and colour of their own; blocks keep theirs in Blocks. */
+function hasCustom(spec: KeySpec): spec is CustomSpec {
+  return spec.type === 'preset' || spec.type === 'scene';
+}
+
+/** The key's name and colour of its own: a text box and a row of swatches. */
+function CustomFields(props: {
+  readonly spec: CustomSpec;
+  readonly onChange: (spec: KeySpec) => void;
+}): JSX.Element {
+  const { spec, onChange } = props;
+  const set = (key: 'label' | 'color', value: string | undefined): void => {
+    const rest = Object.fromEntries(Object.entries(spec).filter(([k]) => k !== key));
+    onChange((value === undefined ? rest : { ...rest, [key]: value }) as KeySpec);
+  };
+  return (
+    <>
+      <Field label="Key name" help="Shown on the key instead of its own name.">
+        <TextInput
+          label="Key name"
+          value={spec.label ?? ''}
+          placeholder="Its own name"
+          onChange={(v) => {
+            const t = v.slice(0, LABEL_MAX);
+            set('label', t.trim() === '' ? undefined : t);
+          }}
+        />
+      </Field>
+      <div class="field">
+        <span class="field-label">Key colour</span>
+        <span class="field-control">
+          <ColorPicker
+            label="Key colour"
+            value={spec.color}
+            onChange={(color) => {
+              set('color', color);
+            }}
+          />
+        </span>
+      </div>
+    </>
+  );
+}
+
 function KeySettings(props: {
   readonly spec: KeySpec;
   readonly pages: readonly string[];
   readonly blocks: readonly BlockChoice[];
   readonly onChange: (spec: KeySpec) => void;
 }): JSX.Element {
-  const { spec, onChange } = props;
+  const { spec } = props;
+  // A change that keeps the kind of key keeps its name and colour.
+  const onChange = (next: KeySpec): void => {
+    if (hasCustom(spec) && next.type === spec.type) {
+      const { label, color } = spec;
+      props.onChange({
+        ...(label === undefined ? {} : { label }),
+        ...(color === undefined ? {} : { color }),
+        ...next,
+      });
+    } else props.onChange(next);
+  };
   const help = KIND_HELP[spec.type];
   return (
     <div class="form stacked">
@@ -978,6 +1057,13 @@ function KeySettings(props: {
             }}
           />
         </Field>
+      )}
+      {hasCustom(spec) && <CustomFields spec={spec} onChange={props.onChange} />}
+      {(spec.type === 'block' || spec.type === 'blockChannel') && (
+        <p class="field-help">
+          A block’s name and colour are the same on every key: set them in{' '}
+          <a href="#blocks">Blocks</a>.
+        </p>
       )}
     </div>
   );

@@ -28,6 +28,7 @@ import {
   readGlobalSettings,
   readLayout,
   SILENT,
+  toJson,
   type DeckSlots,
   type GlobalSettings,
   type Layout,
@@ -37,12 +38,14 @@ import {
   type RigConnection,
 } from '@riglight/deck';
 import { systemClock, type Clock } from '@riglight/midi';
-import { keyOf, type Key } from '@riglight/model';
+import { keyOf, type BlockInfo, type Key } from '@riglight/model';
 import type { Diagnostics } from './diagnostics.ts';
 import {
   RPC_ERRORS,
   RPC_PATH,
   TOPICS,
+  type BlockChoice,
+  type BlockListResult,
   type HelloResult,
   type Method,
   type Methods,
@@ -55,6 +58,19 @@ import {
 } from './protocol.ts';
 import { trySelect } from './select.ts';
 import { setupChecks } from './setup.ts';
+
+/** Blocks every preset has, which no key turns on or off: not in the Blocks section. */
+const FIXED_BLOCK_TYPES: ReadonlySet<string> = new Set([
+  'control',
+  'tuner',
+  'irCapture',
+  'input',
+  'output',
+  'midiBlock',
+  'footController',
+  'presetFc',
+  'rta',
+]);
 
 /** What the Control Center needs from the plugin. */
 export interface ControlCenterHost {
@@ -70,6 +86,8 @@ export interface ControlCenterHost {
   readonly clock?: Clock;
   /** Draws a page of a layout as the deck would show it now (the layout builder's preview). */
   preview?(layout: Layout, page: number, keySize: number): readonly string[];
+  /** Block keys with a draft's block names and colours (the Blocks section's preview). */
+  previewBlocks?(ids: readonly number[], blocks: GlobalSettings['blocks']): readonly string[];
   /** The decks that show Riglight Slots, and their keys without one. */
   decks?(): readonly DeckSlots[];
   /** Switches a deck to its Riglight profile; false when there is none for it. */
@@ -445,6 +463,31 @@ export class ControlCenterServer {
         label: blockLabel(b),
       })),
     }),
+    'blocks.list': (): BlockListResult => {
+      const { profile, store } = this.host.rig;
+      const choice = (b: BlockInfo): BlockChoice => ({ id: b.id, label: blockLabel(b) });
+      return {
+        loaded: presetChain(store, profile).map(choice),
+        types: profile.blockTypes
+          .filter((t) => !FIXED_BLOCK_TYPES.has(t.type))
+          .map((t) => ({
+            name: t.name,
+            blocks: Array.from({ length: t.count }, (_, i) => choice(profile.block(t.first + i))),
+          })),
+      };
+    },
+    'blocks.preview': (_c, params): PreviewResult => {
+      const ids = (params as { ids?: unknown } | undefined)?.ids;
+      if (!Array.isArray(ids) || !ids.every((id) => Number.isInteger(id))) {
+        throw new RpcError(RPC_ERRORS.invalidParams, 'expected block ids');
+      }
+      // The draft's names and colours, checked as a save would check them.
+      const { settings } = readGlobalSettings({
+        ...toJson(this.host.settings()),
+        blocks: objectParam(params, 'blocks'),
+      });
+      return { images: this.host.previewBlocks?.(ids as number[], settings.blocks) ?? [] };
+    },
     'decks.list': () => ({
       decks: (this.host.decks?.() ?? []).map((d) => ({
         device: d.device,

@@ -251,6 +251,70 @@ export function wrapLines(s: string, o: FitOptions & { readonly maxLines: number
 }
 
 /**
+ * Where a name may break: at spaces (the space goes), after "-", "/" and "_", and inside a word
+ * where its case or kind changes ("Plexi|Crunch", "JCM|Lead", "Plexi|100W"), as names written
+ * without spaces read. Returns [index, cost] pairs; a break inside a word costs more.
+ */
+function breaks(s: string): readonly (readonly [number, number])[] {
+  const out: [number, number][] = [];
+  const upper = (c: string | undefined) => c !== undefined && /\p{Lu}/u.test(c);
+  const lower = (c: string | undefined) => c !== undefined && /\p{Ll}/u.test(c);
+  const letter = (c: string | undefined) => upper(c) || lower(c);
+  const digit = (c: string | undefined) => c !== undefined && /\d/.test(c);
+  for (let i = 1; i < s.length; i++) {
+    const a = s[i - 1];
+    const b = s[i];
+    const c = s[i + 1];
+    if (b === ' ' && a !== ' ') out.push([i, 0]);
+    else if (a === ' ' || b === ' ') continue;
+    else if (a === '-' || a === '/' || a === '_') out.push([i, 1]);
+    else if (lower(a) && upper(b)) out.push([i, 2]);
+    else if (upper(a) && upper(b) && lower(c)) out.push([i, 2]);
+    else if (letter(a) && digit(b)) out.push([i, 3]);
+  }
+  return out;
+}
+
+/**
+ * `s` in at most `maxLines` lines that each fit `maxWidth` at `size` without narrowing, broken
+ * where it reads best (spaces first, then inside words written without spaces), the lines as
+ * even as they can be; undefined when no such split exists. `minLines` asks for more lines
+ * than it needs (smaller text reads better on three lines than on two cramped ones).
+ */
+export function splitLines(
+  s: string,
+  style: TextStyle,
+  maxWidth: number,
+  maxLines: number,
+  minLines = 1,
+): string[] | undefined {
+  const t = s.trim().replace(/\s+/g, ' ');
+  if (minLines <= 1 && measure(t, style) <= maxWidth) return [t];
+  const points = breaks(t);
+  let best: { lines: string[]; score: number } | undefined;
+  const consider = (cuts: readonly (readonly [number, number])[]): void => {
+    const edges = [0, ...cuts.map(([i]) => i), t.length];
+    const lines = edges.slice(1).map((end, k) => t.slice(edges[k], end).trim());
+    if (lines.some((l) => l === '')) return;
+    const widths = lines.map((l) => measure(l, style));
+    const widest = Math.max(...widths);
+    if (widest > maxWidth) return;
+    // Fewest lines, then even ones, with breaks at spaces over breaks inside words.
+    const cost = cuts.reduce((sum, [, c]) => sum + c, 0);
+    // Ties go to fuller lines first.
+    const last = widths[widths.length - 1] ?? 0;
+    const score = widest + cost * style.size * 0.4 + lines.length * 1000 + last * 0.1;
+    if (!best || score < best.score) best = { lines, score };
+  };
+  for (const [ai, a] of points.entries()) {
+    if (minLines <= 2) consider([a]);
+    if (maxLines < 3) continue;
+    for (const b of points.slice(ai + 1)) consider([a, b]);
+  }
+  return best?.lines;
+}
+
+/**
  * One line if `s` fits `maxWidth` at the first size without narrowing, else two lines split at
  * the space that makes the longer line shortest ("Fireface" / "UFX III", not "Fireface UFX" /
  * "III"). A single word stays one line, for fitText to narrow or cut.

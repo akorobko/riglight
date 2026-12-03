@@ -10,7 +10,7 @@
 import { formatPreset, UNKNOWN } from '../format.ts';
 import { triangle } from '../icons.ts';
 import { chip, chipWidth, type ChipStyle, type KeyState, type Look } from '../parts.ts';
-import { balancedLines, fittedText } from '../text.ts';
+import { balancedLines, fittedText, measure, splitLines } from '../text.ts';
 import type { Theme } from '../theme.ts';
 import {
   caption,
@@ -48,7 +48,10 @@ export interface PresetStepKey extends KeyState {
 
 const NUMBER_CHIP = { size: 20, height: 26 } as const;
 
-/** The name on one big line, or two smaller ones when a name with spaces does not fit. */
+/**
+ * The name on one big line; else on two, or three smaller ones, broken at spaces or inside
+ * words written without them ("Plexi" / "Crunch"); else on two lines, narrowed or cut.
+ */
 export function nameLines(
   theme: Theme,
   name: string,
@@ -57,8 +60,32 @@ export function nameLines(
   bottom: number,
 ): string {
   const big = theme.type.medium + 6;
-  const lines = balancedLines(name, { face: 'bold', sizes: [big], maxWidth: WIDTH });
+  const small = theme.type.medium;
   const mid = (top + bottom) / 2;
+  const style = (size: number) => ({ face: 'bold' as const, size });
+  if (measure(name.trim(), style(big)) <= WIDTH) {
+    return word(theme, name, l, mid + 12, [theme.type.large, big]);
+  }
+  const two = splitLines(name, style(big), WIDTH, 2);
+  if (two?.length === 2) {
+    return (
+      word(theme, two[0] ?? '', l, mid - 4, [big]) + word(theme, two[1] ?? '', l, mid + 28, [big])
+    );
+  }
+  const three =
+    splitLines(name, style(small), WIDTH, 3, 3) ?? splitLines(name, style(small), WIDTH, 2);
+  if (three?.length === 3) {
+    const gap = small + 3;
+    return three.map((line, i) => word(theme, line, l, mid + 9 + (i - 1) * gap, [small])).join('');
+  }
+  if (three?.length === 2) {
+    return (
+      word(theme, three[0] ?? '', l, mid - 2, [small]) +
+      word(theme, three[1] ?? '', l, mid + 24, [small])
+    );
+  }
+  // Too long even so: two lines at spaces, narrowed or cut.
+  const lines = balancedLines(name, { face: 'bold', sizes: [big], maxWidth: WIDTH });
   if (lines.length < 2) return word(theme, name, l, mid + 12, [theme.type.large, big]);
   return (
     word(theme, lines[0] ?? '', l, mid - 4, [big]) + word(theme, lines[1] ?? '', l, mid + 28, [big])

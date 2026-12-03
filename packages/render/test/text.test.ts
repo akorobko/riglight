@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ELLIPSIS, fitText, measure, textPathData, wrapLines } from '../src/index.ts';
+import { ELLIPSIS, fitText, measure, splitLines, textPathData, wrapLines } from '../src/index.ts';
 
 const style = { face: 'semibold', size: 22 } as const;
 
@@ -124,5 +124,22 @@ describe('wrapLines', () => {
   it('keeps short text on one line', () => {
     expect(wrapLines('  Port in use ', o)).toEqual(['Port in use']);
     expect(wrapLines('', o)).toEqual([]);
+  });
+});
+
+describe('splitLines', () => {
+  const style = { face: 'bold' as const, size: 24 };
+  it('keeps a name that fits on one line', () => {
+    expect(splitLines('Clean', style, 130, 3)).toEqual(['Clean']);
+  });
+  it('breaks at spaces before breaking inside words', () => {
+    expect(splitLines('Big Rhythm Stack', style, 130, 3)).toEqual(['Big Rhythm', 'Stack']);
+  });
+  it('breaks names written without spaces where the case changes', () => {
+    expect(splitLines('PlexiCrunchLead', style, 100, 3)).toEqual(['Plexi', 'Crunch', 'Lead']);
+    expect(splitLines('JCMLead', style, 60, 2)).toEqual(['JCM', 'Lead']);
+  });
+  it('gives up when no split fits', () => {
+    expect(splitLines('Supercalifragilistic', style, 60, 3)).toBeUndefined();
   });
 });

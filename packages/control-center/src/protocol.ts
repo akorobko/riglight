@@ -35,6 +35,14 @@ export interface BlockChoice {
   readonly label: string;
 }
 
+/** The unit's blocks, for the Blocks section. */
+export interface BlockListResult {
+  /** The loaded preset's blocks in chain order. */
+  readonly loaded: readonly BlockChoice[];
+  /** Every block the unit has, by type ("Amp": Amp 1, Amp 2…). */
+  readonly types: readonly { readonly name: string; readonly blocks: readonly BlockChoice[] }[];
+}
+
 export interface SaveResult {
   /** The settings as kept: checked, clamped and completed. */
   readonly settings: GlobalSettings;
@@ -82,6 +90,16 @@ export interface Methods {
   };
   /** The loaded preset's blocks in chain order, for the builder's block keys. */
   'layout.blocks': { params: undefined; result: { readonly blocks: readonly BlockChoice[] } };
+  /** The loaded preset's blocks and every block the unit has. */
+  'blocks.list': { params: undefined; result: BlockListResult };
+  /**
+   * Block keys drawn as the deck would show them now, with the names and colours of a draft
+   * (`blocks`, as in the settings): one image per block ID.
+   */
+  'blocks.preview': {
+    params: { readonly ids: readonly number[]; readonly blocks: JsonObject };
+    result: PreviewResult;
+  };
   /** The decks that show Riglight Slots now, with their keys that hold other actions. */
   'decks.list': { params: undefined; result: { readonly decks: readonly DeckSlotsJson[] } };
   /** Switches a deck to its Riglight profile; the app offers to add it when it is missing. */

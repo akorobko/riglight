@@ -111,6 +111,7 @@ const controlCenterHost: ControlCenterHost = {
   clock: systemClock,
   settings: () => current,
   preview: (layout, page, keySize) => deck.preview(layout, page, keySize),
+  previewBlocks: (ids, blocks) => deck.previewBlocks(ids, blocks, 96),
   decks: () => deck.decks(),
   openRiglight: (device) => host.openRiglight(device),
   saveSettings: (stored): ReadSettings => {

@@ -14,6 +14,7 @@ import { controllerFor, type BankState, type KeyContext, type Navigator } from '
 import { detailKeyAt } from './detail.ts';
 import { GestureRecogniser, type Gesture } from './gestures.ts';
 import {
+  changeBlockLook,
   changeGlobal,
   changeSetting,
   inspectorView,
@@ -381,7 +382,10 @@ export class DeckRuntime {
   changeSetting(id: string, name: string, value: InspectorValue): JsonObject | undefined {
     const key = this.keys.get(id);
     if (!key) return undefined;
-    const global = changeGlobal(key.placement.kind, this.settings, name, value);
+    const { kind, settings } = key.placement;
+    const global =
+      changeBlockLook(kind, settings, this.rig, this.settings, name, value) ??
+      changeGlobal(kind, this.settings, name, value);
     if (global) {
       this.configure(global);
       this.host.saveSettings(toJson(global));
@@ -455,6 +459,31 @@ export class DeckRuntime {
         return this.blank;
       }
     });
+  }
+
+  /**
+   * Block keys as the deck would show them now, each with the names and colours of `blocks`
+   * (the Blocks section's draft) instead of the saved ones: one image per block ID.
+   */
+  previewBlocks(
+    ids: readonly number[],
+    blocks: GlobalSettings['blocks'],
+    keySize: number,
+  ): string[] {
+    const saved = this.settings;
+    this.settings = { ...saved, blocks };
+    try {
+      const layout: Layout = {
+        columns: ids.length,
+        rows: 1,
+        pages: [
+          { name: 'Blocks', keys: ids.map((id): KeySpec => ({ type: 'block', block: { id } })) },
+        ],
+      };
+      return this.preview(layout, 0, keySize);
+    } finally {
+      this.settings = saved;
+    }
   }
 
   dispose(): void {

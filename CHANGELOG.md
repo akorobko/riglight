@@ -4,6 +4,17 @@ Each `## x.y.z` section is the release notes of that version, word for word.
 
 ## Unreleased
 
+- A name and a colour for any block (PEQ 2 as "Cut" in red), in the new **Blocks** section of the
+  Control Center or from a block key's settings. Every key that shows the block uses them, on
+  every page and in every preset. Pick a colour from a colour field, the system picker or a hex
+  code; Reset brings back the block's own.
+- Preset and scene keys take a name and a colour of their own.
+- A **Colourful** theme: lit keys in their full colour, unlit keys with a tint of theirs, text
+  readable on every one.
+- Long preset and scene names go on up to three lines, and names written without spaces
+  (PlexiCrunchLead) break where a word starts.
+- Settings saved by 0.1.0 carry over as they are.
+
 - A Page action for any key of the Riglight profile: next or previous page, Home, or a set page.
 - A Home page per layout: the deck opens on it, and Home keys go to it. Previous page and Home
   keys in the layout builder, and Clear page.

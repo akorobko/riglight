@@ -99,33 +99,103 @@ class Inspector {
 
   private row(field: InspectorField): HTMLElement {
     const id = `field-${field.key}`;
+    const shape = field.text ? 'text' : field.colors === true ? 'colors' : 'select';
     let entry = this.fields.get(field.key);
+    if (entry && entry.row.dataset.shape !== shape) {
+      entry.row.remove();
+      this.fields.delete(field.key);
+      entry = undefined;
+    }
     if (!entry) {
       const row = element('div', 'field');
+      row.dataset.shape = shape;
       const label = element('label', 'label', field.label);
       label.htmlFor = id;
-      const select = element('select');
-      select.id = id;
-      select.addEventListener('change', () => {
-        this.send({ event: 'set', key: field.key, value: decode(select.value) });
-      });
-      row.append(label, select, element('p', 'help'));
+      row.append(label, this.control(field, id), element('p', 'help'));
       entry = { row, options: '' };
       this.fields.set(field.key, entry);
     }
     const { row } = entry;
-    const select = row.querySelector('select');
     const help = row.querySelector('.help');
-    if (!select || !help) return row;
+    if (help) help.textContent = field.help ?? '';
     const options = JSON.stringify(field.options);
-    if (options !== entry.options) {
-      entry.options = options;
-      select.replaceChildren(...optionsOf(field));
+    if (shape === 'text') {
+      const input = row.querySelector('input');
+      if (input && field.text) {
+        input.maxLength = field.text.max;
+        input.placeholder = field.text.placeholder;
+        if (document.activeElement !== input) input.value = String(field.value ?? '');
+      }
+    } else if (shape === 'colors') {
+      const swatches = row.querySelector('.swatches');
+      if (swatches && options !== entry.options) {
+        entry.options = options;
+        swatches.replaceChildren(
+          ...swatchesOf(field, (value) => {
+            this.send({ event: 'set', key: field.key, value });
+          }),
+        );
+      }
+      for (const b of row.querySelectorAll<HTMLButtonElement>('.swatch')) {
+        b.setAttribute('aria-checked', String(b.dataset.value === encode(field.value)));
+      }
+    } else {
+      const select = row.querySelector('select');
+      if (select) {
+        if (options !== entry.options) {
+          entry.options = options;
+          select.replaceChildren(...optionsOf(field));
+        }
+        if (document.activeElement !== select) select.value = encode(field.value);
+      }
     }
-    if (document.activeElement !== select) select.value = encode(field.value);
-    help.textContent = field.help ?? '';
     return row;
   }
+
+  /** The field's control: a list, a text box or a row of colour swatches. */
+  private control(field: InspectorField, id: string): HTMLElement {
+    if (field.text) {
+      const input = element('input');
+      input.type = 'text';
+      input.id = id;
+      input.spellcheck = false;
+      // Sent when the person leaves the box or presses Return, not on every letter.
+      input.addEventListener('change', () => {
+        const v = input.value.trim();
+        this.send({ event: 'set', key: field.key, value: v === '' ? null : v });
+      });
+      return input;
+    }
+    if (field.colors === true) {
+      const swatches = element('div', 'swatches');
+      swatches.id = id;
+      swatches.setAttribute('role', 'radiogroup');
+      swatches.setAttribute('aria-label', field.label);
+      return swatches;
+    }
+    const select = element('select');
+    select.id = id;
+    select.addEventListener('change', () => {
+      this.send({ event: 'set', key: field.key, value: decode(select.value) });
+    });
+    return select;
+  }
+}
+
+function swatchesOf(field: InspectorField, pick: (value: InspectorValue) => void): HTMLElement[] {
+  return field.options.map((o) => {
+    const b = element('button', o.value === null ? 'swatch own' : 'swatch');
+    b.type = 'button';
+    b.title = o.label;
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-label', o.label);
+    b.dataset.value = encode(o.value);
+    if (typeof o.value === 'string') b.style.background = o.value;
+    b.addEventListener('click', () => {
+      pick(o.value);
+    });
+    return b;
+  });
 }
 
 function optionsOf(field: InspectorField): HTMLElement[] {

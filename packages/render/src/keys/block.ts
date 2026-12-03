@@ -111,11 +111,11 @@ function channelChips(
 
 export function renderBlock(theme: Theme, k: BlockKey): string {
   const info = blockTypeInfo(k.type);
-  const color = theme.blocks[info.category];
+  const color = k.tint ?? theme.blocks[info.category];
   const offline = k.offline === true;
   const missing = k.missing === true && !offline;
   const engaged = k.bypassed === false && !offline && !missing;
-  const l = functionLook(theme, { ...k, lit: engaged, color });
+  const l = functionLook(theme, { ...k, tint: undefined, lit: engaged, color });
   const c = chrome(theme, l, '', { ...k, pending: k.pending === true && !missing });
   const quiet = offline || missing || k.bypassed !== false;
   const ink = quiet ? l.subtext : l.text;
@@ -178,9 +178,9 @@ export function renderBlockChannel(theme: Theme, k: BlockChannelKey): string {
   const info = blockTypeInfo(k.type);
   const offline = k.offline === true;
   const missing = k.missing === true && !offline;
-  const color = theme.blocks[info.category];
+  const color = k.tint ?? theme.blocks[info.category];
   const selected = k.select !== undefined && k.select === k.channel && !missing;
-  const l = functionLook(theme, { ...k, lit: selected, color });
+  const l = functionLook(theme, { ...k, tint: undefined, lit: selected, color });
   const c = chrome(theme, l, '', { ...k, pending: k.pending === true && !missing });
   let out = c.under;
   out += blockIcon(

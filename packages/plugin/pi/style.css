@@ -84,6 +84,60 @@ select {
   border-radius: 3px;
 }
 
+input[type='text'] {
+  width: 100%;
+  min-width: 0;
+  height: 26px;
+  padding: 0 6px;
+  font: inherit;
+  color: var(--text);
+  background: var(--field);
+  border: 0;
+  border-radius: 3px;
+}
+
+input[type='text']::placeholder {
+  color: var(--muted);
+}
+
+input[type='text']:focus-visible {
+  outline: 1px solid var(--accent);
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.swatch {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+/* The key's own colour: a crossed-out circle. */
+.swatch.own {
+  background: linear-gradient(135deg, transparent 45%, var(--muted) 45% 55%, transparent 55%);
+  box-shadow: inset 0 0 0 1.5px var(--muted);
+}
+
+.swatch[aria-checked='true'] {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 3.5px var(--text);
+}
+
+.swatch.own[aria-checked='true'] {
+  box-shadow:
+    inset 0 0 0 1.5px var(--muted),
+    0 0 0 2px var(--bg),
+    0 0 0 3.5px var(--text);
+}
+
 select:hover {
   background: var(--field-hover);
 }
