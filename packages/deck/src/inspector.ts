@@ -23,6 +23,7 @@ import {
   LABEL_MAX,
   LOOPER_BUTTONS,
   specFromAction,
+  type MidiSend,
   type BlockRef,
   type Custom,
   type KeySpec,
@@ -302,6 +303,11 @@ function fieldsOf(input: InspectorInput): InspectorField[] {
         ...customFields(spec, name === '' ? `Scene ${String(spec.n)}` : name, own),
       ];
     }
+    case 'midi':
+      return [
+        ...fields,
+        ...customFields(spec, midiMessageWords(spec), 'Shown on the key above the message.'),
+      ];
     case 'block':
     case 'blockChannel': {
       const id = shownBlock(input.rig, spec.block);
@@ -319,6 +325,59 @@ function fieldsOf(input: InspectorInput): InspectorField[] {
     default:
       return fields;
   }
+}
+
+/** 0 to 127, as a list. */
+const sevenBit = (): (readonly [InspectorValue, string])[] =>
+  Array.from({ length: 128 }, (_, i) => [i, String(i)]);
+
+/** "PC 5", "CC 64" in words for a placeholder. */
+const midiMessageWords = (m: MidiSend): string =>
+  `${m.message === 'pc' ? 'PC' : 'CC'} ${String(m.number)}`;
+
+/**
+ * The port, channel and message of a MIDI message key. Ports are the system's outputs now, and
+ * the key's own when it is not there (unplugged).
+ */
+export function midiFields(rig: RigControl, m: MidiSend): InspectorField[] {
+  const ports: (readonly [InspectorValue, string])[] = [
+    [null, `The ${rig.profile.model} (its own port)`],
+    ...rig.outputPorts().map((p): readonly [InspectorValue, string] => [p, p]),
+  ];
+  if (m.port !== undefined && !ports.some(([v]) => v === m.port)) {
+    ports.push([m.port, `${m.port} (not connected)`]);
+  }
+  const fields: InspectorField[] = [
+    choice('port', 'Port', m.port ?? null, ports, 'Any MIDI output this computer has.'),
+    choice(
+      'channel',
+      'Channel',
+      m.channel,
+      Array.from({ length: 16 }, (_, i) => [i + 1, String(i + 1)]),
+    ),
+    choice('message', 'Message', m.message, [
+      ['pc', 'Program change'],
+      ['cc', 'Control change'],
+      ['toggle', 'Control change, on and off'],
+    ]),
+    choice(
+      'number',
+      m.message === 'pc' ? 'Program' : 'Controller',
+      m.number,
+      sevenBit(),
+      m.message === 'pc'
+        ? 'As it goes out: 0 to 127. Gear that counts from 1 shows one more.'
+        : undefined,
+    ),
+  ];
+  if (m.message === 'cc') fields.push(choice('value', 'Value', m.value, sevenBit()));
+  if (m.message === 'toggle') {
+    fields.push(
+      choice('value', 'On value', m.value, sevenBit()),
+      choice('off', 'Off value', m.off, sevenBit()),
+    );
+  }
+  return fields;
 }
 
 function actionFields(input: InspectorInput, spec: KeySpec): InspectorField[] {
@@ -349,6 +408,8 @@ function actionFields(input: InspectorInput, spec: KeySpec): InspectorField[] {
       ];
     case 'block':
       return [blockField(rig, spec.block)];
+    case 'midi':
+      return midiFields(rig, spec);
     case 'blockChannel':
       return [
         blockField(rig, spec.block),
@@ -465,6 +526,8 @@ export function describeSpec(spec: KeySpec, input: InspectorInput): string {
       return 'The connection to the unit. A tap opens the Control Center, a hold switches Updates.';
     case 'open':
       return 'Opens the Riglight profile for this deck.';
+    case 'midi':
+      return describeMidi(spec, rig);
     case 'slot':
       return `A ${spec.row === 'presets' ? 'preset' : spec.row === 'blocks' ? 'block' : 'scene'} of the page's bank.`;
     case 'bank':
@@ -484,6 +547,16 @@ export function describeSpec(spec: KeySpec, input: InspectorInput): string {
         ? 'Closes the block detail overlay.'
         : 'A key of the block detail overlay.';
   }
+}
+
+/** What a MIDI message key sends, in a sentence. */
+export function describeMidi(m: MidiSend, rig: RigControl): string {
+  const where = `to ${m.port ?? `the ${rig.profile.model}`} on channel ${String(m.channel)}`;
+  if (m.message === 'pc') return `Sends program change ${String(m.number)} ${where}.`;
+  if (m.message === 'cc') {
+    return `Sends control change ${String(m.number)}, value ${String(m.value)}, ${where}.`;
+  }
+  return `Toggles control change ${String(m.number)} ${where}: ${String(m.value)} on, ${String(m.off)} off.`;
 }
 
 function summaryOf(input: InspectorInput): string {
@@ -546,6 +619,7 @@ const KEYS: Readonly<Record<ActionKind, readonly string[]>> = {
   status: [],
   open: [],
   page: ['go'],
+  midi: ['port', 'channel', 'message', 'number', 'value', 'off', 'label', 'color'],
   'test-image': [],
 };
 

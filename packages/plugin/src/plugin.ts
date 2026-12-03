@@ -28,7 +28,7 @@ import {
   type ReadSettings,
 } from '@riglight/deck';
 import { createBridgeTransport, systemClock, type MidiTransport } from '@riglight/midi';
-import { loadNativeTransport } from '@riglight/midi-native';
+import { loadNativeTransports } from '@riglight/midi-native';
 import { ControlCenter } from './control-center.ts';
 import { TestImages } from './debug.ts';
 import { actionUuid, kindOfAction, RIGLIGHT_PROFILE_BY_TYPE } from './ids.ts';
@@ -40,16 +40,24 @@ const log: Logger = streamDeck.logger;
 const bridge: DevBridge | undefined = devBridge(new URL('.', import.meta.url));
 
 /**
- * The native addon loads only when the unit is used: the plugin carries no Linux binary, so
- * the boot test (a build against the simulator) must never load it.
+ * The unit's transport, and a maker of transports for other gear (MIDI message keys). The
+ * native addon loads only when the unit is used: the plugin carries no Linux binary, so the
+ * boot test (a build against the simulator) must never load it. A dev build sends MIDI message
+ * keys to the simulator's port only.
  */
-async function transport(): Promise<MidiTransport> {
-  if (!bridge) return loadNativeTransport();
+async function transports(): Promise<{
+  readonly transport: MidiTransport;
+  readonly outputs?: () => MidiTransport;
+}> {
+  if (!bridge) {
+    const make = await loadNativeTransports();
+    return { transport: make(), outputs: make };
+  }
   log.warn(`Dev build: MIDI goes to the simulator at ${bridge.host}:${String(bridge.port)}`);
-  return createBridgeTransport(bridge);
+  return { transport: createBridgeTransport(bridge) };
 }
 
-const rig = new RigConnection({ transport: await transport(), log, defaultPushInput: bridge?.din });
+const rig = new RigConnection({ ...(await transports()), log, defaultPushInput: bridge?.din });
 // The MIDI log and the Setup Assistant's counters, from the start: the Control Center shows
 // what happened before it was opened too.
 const diagnostics = new Diagnostics();

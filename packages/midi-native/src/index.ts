@@ -1,1 +1,1 @@
-export { createNativeTransport, loadNativeTransport } from './native.ts';
+export { createNativeTransport, loadNativeTransport, loadNativeTransports } from './native.ts';

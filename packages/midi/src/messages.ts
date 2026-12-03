@@ -93,6 +93,34 @@ export function presetSelect(preset: number, midiChannel = 0): Uint8Array {
   return Uint8Array.of(0xb0 | midiChannel, 0x00, bank, 0xc0 | midiChannel, program);
 }
 
+function data7(name: string, v: number): number {
+  if (!Number.isInteger(v) || v < 0 || v > 127) {
+    throw new RangeError(`${name} must be 0 to 127, got ${String(v)}`);
+  }
+  return v;
+}
+
+function channel16(midiChannel: number): number {
+  if (!Number.isInteger(midiChannel) || midiChannel < 0 || midiChannel > 15) {
+    throw new RangeError(`MIDI channel must be 0 to 15, got ${String(midiChannel)}`);
+  }
+  return midiChannel;
+}
+
+/** A program change, program 0 to 127, on a MIDI channel 0 to 15 (the MIDI message key). */
+export function programChange(program: number, midiChannel = 0): Uint8Array {
+  return Uint8Array.of(0xc0 | channel16(midiChannel), data7('Program', program));
+}
+
+/** A control change, controller and value 0 to 127, on a MIDI channel 0 to 15. */
+export function controlChange(controller: number, value: number, midiChannel = 0): Uint8Array {
+  return Uint8Array.of(
+    0xb0 | channel16(midiChannel),
+    data7('Controller', controller),
+    data7('Value', value),
+  );
+}
+
 /**
  * Splits a byte stream into single MIDI messages: a SysEx message from F0 through F7, a channel
  * message with its one or two data bytes. The native MIDI library sends one message per call

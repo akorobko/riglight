@@ -10,6 +10,7 @@ export * from './keys/looper.ts';
 export * from './keys/status.ts';
 export * from './keys/launcher.ts';
 export * from './keys/nav.ts';
+export * from './keys/midi.ts';
 export * from './keys/function.ts';
 export * from './block-icons.ts';
 export * from './parts.ts';

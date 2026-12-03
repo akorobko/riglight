@@ -51,6 +51,15 @@ export const ACTION_ICONS: Readonly<Record<ActionKind, string>> = {
   status: `<circle cx="10" cy="10" r="7.5" ${LINE}/><circle cx="10" cy="10" r="3" fill="${W}"/>`,
   open: `${pick(20, LINE)}<circle cx="6.8" cy="8" r="1.3" fill="${W}"/><circle cx="10" cy="8" r="1.3" fill="${W}"/><circle cx="13.2" cy="8" r="1.3" fill="${W}"/>`,
   page: `<rect x="2.5" y="3.5" width="11" height="13" rx="1.5" ${LINE}/><path d="M16.5 6.5V16.5" ${LINE}/><path d="M7 7.5L10.5 10L7 12.5Z" fill="${W}"/>`,
+  midi: `<circle cx="10" cy="10" r="7.5" ${LINE}/><path d="M8.5 2.5V4.5H11.5V2.5" ${LINE}/>${[
+    [5.5, 10],
+    [6.8, 13.2],
+    [10, 14.5],
+    [13.2, 13.2],
+    [14.5, 10],
+  ]
+    .map(([x, y]) => `<circle cx="${String(x)}" cy="${String(y)}" r="1.1" fill="${W}"/>`)
+    .join('')}`,
   'test-image': `<rect x="2.5" y="2.5" width="15" height="15" rx="1.5" fill="none" stroke="${W}" stroke-width="1.5"/><rect x="5" y="5" width="5" height="5" fill="${W}"/><rect x="10" y="10" width="5" height="5" fill="${W}"/>`,
 };
 

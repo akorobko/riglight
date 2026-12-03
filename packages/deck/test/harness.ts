@@ -2,7 +2,7 @@
 // loopback to a simulated unit, and a host that records what each key shows. The runtime's
 // renderer returns the view as JSON, so tests read back what a key shows.
 
-import { createLoopback, FakeClock } from '@riglight/midi';
+import { createLoopback, FakeClock, type MidiTransport } from '@riglight/midi';
 import type { KeyView } from '@riglight/render';
 import { DIN_PORT, loopbackLink, Simulator, type SimulatorOptions } from '@riglight/simulator';
 import {
@@ -26,6 +26,8 @@ export interface HarnessOptions {
   /** A 5-pin interface wired to the simulated unit, named in the settings. */
   readonly din?: boolean;
   readonly settings?: GlobalSettings;
+  /** Transports for other gear (MIDI message keys). */
+  readonly outputs?: () => MidiTransport;
 }
 
 export function harness(options: HarnessOptions = {}) {
@@ -37,7 +39,7 @@ export function harness(options: HarnessOptions = {}) {
     ...(options.din === true && { din: DIN_PORT }),
     ...options.sim,
   });
-  const rig = new RigConnection({ transport: loop.host, clock });
+  const rig = new RigConnection({ transport: loop.host, clock, outputs: options.outputs });
   let settings = options.settings ?? DEFAULT_SETTINGS;
   if (options.din === true) {
     settings = { ...settings, connection: { ...settings.connection, pushInput: DIN_PORT } };
@@ -142,6 +144,7 @@ export function harness(options: HarnessOptions = {}) {
 
   return {
     clock,
+    loop,
     unit,
     rig,
     deck,
