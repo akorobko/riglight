@@ -219,7 +219,12 @@ export function LayoutPage(props: PageProps): JSX.Element {
                   </Button>
                 </span>
                 <span class="field-help">
-                  The page key stays bottom right on every page, so you can always get back.
+                  {custom
+                    ? 'Then Save puts it on the deck. '
+                    : 'The deck already shows the built-in layout. '}
+                  The layout fills only the keys that hold a Riglight Slot: a key you gave another
+                  action in the Stream Deck app keeps that action. The page key stays bottom right
+                  on every page, so you can always get back.
                 </span>
               </div>
             </div>
