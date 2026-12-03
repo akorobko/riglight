@@ -13,6 +13,7 @@ import {
 } from './keys/block.ts';
 import { renderLauncher, type LauncherKey } from './keys/launcher.ts';
 import { renderLooper, type LooperKey } from './keys/looper.ts';
+import { renderMidi, type MidiKey } from './keys/midi.ts';
 import { renderBank, renderPage, type BankKey, type PageKey } from './keys/nav.ts';
 import {
   renderPreset,
@@ -41,7 +42,8 @@ export type KeyView =
   | StatusKey
   | LauncherKey
   | BankKey
-  | PageKey;
+  | PageKey
+  | MidiKey;
 
 export type KeyKind = KeyView['kind'];
 
@@ -101,6 +103,8 @@ function draw(view: KeyView, theme: Theme): string {
       return renderBank(theme, view);
     case 'page':
       return renderPage(theme, view);
+    case 'midi':
+      return renderMidi(theme, view);
   }
 }
 

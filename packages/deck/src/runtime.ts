@@ -287,6 +287,8 @@ export class DeckRuntime {
   private settings: GlobalSettings;
   private scheduler: FrameScheduler;
   private readonly keys = new Map<string, DeckKey>();
+  /** What MIDI message toggles last sent (controllers.ts, toggleId). */
+  private readonly toggles = new Map<string, boolean>();
   private readonly devices = new Map<string, DeckDevice>();
   /** Deck geometry by device, from its keys. */
   private readonly geometry = new Map<string, DeckGeometry>();
@@ -756,6 +758,7 @@ export class DeckRuntime {
       settings: this.settings,
       held,
       memo,
+      toggles: this.toggles,
       nav,
       alert: () => {
         this.host.showAlert(id);
@@ -814,6 +817,8 @@ export class DeckRuntime {
       this.log.error(`key ${key.placement.id}: ${gesture.type} failed:`, error);
       this.host.showAlert(key.placement.id);
     }
+    // Every key that toggles the same control change shows what was sent.
+    if (spec.type === 'midi' && gesture.type === 'tap') this.scheduler.invalidateAll();
     // Keys that look different while held (the step keys) draw again.
     if (gesture.type === 'press' || gesture.type === 'release' || gesture.type === 'repeat') {
       this.scheduler.invalidate(key.placement.id);

@@ -31,6 +31,7 @@ const TEMPO = 'Tap tempo key';
 const LOOPER = 'Looper keys';
 const STATUS = 'Status key';
 const NAV = 'Navigation keys';
+const MIDI = 'MIDI message keys';
 
 const amp: BlockKey = {
   kind: 'block',
@@ -652,6 +653,62 @@ export const CASES: readonly Case[] = [
       last: 7,
       total: 1024,
       atEnd: true,
+    },
+  },
+  // --- MIDI message ---
+  {
+    name: 'midi-pc',
+    title: 'Program change, no name',
+    group: MIDI,
+    view: { kind: 'midi', message: 'PC 5', target: 'ZMACS · CH 2' },
+  },
+  {
+    name: 'midi-named',
+    title: 'Program change with a name',
+    group: MIDI,
+    view: { kind: 'midi', name: 'Lead Rig', message: 'PC 12', target: 'ZMACS · CH 2' },
+  },
+  {
+    name: 'midi-sent',
+    title: 'Control change, just sent',
+    group: MIDI,
+    view: {
+      kind: 'midi',
+      name: 'Delay Tails',
+      message: 'CC 64',
+      target: 'MIDI OUT · CH 1',
+      sent: true,
+    },
+  },
+  {
+    name: 'midi-toggle-off',
+    title: 'Toggle, off',
+    group: MIDI,
+    view: { kind: 'midi', name: 'Wah', message: 'CC 11', target: 'MIDI OUT · CH 1', on: false },
+  },
+  {
+    name: 'midi-toggle-on',
+    title: 'Toggle, on, own colour',
+    group: MIDI,
+    view: {
+      kind: 'midi',
+      name: 'Wah',
+      message: 'CC 11',
+      target: 'MIDI OUT · CH 1',
+      on: true,
+      tint: '#ff9f43',
+    },
+  },
+  {
+    name: 'midi-no-port',
+    title: 'Port not connected',
+    group: MIDI,
+    view: {
+      kind: 'midi',
+      name: 'Lead Rig',
+      message: 'PC 12',
+      target: 'ZMACS · CH 2',
+      noPort: true,
     },
   },
   // --- high contrast ---

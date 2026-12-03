@@ -5,8 +5,10 @@
 import { EventEmitter } from 'node:events';
 import { AxeFxConnection, type Traffic, type UpdatesMode } from '@riglight/axefx';
 import {
+  createMidiOutputs,
   systemClock,
   type Clock,
+  type MidiOutputs,
   type LooperButton,
   type MidiPorts,
   type MidiTransport,
@@ -42,6 +44,13 @@ export interface RigControl {
   resync(): void;
   /** Asks for a stored preset's name, behind everything else (a key shows it). */
   readPresetName(preset: number): void;
+  /** The MIDI output ports the system has (a MIDI message key's choices). */
+  outputPorts(): readonly string[];
+  /**
+   * Sends a channel message (a MIDI message key) to an output port, the unit's own when
+   * `port` is undefined; false when it could not go out (no such port, or the unit's is shut).
+   */
+  sendMidi(port: string | undefined, bytes: Uint8Array): boolean;
 }
 
 export interface RigConnectionOptions {
@@ -50,6 +59,11 @@ export interface RigConnectionOptions {
   readonly log?: Logger;
   /** A 5-pin input to use while the settings name none (the dev bridge's simulated interface). */
   readonly defaultPushInput?: string | undefined;
+  /**
+   * A new transport for another output port (MIDI message keys); absent: only the unit's port
+   * can be sent to.
+   */
+  readonly outputs?: (() => MidiTransport) | undefined;
   /** Options for every AxeFxConnection (tests shorten the timings). */
   readonly connect?: ConstructorParameters<typeof AxeFxConnection>[1];
 }
@@ -65,6 +79,9 @@ export interface RigEvents {
   /** A write the unit did not confirm. */
   commandFailed: [target: Target, value: Value, reason: string];
 }
+
+/** How long the list of output ports is kept before the system is asked again. */
+const PORTS_TTL_MS = 1000;
 
 /** Commands throw RangeError for values the unit doesn't have; the keys get false instead. */
 function attempt(fn: () => boolean): boolean {
@@ -100,6 +117,8 @@ export class RigConnection extends EventEmitter<RigEvents> implements RigControl
   private readonly changeListeners = new Set<() => void>();
   private tuner: boolean | undefined;
   private scanProblem: string | undefined = 'Looking for the unit';
+  private readonly outputs: MidiOutputs | undefined;
+  private portCache: { readonly at: number; readonly outputs: readonly string[] } | undefined;
 
   constructor(options: RigConnectionOptions) {
     super();
@@ -108,6 +127,7 @@ export class RigConnection extends EventEmitter<RigEvents> implements RigControl
     this.log = options.log ?? SILENT;
     this.defaultPushInput = options.defaultPushInput;
     this.connectOptions = options.connect;
+    this.outputs = options.outputs && createMidiOutputs(options.outputs);
     this.store.subscribe(() => {
       this.notify();
     });
@@ -229,6 +249,7 @@ export class RigConnection extends EventEmitter<RigEvents> implements RigControl
   }
 
   stop(): void {
+    this.outputs?.close();
     this.connection?.stop();
     this.connection?.removeAllListeners();
     this.connection = undefined;
@@ -274,6 +295,33 @@ export class RigConnection extends EventEmitter<RigEvents> implements RigControl
 
   readPresetName(preset: number): void {
     this.connection?.client?.readPresetName(preset);
+  }
+
+  outputPorts(): readonly string[] {
+    // Keys ask on every frame; the system's list is read at most once a second.
+    const now = this.clock.now();
+    if (!this.portCache || now - this.portCache.at >= PORTS_TTL_MS) {
+      this.portCache = { at: now, outputs: this.listPorts().outputs };
+    }
+    return this.portCache.outputs;
+  }
+
+  sendMidi(port: string | undefined, bytes: Uint8Array): boolean {
+    const unit = this.connection?.ports?.output;
+    try {
+      if (port === undefined || port === unit) {
+        if (unit === undefined || !this.transport.isOpen) return false;
+        this.transport.send(bytes);
+        return true;
+      }
+      if (!this.outputs) return false;
+      this.outputs.send(port, bytes);
+      return true;
+    } catch (error) {
+      this.log.warn(`MIDI: sending to ${port ?? unit ?? 'the unit'} failed:`, error);
+      this.portCache = undefined;
+      return false;
+    }
   }
 
   private pushInput(): string | undefined {

@@ -35,7 +35,7 @@ import {
   swapKeys,
   withLayout,
 } from '../edits.ts';
-import { useLive } from '../live.ts';
+import { useLive, useTopic } from '../live.ts';
 import type { Rpc } from '../rpc.ts';
 
 const DRAG_KEY = 'application/x-riglight-key';
@@ -71,6 +71,7 @@ export function LayoutPage(props: PageProps): JSX.Element {
   const shown = layout ? Math.min(page, layout.pages.length - 1) : 0;
   const images = usePreviews(props.rpc, layout, shown);
   const decks = useDecks(props.rpc);
+  const outputs = useTopic(props.rpc, 'connection')?.report.ports.outputs ?? [];
   if (!state || !layout || !m) return <></>;
   const current = layout.pages[shown];
   if (!current) return <></>;
@@ -300,6 +301,7 @@ export function LayoutPage(props: PageProps): JSX.Element {
                 spec={spec}
                 pages={pageNames}
                 blocks={blocks}
+                outputs={outputs}
                 onChange={(next) => {
                   place(selected, next);
                 }}
@@ -633,6 +635,8 @@ function baseLabel(
       return 'Status';
     case 'open':
       return 'Open Riglight';
+    case 'midi':
+      return `${spec.message === 'pc' ? 'PC' : 'CC'} ${String(spec.number)}${spec.message === 'toggle' ? ' toggle' : ''}, ch ${String(spec.channel)}`;
     case 'slot':
       return `${ROW_WORD[spec.row]} ${String(spec.n + 1)}`;
     case 'bank':
@@ -673,6 +677,10 @@ function paletteGroups(
         { label: 'Looper', spec: { type: 'looper', button: 'record' } },
         { label: 'Status', spec: { type: 'status' } },
       ],
+    },
+    {
+      title: 'Other gear',
+      items: [{ label: 'MIDI message', spec: MIDI_KEY }],
     },
     {
       title: 'Banks',
@@ -761,7 +769,18 @@ const KINDS: readonly Choice<Kind>[] = [
   { value: 'looper', label: 'Looper' },
   { value: 'status', label: 'Status' },
   { value: 'page', label: 'Page key' },
+  { value: 'midi', label: 'MIDI message' },
 ];
+
+/** A new MIDI message key: program change 0 on channel 1, to the unit's port. */
+const MIDI_KEY: KeySpec = {
+  type: 'midi',
+  channel: 1,
+  message: 'pc',
+  number: 0,
+  value: 127,
+  off: 0,
+};
 
 /** What a key becomes when its kind is picked. */
 function specOfKind(kind: Kind): KeySpec {
@@ -789,6 +808,8 @@ function specOfKind(kind: Kind): KeySpec {
       return { type: kind };
     case 'page':
       return { type: 'page' };
+    case 'midi':
+      return MIDI_KEY;
     case 'open':
     case 'detail':
       return EMPTY_KEY;
@@ -808,7 +829,99 @@ const KIND_HELP: Partial<Record<Kind, string>> = {
   presetStep: 'Hold to scroll; the preset loads on release.',
   block: 'A tap bypasses or engages it, a hold opens its channels.',
   blockChannel: 'Picks one channel, or steps to the next one.',
+  midi: 'Sends a MIDI message to other gear, or to the unit. A toggle shows what it last sent: Riglight can’t read the other gear.',
 };
+
+type MidiSpec = Extract<KeySpec, { type: 'midi' }>;
+
+const SEVEN_BIT: readonly Choice<string>[] = Array.from({ length: 128 }, (_, i) => ({
+  value: String(i),
+  label: String(i),
+}));
+
+/** Where a MIDI message key sends, and what. */
+function MidiFields(props: {
+  readonly spec: MidiSpec;
+  readonly outputs: readonly string[];
+  readonly onChange: (spec: KeySpec) => void;
+}): JSX.Element {
+  const { spec, onChange } = props;
+  const ports: Choice<string>[] = [
+    { value: '', label: 'The unit (its own port)' },
+    ...props.outputs.map((p) => ({ value: p, label: p })),
+  ];
+  if (spec.port !== undefined && !props.outputs.includes(spec.port)) {
+    ports.push({ value: spec.port, label: `${spec.port} (not connected)` });
+  }
+  const number = (key: 'number' | 'value' | 'off', label: string, help?: string) => (
+    <Field label={label} help={help}>
+      <Select
+        label={label}
+        value={String(spec[key])}
+        choices={SEVEN_BIT}
+        onChange={(v) => {
+          onChange({ ...spec, [key]: Number(v) });
+        }}
+      />
+    </Field>
+  );
+  return (
+    <>
+      <Field label="Port" help="Any MIDI output this computer has.">
+        <Select
+          label="Port"
+          value={spec.port ?? ''}
+          choices={ports}
+          onChange={(v) => {
+            const rest = Object.fromEntries(Object.entries(spec).filter(([k]) => k !== 'port'));
+            onChange((v === '' ? rest : { ...rest, port: v }) as KeySpec);
+          }}
+        />
+      </Field>
+      <Field label="Channel">
+        <Select
+          label="Channel"
+          value={String(spec.channel)}
+          choices={Array.from({ length: 16 }, (_, i) => ({
+            value: String(i + 1),
+            label: String(i + 1),
+          }))}
+          onChange={(v) => {
+            onChange({ ...spec, channel: Number(v) });
+          }}
+        />
+      </Field>
+      <Field label="Message">
+        <Select
+          label="Message"
+          value={spec.message}
+          choices={[
+            { value: 'pc', label: 'Program change' },
+            { value: 'cc', label: 'Control change' },
+            { value: 'toggle', label: 'Control change, on and off' },
+          ]}
+          onChange={(message) => {
+            onChange({ ...spec, message });
+          }}
+        />
+      </Field>
+      {spec.message === 'pc'
+        ? number(
+            'number',
+            'Program',
+            'As it goes out: 0 to 127. Gear that counts from 1 shows one more.',
+          )
+        : number('number', 'Controller')}
+      {spec.message === 'cc' && number('value', 'Value')}
+      {spec.message === 'toggle' && (
+        <>
+          {number('value', 'On value')}
+          {number('off', 'Off value')}
+        </>
+      )}
+    </>
+  );
+}
 
 function BlockFields(props: {
   readonly block: BlockRef;
@@ -860,11 +973,14 @@ function BlockFields(props: {
 /** The longest custom name (LABEL_MAX in packages/deck). */
 const LABEL_MAX = 16;
 
-type CustomSpec = Extract<KeySpec, { type: 'preset' | 'scene' }>;
+type CustomSpec = Extract<KeySpec, { type: 'preset' | 'scene' | 'midi' }>;
 
-/** Preset and scene keys take a name and colour of their own; blocks keep theirs in Blocks. */
+/**
+ * Preset, scene and MIDI message keys take a name and colour of their own; blocks keep theirs
+ * in Blocks.
+ */
 function hasCustom(spec: KeySpec): spec is CustomSpec {
-  return spec.type === 'preset' || spec.type === 'scene';
+  return spec.type === 'preset' || spec.type === 'scene' || spec.type === 'midi';
 }
 
 /** The key's name and colour of its own: a text box and a row of swatches. */
@@ -910,6 +1026,7 @@ function KeySettings(props: {
   readonly spec: KeySpec;
   readonly pages: readonly string[];
   readonly blocks: readonly BlockChoice[];
+  readonly outputs: readonly string[];
   readonly onChange: (spec: KeySpec) => void;
 }): JSX.Element {
   const { spec } = props;
@@ -1063,6 +1180,9 @@ function KeySettings(props: {
             }}
           />
         </Field>
+      )}
+      {spec.type === 'midi' && (
+        <MidiFields spec={spec} outputs={props.outputs} onChange={onChange} />
       )}
       {hasCustom(spec) && <CustomFields spec={spec} onChange={props.onChange} />}
       {(spec.type === 'block' || spec.type === 'blockChannel') && (

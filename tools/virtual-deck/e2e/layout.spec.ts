@@ -192,3 +192,30 @@ test('Blocks: a name and a colour for a block, on every key that shows it', asyn
   await bar(page).getByRole('button', { name: 'Save' }).click();
   await shows(page, 'riglight:1,1', { kind: 'block', label: 'Amp 1' });
 });
+
+test('a MIDI message key: a control change that toggles, with a name', async ({ page }) => {
+  await openLayout(page);
+  await cell(page, 6).click();
+  await page.getByRole('button', { name: 'MIDI message', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Message' }).selectOption('toggle');
+  await page.getByRole('combobox', { name: 'Controller' }).selectOption('64');
+  await expect(page.getByRole('combobox', { name: 'Off value' })).toHaveValue('0');
+  await page.getByRole('textbox', { name: 'Key name' }).fill('Wah');
+  await expect(cell(page, 6)).toHaveAccessibleName(/CC 64 toggle, ch 1: “Wah”/);
+  await page.screenshot({
+    path: join(RENDERS, 'control-center', 'layout-midi.png'),
+    clip: { x: 0, y: 0, width: 1440, height: 1000 },
+  });
+  await bar(page).getByRole('button', { name: 'Save' }).click();
+  await shows(page, 'riglight:6,0', {
+    kind: 'midi',
+    name: 'Wah',
+    message: 'CC 64',
+    target: 'AXE-FX III · CH 1',
+    on: false,
+  });
+  await expect(bar(page)).toBeHidden();
+  await page.getByRole('button', { name: 'Reset the XL to the built-in layout' }).click();
+  await bar(page).getByRole('button', { name: 'Save' }).click();
+  await shows(page, 'riglight:6,0', { kind: 'scene', n: 7 });
+});

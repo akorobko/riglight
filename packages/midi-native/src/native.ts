@@ -38,6 +38,12 @@ export async function loadNativeTransport(): Promise<MidiTransport> {
   return createNativeTransport(midi);
 }
 
+/** Loads the addon and returns a maker of transports on it: one for each port opened. */
+export async function loadNativeTransports(): Promise<() => MidiTransport> {
+  const midi = (await import('@julusian/midi')).default;
+  return () => createNativeTransport(midi);
+}
+
 /** A transport on an addon that is already loaded. */
 export function createNativeTransport(midi: Midi): MidiTransport {
   const listeners = new Set<(message: MidiInputMessage) => void>();

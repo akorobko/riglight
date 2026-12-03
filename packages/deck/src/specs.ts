@@ -44,6 +44,8 @@ export type KeySpec =
   | { readonly type: 'status' }
   /** Opens the Riglight profile of the key's device. */
   | { readonly type: 'open' }
+  /** Sends a MIDI message to other gear, or to the unit (`port` undefined). */
+  | ({ readonly type: 'midi' } & MidiSend & Custom)
   // Layout keys (layout.ts):
   /** The n-th key (from 0) of the page's bank of a row: a preset, a block or a scene. */
   | { readonly type: 'slot'; readonly row: BankRow; readonly n: number }
@@ -73,11 +75,39 @@ export interface Custom {
   readonly color?: string | undefined;
 }
 
+/** What a MIDI message key sends. */
+export type MidiMessageKind = 'pc' | 'cc' | 'toggle';
+
+export const MIDI_MESSAGE_KINDS: readonly MidiMessageKind[] = ['pc', 'cc', 'toggle'];
+
+/**
+ * A MIDI message key's message: a program change (`number` the program), a control change
+ * (`number` the controller, `value` its value), or a control change that toggles, `value` on
+ * and `off` off. Numbers are 0 to 127 as they go out; `channel` is 1 to 16.
+ */
+export interface MidiSend {
+  /** An output port by name; undefined: the unit's own port. */
+  readonly port?: string | undefined;
+  readonly channel: number;
+  readonly message: MidiMessageKind;
+  readonly number: number;
+  readonly value: number;
+  readonly off: number;
+}
+
+export const MIDI_DEFAULTS: Omit<MidiSend, 'port'> = {
+  channel: 1,
+  message: 'pc',
+  number: 0,
+  value: 127,
+  off: 0,
+};
+
 /** The longest custom name a key takes. */
 export const LABEL_MAX = 16;
 
 /** The key types that take a name and colour of their own (blocks: see `blocks` in settings). */
-export const CUSTOM_TYPES = ['preset', 'scene'] as const;
+export const CUSTOM_TYPES = ['preset', 'scene', 'midi'] as const;
 
 /** The custom name and colour of a spec, if it has any. */
 export function customOf(spec: KeySpec): Custom {
@@ -166,8 +196,10 @@ function blockFrom(settings: JsonObject): BlockRef {
  * | Block Channel   | as Block, and `channel` A-D (none: the next channel)                 |
  * | Looper          | `button` record, play, undo, once, reverse, half (record)            |
  * | Page            | `go` next, previous, home, or a page number from 1 (next)            |
+ * | MIDI Message    | `port` (the unit's), `channel` 1-16 (1), `message` pc, cc, toggle    |
+ * |                 | (pc), `number` 0-127 (0), `value` 0-127 (127), `off` 0-127 (0)       |
  *
- * Preset and Scene also take `label` (a name of their own) and `color` ("#rrggbb").
+ * Preset, Scene and MIDI Message also take `label` (a name of their own) and `color` ("#rrggbb").
  */
 export function specFromAction(kind: ActionKind, settings: JsonObject): KeySpec {
   switch (kind) {
@@ -198,6 +230,8 @@ export function specFromAction(kind: ActionKind, settings: JsonObject): KeySpec 
       return { type: 'status' };
     case 'open':
       return { type: 'open' };
+    case 'midi':
+      return { type: 'midi', ...midiFrom(settings), ...customFrom(settings) };
     case 'page': {
       const go = settings.go;
       if (go === 'home' || go === 'previous') return { type: 'page', to: go };
@@ -209,6 +243,26 @@ export function specFromAction(kind: ActionKind, settings: JsonObject): KeySpec 
       // Not specs of their own: the runtime resolves these.
       return EMPTY;
   }
+}
+
+/** A port name as settings give it; undefined: none (the unit's port). */
+function portName(v: JsonValue | undefined): string | undefined {
+  if (typeof v !== 'string') return undefined;
+  const s = v.trim().slice(0, 128);
+  return s === '' ? undefined : s;
+}
+
+/** A MIDI message from settings or a layout: unusable values fall back to the defaults. */
+function midiFrom(v: JsonObject): MidiSend {
+  const port = portName(v.port);
+  return {
+    ...(port === undefined ? {} : { port }),
+    channel: int(v.channel, 1, 16) ?? MIDI_DEFAULTS.channel,
+    message: oneOf(v.message, MIDI_MESSAGE_KINDS) ?? MIDI_DEFAULTS.message,
+    number: int(v.number, 0, 127) ?? MIDI_DEFAULTS.number,
+    value: int(v.value, 0, 127) ?? MIDI_DEFAULTS.value,
+    off: int(v.off, 0, 127) ?? MIDI_DEFAULTS.off,
+  };
 }
 
 // --- specs stored in a layout -------------------------------------------------------------
@@ -276,6 +330,8 @@ export function readSpec(v: JsonValue | undefined): KeySpec | undefined {
       const row = oneOf(v.row, BANK_ROWS);
       return row && { type: 'bank', row };
     }
+    case 'midi':
+      return { type: 'midi', ...midiFrom(v), ...customFrom(v) };
     case 'page': {
       if (v.to === 'home' || v.to === 'previous') return { type: 'page', to: v.to };
       const to = int(v.to, 0, 63);

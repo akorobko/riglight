@@ -4,6 +4,10 @@ Each `## x.y.z` section is the release notes of that version, word for word.
 
 ## Unreleased
 
+- A **MIDI Message** action, also in the layout builder: a key sends a program change or a
+  control change to any MIDI output (a switcher, an amp, other gear) or to the unit, or toggles a
+  control change between two values. It takes a name and a colour of its own.
+
 - A name and a colour for any block (PEQ 2 as "Cut" in red), in the new **Blocks** section of the
   Control Center or from a block key's settings. Every key that shows the block uses them, on
   every page and in every preset. Pick a colour from a colour field, the system picker or a hex

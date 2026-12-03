@@ -3,7 +3,11 @@
 // from the commands: everything comes in through the KeyContext.
 
 import type { UpdatesMode } from '@riglight/axefx';
-import type { LooperButton as MidiLooperButton } from '@riglight/midi';
+import {
+  controlChange,
+  programChange,
+  type LooperButton as MidiLooperButton,
+} from '@riglight/midi';
 import { T, type RigStore } from '@riglight/model';
 import type {
   BankKey,
@@ -12,6 +16,7 @@ import type {
   KeyView,
   LooperButton,
   LooperState,
+  MidiKey,
   PageKey,
   PresetKey,
   PresetStepKey,
@@ -24,7 +29,7 @@ import { blockLabel, hasBlock, presetChain } from './chain.ts';
 import type { Gesture, GestureOptions } from './gestures.ts';
 import type { RigControl } from './rig.ts';
 import { blockLook, UPDATES_SETTINGS, type GlobalSettings } from './settings.ts';
-import type { BankRow, BlockRef, Direction, KeySpec } from './specs.ts';
+import type { BankRow, BlockRef, Direction, KeySpec, MidiSend } from './specs.ts';
 
 /** Where a bank of the page shown is, and how far it can go. */
 export interface BankState {
@@ -70,6 +75,8 @@ export interface KeyContext {
   readonly held: boolean;
   /** State kept for this key across gestures (the preset a held step key went to). */
   readonly memo: Record<string, unknown>;
+  /** What MIDI message toggles last sent, by `toggleId`: on or off. */
+  readonly toggles: Map<string, boolean>;
   readonly nav: Navigator;
   /** Shows the app's "did not work" mark on the key. */
   alert(): void;
@@ -238,6 +245,40 @@ export function bankRange(b: BankState): { first: number; last: number; total: n
 }
 
 const updatesMode = (mode: UpdatesMode | undefined): StatusKey['updates'] => mode;
+
+/** How long a MIDI message key stays lit after it sent. */
+export const MIDI_FLASH_MS = 250;
+
+/** What a MIDI message key shows as its message: "PC 5", "CC 64". */
+export function midiMessageText(m: MidiSend): string {
+  return `${m.message === 'pc' ? 'PC' : 'CC'} ${String(m.number)}`;
+}
+
+/**
+ * A port name short enough for the top line of a key: the words that tell ports apart, in
+ * capitals, without the driver's port numbers ("MIDISPORT 2x2 Anniversary Port 1" ->
+ * "MIDISPORT 2X2 ANNIVERSARY 1").
+ */
+export function shortPort(port: string): string {
+  return port
+    .replace(/\s*\[.*?\]|\s*\(.*?\)/g, '')
+    .replace(/\bport\b/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toUpperCase();
+}
+
+/** Toggles that send the same control change to the same port share their state. */
+export const toggleId = (m: MidiSend): string =>
+  `${m.port ?? ''}|${String(m.channel)}|${String(m.number)}`;
+
+/** The bytes a MIDI message key sends; `on` picks the value of a toggle. */
+export function midiBytes(m: MidiSend, on: boolean): Uint8Array {
+  const channel = m.channel - 1;
+  if (m.message === 'pc') return programChange(m.number, channel);
+  if (m.message === 'cc') return controlChange(m.number, m.value, channel);
+  return controlChange(m.number, on ? m.value : m.off, channel);
+}
 
 /** Fires on key down: the key has no other gesture. */
 const TAP: GestureOptions = {};
@@ -518,6 +559,45 @@ export const CONTROLLERS: ControllerMap = {
     gesture(_spec, g, ctx) {
       if (g.type === 'tap' && !ctx.nav.openRiglight()) ctx.alert();
     },
+  },
+
+  midi: {
+    options: () => TAP,
+    view(spec, ctx): MidiKey {
+      const unit = spec.port === undefined;
+      const offline = unit && !isOnline(ctx.rig.store);
+      const noPort = !unit && !ctx.rig.outputPorts().includes(spec.port);
+      const sentAt = ctx.memo.sentAt;
+      return {
+        kind: 'midi',
+        name: spec.label,
+        message: midiMessageText(spec),
+        target: `${unit ? ctx.rig.profile.model.toUpperCase() : shortPort(spec.port)} · CH ${String(spec.channel)}`,
+        on: spec.message === 'toggle' ? ctx.toggles.get(toggleId(spec)) === true : undefined,
+        sent:
+          spec.message !== 'toggle' &&
+          typeof sentAt === 'number' &&
+          ctx.now - sentAt < MIDI_FLASH_MS,
+        noPort,
+        offline,
+        tint: spec.color,
+      };
+    },
+    gesture(spec, g, ctx) {
+      if (g.type !== 'tap') return;
+      // A toggle goes on from off; Riglight cannot read the other gear, so it keeps what it sent.
+      const on = spec.message === 'toggle' ? ctx.toggles.get(toggleId(spec)) !== true : true;
+      if (!ctx.rig.sendMidi(spec.port, midiBytes(spec, on))) {
+        ctx.alert();
+        return;
+      }
+      if (spec.message === 'toggle') ctx.toggles.set(toggleId(spec), on);
+      else ctx.memo.sentAt = ctx.now;
+    },
+    animated: (spec, ctx) =>
+      spec.message !== 'toggle' &&
+      typeof ctx.memo.sentAt === 'number' &&
+      ctx.now - ctx.memo.sentAt < MIDI_FLASH_MS * 2,
   },
 
   slot: {

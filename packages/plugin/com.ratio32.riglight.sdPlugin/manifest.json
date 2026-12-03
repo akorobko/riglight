@@ -210,6 +210,21 @@
       "UserTitleEnabled": false
     },
     {
+      "UUID": "com.ratio32.riglight.midi",
+      "Name": "MIDI Message",
+      "Tooltip": "Sends a program change or a control change to any MIDI output (a switcher, an amp, other gear), or toggles a control change between two values.",
+      "Icon": "imgs/actions/midi",
+      "Controllers": ["Keypad"],
+      "States": [
+        {
+          "Image": "imgs/keys/key",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": false,
+      "UserTitleEnabled": false
+    },
+    {
       "UUID": "com.ratio32.riglight.test-image",
       "Name": "Test Images",
       "Tooltip": "Development aid: shows the renderer's test images on this deck. Tap for the next page, hold to switch between the SVG and the reference PNG.",

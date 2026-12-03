@@ -15,6 +15,7 @@ export type ActionKind =
   | 'status'
   | 'open'
   | 'page'
+  | 'midi'
   | 'test-image';
 
 export interface ActionInfo {
@@ -87,6 +88,12 @@ export const ACTIONS: readonly ActionInfo[] = [
     name: 'Page',
     tooltip:
       'Flips the pages of the Riglight profile: next, previous, Home or a page you pick. Put it on any key of the Riglight profile.',
+  },
+  {
+    kind: 'midi',
+    name: 'MIDI Message',
+    tooltip:
+      'Sends a program change or a control change to any MIDI output (a switcher, an amp, other gear), or toggles a control change between two values.',
   },
   {
     kind: 'test-image',
