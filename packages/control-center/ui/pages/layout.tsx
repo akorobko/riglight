@@ -7,7 +7,7 @@
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { BankRow, BlockRef, JsonObject, KeySpec, Layout } from '@riglight/deck';
-import type { BlockChoice } from '../../src/protocol.ts';
+import type { BlockChoice, DeckSlotsJson } from '../../src/protocol.ts';
 import type { PageProps } from '../app.tsx';
 import { Button, Card, Field, Page, Select, TextInput, type Choice } from '../components.tsx';
 import {
@@ -35,13 +35,15 @@ const PREVIEW_MS = 1000;
 /** The deck models the builder offers (as LAYOUT_MODELS in packages/deck). */
 const MODELS: readonly {
   readonly name: string;
+  /** In a sentence: "3 keys on the XL". */
+  readonly deck: string;
   readonly columns: number;
   readonly rows: number;
 }[] = [
-  { name: 'XL', columns: 8, rows: 4 },
-  { name: '15 keys', columns: 5, rows: 3 },
-  { name: 'Neo and +', columns: 4, rows: 2 },
-  { name: 'Mini', columns: 3, rows: 2 },
+  { name: 'XL', deck: 'the XL', columns: 8, rows: 4 },
+  { name: '15 keys', deck: 'the 15-key deck', columns: 5, rows: 3 },
+  { name: 'Neo and +', deck: 'the Neo or +', columns: 4, rows: 2 },
+  { name: 'Mini', deck: 'the Mini', columns: 3, rows: 2 },
 ];
 
 export function LayoutPage(props: PageProps): JSX.Element {
@@ -55,6 +57,7 @@ export function LayoutPage(props: PageProps): JSX.Element {
   const layout = state ? layoutIn(state.draft, state.builtInLayouts, key) : undefined;
   const shown = layout ? Math.min(page, layout.pages.length - 1) : 0;
   const images = usePreviews(props.rpc, layout, shown);
+  const decks = useDecks(props.rpc);
   if (!state || !layout || !m) return <></>;
   const current = layout.pages[shown];
   if (!current) return <></>;
@@ -68,12 +71,23 @@ export function LayoutPage(props: PageProps): JSX.Element {
   };
   const pageNames = layout.pages.map((p) => p.name);
   const spec = selected === undefined ? undefined : current.keys[selected];
+  // A deck of this size that shows the Riglight profile with keys given other actions.
+  const outside = decks.find((d) => d.grid === key && d.missing.length > 0);
+  const missing = new Set(outside?.missing ?? []);
 
   return (
     <Page
       title="Layout"
       intro="What the Riglight Slots show, page by page, for each deck model. The keys are drawn live from the unit. Changes go to the deck when you save."
     >
+      {outside && (
+        <OutsideNote
+          rpc={props.rpc}
+          deck={outside}
+          name={m.deck}
+          pageKey={missing.has(layout.columns * layout.rows - 1)}
+        />
+      )}
       <div class="toolbar layout-bar">
         <div class="tabs" role="tablist" aria-label="Deck">
           {MODELS.map((x, i) => (
@@ -137,6 +151,7 @@ export function LayoutPage(props: PageProps): JSX.Element {
                   label={keyLabel(k, pageNames, blocks)}
                   at={keyAt(i, layout.columns)}
                   fixed={isPageKeySlot(layout, i)}
+                  outside={missing.has(i)}
                   selected={i === selected}
                   onSelect={() => {
                     setSelected(i);
@@ -298,6 +313,120 @@ function usePreviews(rpc: Rpc, layout: Layout | undefined, page: number): readon
   return images;
 }
 
+/** The decks that show the Riglight profile, and their keys without a slot, every 2 s. */
+function useDecks(rpc: Rpc): readonly DeckSlotsJson[] {
+  const [decks, setDecks] = useState<readonly DeckSlotsJson[]>([]);
+  useEffect(() => {
+    let stopped = false;
+    const load = (): void => {
+      rpc
+        .call('decks.list')
+        .then((r) => {
+          if (!stopped) setDecks(r.decks);
+        })
+        .catch(() => undefined);
+    };
+    load();
+    const timer = setInterval(load, 2000);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+    };
+  }, [rpc]);
+  return decks;
+}
+
+/**
+ * Says which keys of a deck's Riglight profile hold other actions (put there in the Stream Deck
+ * app), which a layout does not reach, and how to get slots or the whole profile back. A plugin
+ * cannot change a profile itself, so both are steps for the user.
+ */
+function OutsideNote(props: {
+  readonly rpc: Rpc;
+  readonly deck: DeckSlotsJson;
+  readonly name: string;
+  readonly pageKey: boolean;
+}): JSX.Element {
+  const [help, setHelp] = useState<'slots' | 'profile' | undefined>(undefined);
+  const [result, setResult] = useState<string | undefined>(undefined);
+  const n = props.deck.missing.length;
+  const toggle = (which: 'slots' | 'profile'): void => {
+    setHelp(help === which ? undefined : which);
+    setResult(undefined);
+  };
+  return (
+    <section class="card outside-note" aria-label="Keys not in the layout">
+      <div class="outside-row">
+        <span class="outside-icon" aria-hidden="true">
+          ⓘ
+        </span>
+        <p>
+          <strong>
+            {n === 1 ? '1 key' : `${String(n)} keys`} on {props.name}{' '}
+            {n === 1 ? 'holds another action' : 'hold other actions'}
+          </strong>
+          <span class="muted">
+            , so the layout doesn't reach {n === 1 ? 'it' : 'them'} (marked below).
+            {props.pageKey ? ' That includes the page key, so this deck stays on one page.' : ''}
+          </span>
+        </p>
+        <Button
+          kind="quiet"
+          onClick={() => {
+            toggle('slots');
+          }}
+        >
+          Put slots back…
+        </Button>
+        <Button
+          kind="quiet"
+          onClick={() => {
+            toggle('profile');
+          }}
+        >
+          Restore the whole profile…
+        </Button>
+      </div>
+      {help === 'slots' && (
+        <p class="outside-help">
+          In the Stream Deck app, drag <strong>Riglight Slot</strong> from the Riglight actions onto
+          each marked key. The marks go away as the slots arrive.
+        </p>
+      )}
+      {help === 'profile' && (
+        <div class="outside-help">
+          <ol>
+            <li>In the Stream Deck app, delete the Riglight profile of this deck.</li>
+            <li>
+              Press <strong>Add the Riglight profile</strong>: the app offers to install a fresh
+              copy.
+            </li>
+          </ol>
+          <Button
+            onClick={() => {
+              props.rpc
+                .call('decks.openRiglight', { device: props.deck.device })
+                .then((r) => {
+                  setResult(
+                    r.opened
+                      ? 'Sent to the Stream Deck app.'
+                      : 'Riglight has no profile for this deck.',
+                  );
+                })
+                .catch(() => {
+                  setResult('Not connected to the plugin.');
+                });
+            }}
+          >
+            Add the Riglight profile
+          </Button>
+          {result !== undefined && <span class="muted outside-result">{result}</span>}
+        </div>
+      )}
+    </section>
+  );
+}
+
 /** The loaded preset's blocks, again every few seconds (a preset loaded meanwhile). */
 function useBlocks(rpc: Rpc): readonly BlockChoice[] {
   const [blocks, setBlocks] = useState<readonly BlockChoice[]>([]);
@@ -331,6 +460,8 @@ function KeyCell(props: {
   readonly label: string;
   readonly at: string;
   readonly fixed: boolean;
+  /** The deck has another action on this key: the layout does not reach it. */
+  readonly outside: boolean;
   readonly selected: boolean;
   readonly onSelect: () => void;
   readonly onClear: () => void;
@@ -344,7 +475,7 @@ function KeyCell(props: {
       type="button"
       class={`cell${props.selected ? ' selected' : ''}${over ? ' over' : ''}${empty ? ' empty' : ''}`}
       data-key={props.index}
-      aria-label={`Key ${props.at}: ${props.label}`}
+      aria-label={`Key ${props.at}: ${props.label}${props.outside ? ' (not in layout)' : ''}`}
       aria-pressed={props.selected}
       draggable={!empty && !props.fixed}
       onClick={props.onSelect}
@@ -384,6 +515,7 @@ function KeyCell(props: {
         ) : props.image !== undefined ? (
           <img src={props.image} alt="" draggable={false} />
         ) : null}
+        {props.outside && <span class="cell-outside">Not in layout</span>}
       </span>
       <span class="cell-label">{empty ? ' ' : props.label}</span>
     </button>

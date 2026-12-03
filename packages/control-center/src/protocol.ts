@@ -42,6 +42,15 @@ export interface SaveResult {
   readonly problems: readonly string[];
 }
 
+/** A deck that shows Riglight Slots, and its keys that hold other actions instead. */
+export interface DeckSlotsJson {
+  readonly device: string;
+  /** Its size, as the layouts are keyed ("8x4"). */
+  readonly grid: string;
+  /** Keys without a Riglight Slot, by index (row by row). */
+  readonly missing: readonly number[];
+}
+
 export interface TrySelectResult {
   /** False when nothing was sent: the unit is not live. */
   readonly sent: boolean;
@@ -73,6 +82,13 @@ export interface Methods {
   };
   /** The loaded preset's blocks in chain order, for the builder's block keys. */
   'layout.blocks': { params: undefined; result: { readonly blocks: readonly BlockChoice[] } };
+  /** The decks that show Riglight Slots now, with their keys that hold other actions. */
+  'decks.list': { params: undefined; result: { readonly decks: readonly DeckSlotsJson[] } };
+  /** Switches a deck to its Riglight profile; the app offers to add it when it is missing. */
+  'decks.openRiglight': {
+    params: { readonly device: string };
+    result: { readonly opened: boolean };
+  };
 }
 
 export type Method = keyof Methods;

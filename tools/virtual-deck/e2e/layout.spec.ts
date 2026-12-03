@@ -77,3 +77,27 @@ test('every model has its own layout: the Mini shows its pages', async ({ page }
   await expect(page.locator('.cell')).toHaveCount(6);
   await expect(page.getByRole('tab', { name: 'Scenes' })).toBeVisible();
 });
+
+test('keys given other actions in the app are marked, with the ways back', async ({ page }) => {
+  await page.request.post('/api/replaced', { data: { keys: ['6,0', '7,0', '7,1'] } });
+  try {
+    await openLayout(page);
+    const note = page.getByRole('region', { name: 'Keys not in the layout' });
+    await expect(note).toContainText('3 keys on the XL hold other actions');
+    await expect(cell(page, 6)).toHaveAccessibleName(/not in layout/);
+    await expect(cell(page, 0)).not.toHaveAccessibleName(/not in layout/);
+    await note.getByRole('button', { name: 'Restore the whole profile…' }).click();
+    await expect(note).toContainText('delete the Riglight profile of this deck');
+    await page.screenshot({
+      path: join(RENDERS, 'control-center', 'layout-not-in-layout.png'),
+      clip: { x: 0, y: 0, width: 1440, height: 760 },
+    });
+    await note.getByRole('button', { name: 'Add the Riglight profile' }).click();
+    await expect(note).toContainText('Sent to the Stream Deck app.');
+    // Slots back on those keys: the note goes.
+    await page.request.post('/api/replaced', { data: { keys: [] } });
+    await expect(note).toBeHidden();
+  } finally {
+    await page.request.post('/api/replaced', { data: { keys: [] } });
+  }
+});
