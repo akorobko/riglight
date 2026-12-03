@@ -100,6 +100,18 @@ export const CASES: readonly Case[] = [
     view: { kind: 'preset', number: 245, name: 'Big Rhythm Stack Lead Boost' },
   },
   {
+    name: 'preset-camel',
+    title: 'Name without spaces',
+    group: PRESETS,
+    view: { kind: 'preset', number: 246, name: 'PlexiCrunchLead' },
+  },
+  {
+    name: 'preset-camel-long',
+    title: 'Long name without spaces',
+    group: PRESETS,
+    view: { kind: 'preset', number: 247, name: 'VoxAC30TopBoostDirty', active: true },
+  },
+  {
     name: 'preset-loading',
     title: 'Selected, loading',
     group: PRESETS,
@@ -165,6 +177,12 @@ export const CASES: readonly Case[] = [
     title: 'Long name',
     group: SCENES,
     view: { kind: 'scene', n: 4, name: 'Solo with Delay' },
+  },
+  {
+    name: 'scene-camel',
+    title: 'Name without spaces',
+    group: SCENES,
+    view: { kind: 'scene', n: 6, name: 'SoloWithDelay' },
   },
   {
     name: 'scene-default',
