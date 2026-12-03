@@ -39,8 +39,13 @@ export function functionLook(
   theme: Theme,
   s: KeyState & { readonly lit?: boolean | undefined; readonly color?: string | undefined },
 ): Look {
-  if (s.offline === true || s.lit !== true) return look(theme, s);
-  return litLook(theme, s.color ?? theme.lit.frame);
+  if (s.offline === true) return look(theme, s);
+  if (s.lit !== true) {
+    // A key with a colour the person picked shows it while unlit too, in its small text.
+    const l = look(theme, s);
+    return s.tint === undefined ? l : { ...l, subtext: mix(s.tint, l.text, 0.2) };
+  }
+  return litLook(theme, s.tint ?? s.color ?? theme.lit.frame);
 }
 
 /**

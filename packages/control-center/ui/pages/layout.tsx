@@ -585,6 +585,16 @@ export function keyLabel(
   pages: readonly string[],
   blocks: readonly BlockChoice[],
 ): string {
+  const base = baseLabel(spec, pages, blocks);
+  const custom = hasCustom(spec) ? spec.label : undefined;
+  return custom === undefined ? base : `${base}: “${custom}”`;
+}
+
+function baseLabel(
+  spec: KeySpec,
+  pages: readonly string[],
+  blocks: readonly BlockChoice[],
+): string {
   switch (spec.type) {
     case 'empty':
       return 'Empty';
@@ -832,13 +842,113 @@ function BlockFields(props: {
   );
 }
 
+/**
+ * The colours a key can take besides its own (as KEY_COLORS in packages/deck, which the key
+ * settings in the Stream Deck app offer).
+ */
+const KEY_COLORS: readonly (readonly [string, string])[] = [
+  ['#ff5a4f', 'Red'],
+  ['#ff9f43', 'Orange'],
+  ['#f5d547', 'Yellow'],
+  ['#3ddc84', 'Green'],
+  ['#2ccfd3', 'Teal'],
+  ['#4ea1ff', 'Blue'],
+  ['#a77bff', 'Purple'],
+  ['#ff6fae', 'Pink'],
+  ['#9aa4b1', 'Grey'],
+];
+
+/** The longest custom name (LABEL_MAX in packages/deck). */
+const LABEL_MAX = 16;
+
+type CustomSpec = Extract<KeySpec, { type: 'preset' | 'scene' | 'block' | 'blockChannel' }>;
+
+function hasCustom(spec: KeySpec): spec is CustomSpec {
+  return (
+    spec.type === 'preset' ||
+    spec.type === 'scene' ||
+    spec.type === 'block' ||
+    spec.type === 'blockChannel'
+  );
+}
+
+/** The key's name and colour of its own: a text box and a row of swatches. */
+function CustomFields(props: {
+  readonly spec: CustomSpec;
+  readonly onChange: (spec: KeySpec) => void;
+}): JSX.Element {
+  const { spec, onChange } = props;
+  const own = spec.color === undefined;
+  const set = (key: 'label' | 'color', value: string | undefined): void => {
+    const rest = Object.fromEntries(Object.entries(spec).filter(([k]) => k !== key));
+    onChange((value === undefined ? rest : { ...rest, [key]: value }) as KeySpec);
+  };
+  return (
+    <>
+      <Field label="Key name" help="Shown on the key instead of its own name.">
+        <TextInput
+          label="Key name"
+          value={spec.label ?? ''}
+          placeholder="Its own name"
+          onChange={(v) => {
+            const t = v.slice(0, LABEL_MAX);
+            set('label', t.trim() === '' ? undefined : t);
+          }}
+        />
+      </Field>
+      <div class="field">
+        <span class="field-label">Key colour</span>
+        <span class="field-control swatches" role="radiogroup" aria-label="Key colour">
+          <button
+            type="button"
+            role="radio"
+            class="swatch own"
+            aria-checked={own}
+            aria-label="Its own"
+            title="Its own"
+            onClick={() => {
+              set('color', undefined);
+            }}
+          />
+          {KEY_COLORS.map(([value, name]) => (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              class="swatch"
+              aria-checked={spec.color === value}
+              aria-label={name}
+              title={name}
+              style={{ background: value }}
+              onClick={() => {
+                set('color', value);
+              }}
+            />
+          ))}
+        </span>
+      </div>
+    </>
+  );
+}
+
 function KeySettings(props: {
   readonly spec: KeySpec;
   readonly pages: readonly string[];
   readonly blocks: readonly BlockChoice[];
   readonly onChange: (spec: KeySpec) => void;
 }): JSX.Element {
-  const { spec, onChange } = props;
+  const { spec } = props;
+  // A change that keeps the kind of key keeps its name and colour.
+  const onChange = (next: KeySpec): void => {
+    if (hasCustom(spec) && next.type === spec.type) {
+      const { label, color } = spec;
+      props.onChange({
+        ...(label === undefined ? {} : { label }),
+        ...(color === undefined ? {} : { color }),
+        ...next,
+      });
+    } else props.onChange(next);
+  };
   const help = KIND_HELP[spec.type];
   return (
     <div class="form stacked">
@@ -979,6 +1089,7 @@ function KeySettings(props: {
           />
         </Field>
       )}
+      {hasCustom(spec) && <CustomFields spec={spec} onChange={props.onChange} />}
     </div>
   );
 }

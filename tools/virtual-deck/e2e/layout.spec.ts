@@ -125,3 +125,30 @@ test('Home, Clear page and the Home key', async ({ page }) => {
   await bar(page).getByRole('button', { name: 'Save' }).click();
   await shows(page, 'riglight:6,0', { kind: 'scene', n: 7 });
 });
+
+test('a key with a name and a colour of its own', async ({ page }) => {
+  await openLayout(page);
+  await cell(page, 6).click();
+  await page.getByRole('textbox', { name: 'Key name' }).fill('Big solo');
+  await page.getByRole('radio', { name: 'Orange' }).click();
+  await expect(page.getByRole('radio', { name: 'Orange' })).toHaveAttribute('aria-checked', 'true');
+  await expect(cell(page, 6)).toHaveAccessibleName(/Scene 7: “Big solo”/);
+  await page.screenshot({
+    path: join(RENDERS, 'control-center', 'layout-custom-key.png'),
+    clip: { x: 0, y: 0, width: 1440, height: 1000 },
+  });
+  await bar(page).getByRole('button', { name: 'Save' }).click();
+  await shows(page, 'riglight:6,0', {
+    kind: 'scene',
+    n: 7,
+    name: 'Big solo',
+    tint: '#ff9f43',
+  });
+  await expect(bar(page)).toBeHidden();
+  // Its own name and colour again.
+  await page.getByRole('textbox', { name: 'Key name' }).fill('');
+  await page.getByRole('radio', { name: 'Its own' }).click();
+  await expect(cell(page, 6)).toHaveAccessibleName(/Scene 7$/);
+  await bar(page).getByRole('button', { name: 'Save' }).click();
+  await shows(page, 'riglight:6,0', { kind: 'scene', n: 7 });
+});

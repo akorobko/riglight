@@ -143,6 +143,18 @@ export const CASES: readonly Case[] = [
     view: { kind: 'scene', n: 2, name: 'Rhythm', active: true },
   },
   {
+    name: 'scene-custom',
+    title: 'Own name and colour',
+    group: SCENES,
+    view: { kind: 'scene', n: 5, name: 'Solo', active: true, tint: '#ff9f43' },
+  },
+  {
+    name: 'scene-custom-idle',
+    title: 'Own colour, another scene',
+    group: SCENES,
+    view: { kind: 'scene', n: 6, name: 'Big solo', tint: '#ff9f43' },
+  },
+  {
     name: 'scene-idle',
     title: 'Another scene',
     group: SCENES,
@@ -204,6 +216,32 @@ export const CASES: readonly Case[] = [
     title: 'One channel, bypassed',
     group: BLOCKS,
     view: { kind: 'block', type: 'drive', label: 'Drive 2', bypassed: true, channels: 1 },
+  },
+  {
+    name: 'block-custom',
+    title: 'Own name and colour',
+    group: BLOCKS,
+    view: {
+      kind: 'block',
+      type: 'parametricEq',
+      label: 'Cut',
+      tint: '#ff5a4f',
+      bypassed: false,
+      channels: 1,
+    },
+  },
+  {
+    name: 'block-custom-bypassed',
+    title: 'Own name and colour, bypassed',
+    group: BLOCKS,
+    view: {
+      kind: 'block',
+      type: 'parametricEq',
+      label: 'Scoop',
+      tint: '#a77bff',
+      bypassed: true,
+      channels: 1,
+    },
   },
   {
     name: 'block-pending',

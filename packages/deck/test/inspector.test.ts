@@ -92,4 +92,37 @@ describe('key settings', () => {
     expect(readInspectorRequest({ event: 'set', key: 'scene', value: [2] })).toBeUndefined();
     expect(readInspectorRequest('hello')).toBeUndefined();
   });
+
+  it('gives preset, scene and block keys a name and a colour of their own', () => {
+    const h = harness();
+    h.place('b', 'block', { position: 1 });
+    h.live();
+    const name = field(h.deck.inspect('b'), 'label');
+    expect(name).toMatchObject({ value: null, options: [], text: { max: 16 } });
+    expect(name.text?.placeholder).not.toBe('');
+    const colour = field(h.deck.inspect('b'), 'color');
+    expect(colour.colors).toBe(true);
+    expect(colour.options[0]).toMatchObject({ value: null });
+    // Names are trimmed and cut; colours must be colours; null takes either away.
+    let settings = h.deck.changeSetting('b', 'label', '  Cut  ');
+    expect(settings).toEqual({ position: 1, label: 'Cut' });
+    settings = h.deck.changeSetting('b', 'color', '#FF5A4F');
+    expect(settings).toEqual({ position: 1, label: 'Cut', color: '#ff5a4f' });
+    expect(h.deck.changeSetting('b', 'color', 'red')).toBeUndefined();
+    h.run(200);
+    expect(h.shown('b')).toMatchObject({ kind: 'block', label: 'Cut', tint: '#ff5a4f' });
+    expect(h.deck.changeSetting('b', 'label', null)).toEqual({ position: 1, color: '#ff5a4f' });
+    h.run(200);
+    expect(h.shown('b')).not.toMatchObject({ label: 'Cut' });
+
+    h.place('s', 'scene', { scene: 2, label: 'Rhythm', color: '#3ddc84' });
+    h.run(200);
+    expect(h.shown('s')).toMatchObject({ kind: 'scene', name: 'Rhythm', tint: '#3ddc84' });
+    h.place('p', 'preset', { preset: 0, label: 'Song A' });
+    h.run(200);
+    expect(h.shown('p')).toMatchObject({ kind: 'preset', name: 'Song A' });
+    // Keys without a name of their own have no such fields.
+    h.place('t', 'tuner');
+    expect(h.deck.inspect('t')?.fields.some((f) => f.key === 'label')).toBe(false);
+  });
 });

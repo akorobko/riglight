@@ -10,7 +10,29 @@ import { ACTIONS, type ActionKind } from './actions.ts';
 import { blockLabel, presetChain } from './chain.ts';
 import type { RigControl } from './rig.ts';
 import type { GlobalSettings, JsonObject, JsonValue, UpdatesSetting } from './settings.ts';
-import { LOOPER_BUTTONS, specFromAction, type BlockRef, type KeySpec } from './specs.ts';
+import {
+  cleanColor,
+  cleanLabel,
+  LABEL_MAX,
+  LOOPER_BUTTONS,
+  specFromAction,
+  type BlockRef,
+  type Custom,
+  type KeySpec,
+} from './specs.ts';
+
+/** The colours a key can take besides its own, as the Control Center offers them too. */
+export const KEY_COLORS: readonly (readonly [string, string])[] = [
+  ['#ff5a4f', 'Red'],
+  ['#ff9f43', 'Orange'],
+  ['#f5d547', 'Yellow'],
+  ['#3ddc84', 'Green'],
+  ['#2ccfd3', 'Teal'],
+  ['#4ea1ff', 'Blue'],
+  ['#a77bff', 'Purple'],
+  ['#ff6fae', 'Pink'],
+  ['#9aa4b1', 'Grey'],
+];
 
 /** A setting's value; null: not set, the action's default applies. */
 export type InspectorValue = string | number | null;
@@ -29,6 +51,10 @@ export interface InspectorField {
   readonly value: InspectorValue;
   readonly options: readonly InspectorOption[];
   readonly help?: string;
+  /** A text box instead of a list (options empty): its longest text and its placeholder. */
+  readonly text?: { readonly max: number; readonly placeholder: string };
+  /** The options are colours ("#rrggbb", null: the key's own): shown as swatches. */
+  readonly colors?: boolean;
 }
 
 export type InspectorStatusState = 'ok' | 'busy' | 'fail' | 'off';
@@ -219,10 +245,61 @@ const choice = (
   ...(help === undefined ? {} : { help }),
 });
 
+/** The Name and Colour fields of a key that takes them; `own` is what it shows without. */
+function customFields(c: Custom, own: string): InspectorField[] {
+  const colors: (readonly [InspectorValue, string])[] = [[null, 'Its own'], ...KEY_COLORS];
+  if (c.color !== undefined && !KEY_COLORS.some(([v]) => v === c.color)) {
+    colors.push([c.color, c.color]);
+  }
+  return [
+    {
+      key: 'label',
+      label: 'Name',
+      value: c.label ?? null,
+      options: [],
+      text: { max: LABEL_MAX, placeholder: own },
+      help: 'Shown on the key instead. Leave empty for its own name.',
+    },
+    { ...choice('color', 'Colour', c.color ?? null, colors), colors: true },
+  ];
+}
+
 function fieldsOf(input: InspectorInput): InspectorField[] {
-  const { kind, settings, rig } = input;
+  const spec = specFromAction(input.kind, input.settings);
+  const fields = actionFields(input, spec);
+  switch (spec.type) {
+    case 'preset':
+      return [
+        ...fields,
+        ...customFields(
+          spec,
+          spec.preset === undefined
+            ? 'The loaded preset'
+            : (presetName(input.rig.store, spec.preset) ?? presetNumber(spec.preset)),
+        ),
+      ];
+    case 'scene': {
+      const name = str(input.rig.store.value(T.sceneName(spec.n - 1)))?.trim() ?? '';
+      return [...fields, ...customFields(spec, name === '' ? `Scene ${String(spec.n)}` : name)];
+    }
+    case 'block':
+    case 'blockChannel':
+      return [...fields, ...customFields(spec, blockName(input.rig, spec.block))];
+    default:
+      return fields;
+  }
+}
+
+/** What a block key calls its block now, as the key shows it. */
+function blockName(rig: RigControl, ref: BlockRef): string {
+  if ('id' in ref) return blockLabel(rig.profile.block(ref.id));
+  const b = presetChain(rig.store, rig.profile)[ref.chain];
+  return b ? blockLabel(b) : `Block ${String(ref.chain + 1)}`;
+}
+
+function actionFields(input: InspectorInput, spec: KeySpec): InspectorField[] {
+  const { rig } = input;
   const store = rig.store;
-  const spec = specFromAction(kind, settings);
   switch (spec.type) {
     case 'preset':
       return [presetField(store, rig.profile, spec.preset)];
@@ -434,11 +511,11 @@ export function inspectorView(input: InspectorInput): InspectorView {
 /** The action settings each action's inspector may change. */
 const KEYS: Readonly<Record<ActionKind, readonly string[]>> = {
   slot: [],
-  preset: ['preset'],
+  preset: ['preset', 'label', 'color'],
   'preset-step': ['direction'],
-  scene: ['scene'],
-  block: ['block'],
-  'block-channel': ['block', 'channel'],
+  scene: ['scene', 'label', 'color'],
+  block: ['block', 'label', 'color'],
+  'block-channel': ['block', 'channel', 'label', 'color'],
   tuner: [],
   tempo: [],
   looper: ['button'],
@@ -465,6 +542,16 @@ export function changeSetting(
   value: InspectorValue,
 ): JsonObject | undefined {
   if (!KEYS[kind].includes(key)) return undefined;
+  if (key === 'label' || key === 'color') {
+    const clean = key === 'label' ? cleanLabel(value ?? undefined) : cleanColor(value ?? undefined);
+    if (value !== null && value !== '' && clean === undefined && key === 'color') return undefined;
+    const rest = Object.fromEntries(Object.entries(settings).filter(([k]) => k !== key)) as Record<
+      string,
+      JsonValue
+    >;
+    if (clean !== undefined) rest[key] = clean;
+    return rest;
+  }
   if (key === 'block') {
     const rest = Object.fromEntries(
       Object.entries(settings).filter(([k]) => k !== 'block' && k !== 'position'),

@@ -9,7 +9,7 @@ import {
   type JsonObject,
 } from '../src/settings.ts';
 import { layoutFor, readLayout, tidyLayout, type Layout } from '../src/layout.ts';
-import type { KeySpec } from '../src/specs.ts';
+import { readSpec, type KeySpec } from '../src/specs.ts';
 import { harness, MINI, XL } from './harness.ts';
 
 const withLayout = (layout: Layout): GlobalSettings => ({
@@ -73,6 +73,22 @@ describe('stored layouts', () => {
       // The bottom-right key is always the page key.
       { type: 'page' },
     ]);
+  });
+
+  it('keeps a key’s own name and colour, and drops ones that are not usable', () => {
+    expect(
+      readSpec({ type: 'block', block: { chain: 2 }, label: ' Cut ', color: '#FF5A4F' }),
+    ).toEqual({ type: 'block', block: { chain: 2 }, label: 'Cut', color: '#ff5a4f' });
+    expect(readSpec({ type: 'scene', n: 1, label: '   ', color: 'red' })).toEqual({
+      type: 'scene',
+      n: 1,
+    });
+    expect(readSpec({ type: 'preset', label: 'A very long name for a key' })).toEqual({
+      type: 'preset',
+      label: 'A very long name',
+    });
+    // Other keys have no name of their own.
+    expect(readSpec({ type: 'tuner', label: 'Tune' })).toEqual({ type: 'tuner' });
   });
 
   it('refuses sizes that are not decks and pages that are missing', () => {

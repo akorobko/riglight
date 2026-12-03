@@ -262,12 +262,14 @@ export const CONTROLLERS: ControllerMap = {
           current: true,
           pending: loading,
           offline,
+          tint: spec.color,
         };
       }
       return {
         kind: 'preset',
         number: spec.preset,
-        name: presetName(ctx, spec.preset),
+        name: spec.label ?? presetName(ctx, spec.preset),
+        tint: spec.color,
         active: !offline && loaded === spec.preset && !loading,
         pending: loading && loaded === spec.preset,
         offline,
@@ -332,7 +334,8 @@ export const CONTROLLERS: ControllerMap = {
       return {
         kind: 'scene',
         n: spec.n,
-        name: str(store.value(T.sceneName(spec.n - 1))),
+        name: spec.label ?? str(store.value(T.sceneName(spec.n - 1))),
+        tint: spec.color,
         active: !offline && isThis && !store.isPending(T.scene),
         pending: isThis && store.isPending(T.scene),
         offline,
@@ -354,7 +357,8 @@ export const CONTROLLERS: ControllerMap = {
       return {
         kind: 'block',
         type: b.type,
-        label: b.label,
+        label: spec.label ?? b.label,
+        tint: spec.color,
         bypassed: b.bypassed,
         channel: b.channel,
         channels: b.channels,
@@ -390,7 +394,8 @@ export const CONTROLLERS: ControllerMap = {
       return {
         kind: 'blockChannel',
         type: b.type,
-        label: b.label,
+        label: spec.label ?? b.label,
+        tint: spec.color,
         channel: b.channel,
         channels: b.channels,
         missing: b.missing,
