@@ -2,12 +2,18 @@
 
 Each `## x.y.z` section is the release notes of that version, word for word.
 
-## Unreleased
+## 0.2.0
 
-- A **MIDI Message** action, also in the layout builder: a key sends a program change or a
-  control change to any MIDI output (a switcher, an amp, other gear) or to the unit, or toggles a
-  control change between two values. It takes a name and a colour of its own.
+Fixes from the first beta testers, your own names and colours, and keys for other MIDI gear.
+Settings saved by 0.1.0 carry over as they are.
 
+New
+
+- **MIDI Message** action, also in the layout builder: a key sends a program change or a control
+  change to any MIDI output (a switcher, an amp, other gear) or to the unit, or toggles a control
+  change between two values. It takes a name and a colour of its own.
+- **Page** action for any key of the Riglight profile: next or previous page, Home, or a set
+  page. Each layout has a Home page: the deck opens on it, and Home keys go to it.
 - A name and a colour for any block (PEQ 2 as "Cut" in red), in the new **Blocks** section of the
   Control Center or from a block key's settings. Every key that shows the block uses them, on
   every page and in every preset. Pick a colour from a colour field, the system picker or a hex
@@ -15,22 +21,23 @@ Each `## x.y.z` section is the release notes of that version, word for word.
 - Preset and scene keys take a name and a colour of their own.
 - A **Colourful** theme: lit keys in their full colour, unlit keys with a tint of theirs, text
   readable on every one.
+
+Better
+
 - Long preset and scene names go on up to three lines, and names written without spaces
   (PlexiCrunchLead) break where a word starts.
-- Settings saved by 0.1.0 carry over as they are.
-
-- A Page action for any key of the Riglight profile: next or previous page, Home, or a set page.
-- A Home page per layout: the deck opens on it, and Home keys go to it. Previous page and Home
-  keys in the layout builder, and Clear page.
-
-- The layout builder marks keys of the Riglight profile that hold other actions (**Not in
-  layout**) and explains how to put the slots back or restore the whole profile.
 - A hold on the page key goes back a page; on the first page it still leaves the Riglight
   profile.
-- The tuner key says TUNER, without the 5-pin cable note.
-- Brighter small labels on the dark theme, and a larger PRESET label on preset keys.
+- The layout builder marks keys of the Riglight profile that hold other actions (**Not in
+  layout**) and explains how to put the slots back or restore the whole profile. It says what its
+  reset does and which keys a layout reaches, has Previous page and Home keys and Clear page, and
+  keeps keys no bigger than on the deck in a wide window.
+- Brighter small labels on the dark theme, and a larger PRESET label on preset keys. The tuner
+  key says TUNER, without the 5-pin cable note.
+
+Fixed
+
 - A held Preset Up/Down key can no longer keep scrolling when the app loses its key up.
-- The layout builder says what its reset does and which keys a layout reaches.
 
 ## 0.1.0
 

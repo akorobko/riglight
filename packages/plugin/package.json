@@ -1,6 +1,6 @@
 {
   "name": "@riglight/plugin",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "The Stream Deck plugin: SDK wiring, manifest, icons and the build into com.ratio32.riglight.sdPlugin. The actions, the Property Inspector, the Control Center's server, the bundled profiles and the Test Images debug action.",
   "type": "module",
