@@ -14,6 +14,7 @@ export type ActionKind =
   | 'looper'
   | 'status'
   | 'open'
+  | 'page'
   | 'test-image';
 
 export interface ActionInfo {
@@ -80,6 +81,12 @@ export const ACTIONS: readonly ActionInfo[] = [
     name: 'Open Riglight',
     tooltip:
       'Put it on any profile: tap to open the Riglight profile for this deck. Hold the page key there to come back.',
+  },
+  {
+    kind: 'page',
+    name: 'Page',
+    tooltip:
+      'Flips the pages of the Riglight profile: next, previous, Home or a page you pick. Put it on any key of the Riglight profile.',
   },
   {
     kind: 'test-image',

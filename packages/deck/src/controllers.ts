@@ -44,6 +44,8 @@ export interface Navigator {
   /** The device shows a Riglight layout: a block's long press opens the detail overlay. */
   readonly layout: boolean;
   readonly pages: readonly string[];
+  /** The layout's Home page, from 0. */
+  readonly home: number;
   goToPage(index: number): void;
   /** Leaves the Riglight profile for the profile the device showed before it. */
   leave(): void;
@@ -121,6 +123,14 @@ function presetName(ctx: KeyContext, preset: number): string | undefined {
  * 30 s is about 300 presets at the default pace.
  */
 export const PRESET_SCROLL_MAX_MS = 30_000;
+
+/** The page (from 0) a page key goes to. */
+function pageTarget(spec: Extract<KeySpec, { type: 'page' }>, nav: Navigator): number {
+  const count = Math.max(1, nav.pages.length);
+  if (spec.to === 'home') return nav.home;
+  if (spec.to === 'previous') return (nav.page - 1 + count) % count;
+  return spec.to ?? (nav.page + 1) % count;
+}
 
 function stepPreset(ctx: KeyContext, from: number | undefined, direction: 'up' | 'down') {
   if (from === undefined) return undefined;
@@ -526,23 +536,37 @@ export const CONTROLLERS: ControllerMap = {
   },
 
   page: {
-    options: (_spec, ctx) => ({ longPressMs: ctx.settings.gestures.longPressMs }),
+    options: (spec, ctx) =>
+      // A standalone Page key (or one that goes somewhere fixed) has no hold.
+      spec.to === undefined && ctx.nav.layout
+        ? { longPressMs: ctx.settings.gestures.longPressMs }
+        : TAP,
     view(spec, ctx): PageKey {
-      const { page, pages } = ctx.nav;
-      const to = spec.to ?? (page + 1) % Math.max(1, pages.length);
-      return {
-        kind: 'page',
-        direction: 'next',
+      const { page, pages, home } = ctx.nav;
+      const count = Math.max(1, pages.length);
+      const to = pageTarget(spec, ctx.nav);
+      const view = {
+        kind: 'page' as const,
+        direction: spec.to === 'previous' ? ('prev' as const) : ('next' as const),
         name: pages[to] ?? '',
         index: page + 1,
         count: pages.length,
+      };
+      if (spec.to === 'home') return { ...view, title: page === home ? 'HOME' : 'TO HOME' };
+      if (spec.to !== undefined) return view;
+      return {
+        ...view,
+        name: pages[(page + 1) % count] ?? '',
         hold: page > 0 ? 'PREVIOUS' : 'EXIT',
       };
     },
     gesture(spec, g, ctx) {
-      const { page, pages } = ctx.nav;
-      if (g.type === 'tap') ctx.nav.goToPage(spec.to ?? (page + 1) % Math.max(1, pages.length));
-      else if (g.type === 'longPress') {
+      const { page } = ctx.nav;
+      if (g.type === 'tap') {
+        // Pages exist only where the deck shows the Riglight layout.
+        if (!ctx.nav.layout) ctx.alert();
+        else ctx.nav.goToPage(pageTarget(spec, ctx.nav));
+      } else if (g.type === 'longPress') {
         // A hold goes back a page; on the first page it leaves the Riglight profile (issue #21).
         if (page > 0) ctx.nav.goToPage(page - 1);
         else ctx.nav.leave();

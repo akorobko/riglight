@@ -12,6 +12,7 @@ import type { PageProps } from '../app.tsx';
 import { Button, Card, Field, Page, Select, TextInput, type Choice } from '../components.tsx';
 import {
   addPage,
+  clearPage,
   EMPTY_KEY,
   gridKey,
   isPageKeySlot,
@@ -20,6 +21,7 @@ import {
   movePage,
   removePage,
   renamePage,
+  setHome,
   setKey,
   swapKeys,
   withLayout,
@@ -119,7 +121,7 @@ export function LayoutPage(props: PageProps): JSX.Element {
                 setPage(i);
               }}
             >
-              {p.name}
+              {i === (layout.home ?? 0) ? `⌂ ${p.name}` : p.name}
             </button>
           ))}
           <Button
@@ -197,6 +199,14 @@ export function LayoutPage(props: PageProps): JSX.Element {
                   Move right ▶
                 </Button>
                 <Button
+                  kind="quiet"
+                  onClick={() => {
+                    change(clearPage(layout, shown));
+                  }}
+                >
+                  Clear page
+                </Button>
+                <Button
                   kind="danger"
                   disabled={layout.pages.length <= 1}
                   onClick={() => {
@@ -218,6 +228,19 @@ export function LayoutPage(props: PageProps): JSX.Element {
                     change(renamePage(layout, shown, name.slice(0, 20)));
                   }}
                 />
+              </Field>
+              <Field label="Home" help="The deck opens on it, and Home keys go to it.">
+                <label class="check">
+                  <input
+                    type="checkbox"
+                    checked={shown === (layout.home ?? 0)}
+                    disabled={shown === (layout.home ?? 0)}
+                    onChange={() => {
+                      change(setHome(layout, shown));
+                    }}
+                  />{' '}
+                  This is the Home page
+                </label>
               </Field>
               {/* Not a <label>: a button inside one takes the label's text as its name. */}
               <div class="field">
@@ -590,9 +613,10 @@ export function keyLabel(
     case 'bank':
       return `${ROW_WORD[spec.row]}s bank`;
     case 'page':
-      return spec.to === undefined
-        ? 'Page'
-        : `To ${pages[spec.to] ?? `page ${String(spec.to + 1)}`}`;
+      if (spec.to === undefined) return 'Page';
+      if (spec.to === 'home') return 'Home';
+      if (spec.to === 'previous') return 'Previous page';
+      return `To ${pages[spec.to] ?? `page ${String(spec.to + 1)}`}`;
     case 'detail':
       return 'Block detail';
   }
@@ -640,6 +664,8 @@ function paletteGroups(
       title: 'Pages',
       items: [
         { label: 'Next page', spec: { type: 'page' } },
+        { label: 'Previous page', spec: { type: 'page', to: 'previous' } },
+        { label: 'Home', spec: { type: 'page', to: 'home' } },
         ...pages.map((name, to): PaletteItem => ({
           label: `To ${name}`,
           spec: { type: 'page', to },
@@ -926,17 +952,29 @@ function KeySettings(props: {
       {spec.type === 'page' && (
         <Field
           label="Goes to"
-          help="A hold goes back a page; from the first page it leaves the Riglight profile."
+          help={
+            spec.to === undefined
+              ? 'A hold goes back a page; from the first page it leaves the Riglight profile.'
+              : undefined
+          }
         >
           <Select
             label="Goes to"
             value={spec.to === undefined ? '' : String(spec.to)}
             choices={[
               { value: '', label: 'The next page' },
+              { value: 'previous', label: 'The previous page' },
+              { value: 'home', label: 'Home' },
               ...props.pages.map((name, i) => ({ value: String(i), label: name })),
             ]}
             onChange={(v) => {
-              onChange(v === '' ? { type: 'page' } : { type: 'page', to: Number(v) });
+              onChange(
+                v === ''
+                  ? { type: 'page' }
+                  : v === 'home' || v === 'previous'
+                    ? { type: 'page', to: v }
+                    : { type: 'page', to: Number(v) },
+              );
             }}
           />
         </Field>

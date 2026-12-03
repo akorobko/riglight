@@ -4,6 +4,10 @@ Each `## x.y.z` section is the release notes of that version, word for word.
 
 ## Unreleased
 
+- A Page action for any key of the Riglight profile: next or previous page, Home, or a set page.
+- A Home page per layout: the deck opens on it, and Home keys go to it. Previous page and Home
+  keys in the layout builder, and Clear page.
+
 - The layout builder marks keys of the Riglight profile that hold other actions (**Not in
   layout**) and explains how to put the slots back or restore the whole profile.
 - A hold on the page key goes back a page; on the first page it still leaves the Riglight

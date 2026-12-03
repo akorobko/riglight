@@ -25,7 +25,13 @@ export interface Layout {
   readonly columns: number;
   readonly rows: number;
   readonly pages: readonly Page[];
+  /** The Home page (from 0): the deck opens on it and Home keys go to it. Undefined: the first. */
+  readonly home?: number | undefined;
 }
+
+/** The layout's Home page, from 0. */
+export const homeOf = (layout: Layout): number =>
+  layout.home !== undefined && layout.home < layout.pages.length ? layout.home : 0;
 
 export interface Coordinates {
   readonly column: number;
@@ -230,11 +236,14 @@ export function tidyLayout(layout: Layout): Layout {
     const name = p.name.trim().slice(0, PAGE_NAME_MAX);
     return { name: name === '' ? `Page ${String(i + 1)}` : name, keys: tidy };
   });
-  return { columns: layout.columns, rows: layout.rows, pages };
+  const home = layout.home !== undefined && layout.home > 0 && layout.home < count;
+  return home
+    ? { columns: layout.columns, rows: layout.rows, pages, home: layout.home }
+    : { columns: layout.columns, rows: layout.rows, pages };
 }
 
 const fixPage = (k: Extract<KeySpec, { type: 'page' }>, count: number): KeySpec =>
-  k.to !== undefined && k.to < count ? k : PAGE;
+  k.to === undefined || typeof k.to === 'string' || k.to < count ? k : PAGE;
 
 /**
  * A layout as the global settings store it, for a deck of this size; undefined when there is
@@ -266,7 +275,8 @@ export function readLayout(
       }),
     };
   });
-  return tidyLayout({ columns, rows, pages });
+  const home = typeof v.home === 'number' && Number.isInteger(v.home) ? v.home : undefined;
+  return tidyLayout({ columns, rows, pages, home });
 }
 
 /** The deck sizes a stored key names: "8x4" -> 8 columns, 4 rows (up to 8 x 8). */

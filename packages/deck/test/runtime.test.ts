@@ -11,6 +11,7 @@ import type {
   TunerKey,
 } from '@riglight/render';
 import { describe, expect, it } from 'vitest';
+import { readGlobalSettings } from '../src/index.ts';
 import { harness, MINI, MK2, NEO, XL } from './harness.ts';
 
 const label = (v: unknown): string | undefined => (v as { label?: string } | undefined)?.label;
@@ -222,6 +223,69 @@ describe('the XL layout against the simulator', () => {
     expect(h.deck.pageOf('xl').page).toBe(0);
     expect(h.at('xl', 7, 3)).toMatchObject({ hold: 'EXIT' });
     expect(h.switchedBack).toEqual([]);
+  });
+});
+
+describe('Home and the Page action', () => {
+  const homeOnBlocks = (h: ReturnType<typeof harness>) => {
+    const layout = h.deck.layoutForSize(8, 4);
+    h.deck.configure({
+      ...readGlobalSettings({}).settings,
+      layouts: { '8x4': { ...layout, home: 1 } },
+    });
+  };
+
+  it('opens the Riglight profile on the Home page', () => {
+    const h = harness();
+    homeOnBlocks(h);
+    h.fill('xl', XL);
+    expect(h.deck.pageOf('xl').page).toBe(1);
+  });
+
+  it('a Page action flips the pages of its deck: next, previous, Home, a page', () => {
+    const h = harness();
+    h.fill('xl', XL);
+    h.live();
+    // The key at the top right gets a Page action instead of its slot.
+    const id = h.key('xl', 7, 0);
+    h.deck.disappear(id);
+    const put = (go: string | number) => {
+      h.deck.appear({
+        id,
+        device: 'xl',
+        deck: XL,
+        kind: 'page',
+        coordinates: { column: 7, row: 0 },
+        settings: { go },
+      });
+      h.run(150);
+    };
+    put('next');
+    h.tap(id);
+    expect(h.deck.pageOf('xl').page).toBe(1);
+    put('previous');
+    h.tap(id);
+    expect(h.deck.pageOf('xl').page).toBe(0);
+    h.tap(id);
+    expect(h.deck.pageOf('xl').page).toBe(2);
+    put(3);
+    h.tap(id);
+    expect(h.deck.pageOf('xl').page).toBe(2);
+    put(2);
+    h.tap(id);
+    expect(h.deck.pageOf('xl').page).toBe(1);
+    put('home');
+    expect(h.shown(id)).toMatchObject({ kind: 'page', title: 'TO HOME' });
+    h.tap(id);
+    expect(h.deck.pageOf('xl').page).toBe(0);
+    expect(h.shown(id)).toMatchObject({ kind: 'page', title: 'HOME' });
+  });
+
+  it('a Page action on another profile only says it cannot', () => {
+    const h = harness();
+    h.place('p', 'page', { go: 'next' });
+    h.tap('p');
+    expect(h.alerts).toContain('p');
   });
 });
 
