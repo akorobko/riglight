@@ -9,7 +9,7 @@
     "validate": "streamdeck validate com.ratio32.riglight.sdPlugin"
   },
   "dependencies": {
-    "@elgato/streamdeck": "3.0.6",
+    "@elgato/streamdeck": "3.0.7",
     "@riglight/control-center": "0.0.0",
     "@riglight/deck": "0.0.0",
     "@riglight/midi": "0.0.0",
@@ -17,13 +17,13 @@
     "@riglight/render": "0.0.0"
   },
   "devDependencies": {
-    "@elgato/cli": "1.10.5",
+    "@elgato/cli": "1.10.6",
     "@resvg/resvg-wasm": "2.6.2",
     "@riglight/simulator": "0.0.0",
-    "@rollup/plugin-commonjs": "29.0.3",
+    "@rollup/plugin-commonjs": "29.1.0",
     "@rollup/plugin-node-resolve": "16.0.3",
     "@types/ws": "8.18.2",
-    "rollup": "4.68.9",
+    "rollup": "4.70.0",
     "ws": "8.23.1"
   }
 }
