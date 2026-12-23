@@ -12,12 +12,12 @@
     "@riglight/deck": "0.0.0",
     "@riglight/midi": "0.0.0",
     "@riglight/model": "0.0.0",
-    "preact": "11.2.0",
-    "ws": "8.23.1"
+    "preact": "11.3.0",
+    "ws": "8.23.4"
   },
   "devDependencies": {
     "@riglight/simulator": "0.0.0",
-    "@rollup/plugin-node-resolve": "16.0.3",
+    "@rollup/plugin-node-resolve": "16.1.0",
     "@types/ws": "8.18.2",
     "rollup": "4.68.9"
   }
